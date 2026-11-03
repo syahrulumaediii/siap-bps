@@ -1,0 +1,78 @@
+<x-app-layout>
+    <div class="mx-auto max-w-3xl space-y-6">
+        <x-page-header
+            title="Buat Kuitansi Pembayaran SPPD"
+            description="Buat bukti kuitansi pembayaran resmi pertanggungjawaban perjalanan dinas."
+            eyebrow="SPPD / Kuitansi / Baru"
+        >
+            <x-slot name="actions">
+                <a href="{{ route('sppd.pengeluaran.index', $sppd) }}" class="sikat-btn-secondary">
+                    <x-icon name="arrow-left" class="h-4 w-4" />
+                    Kembali
+                </a>
+            </x-slot>
+        </x-page-header>
+
+        <x-form-errors />
+
+        <form action="{{ route('sppd.kuitansi.store', $sppd) }}" method="POST" class="sikat-card p-6 space-y-6">
+            @csrf
+
+            <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 text-xs text-indigo-900">
+                <div class="font-bold">Referensi SPPD: {{ $sppd->nomor_sppd ?: 'Draft' }}</div>
+                <div class="mt-1">Pelaksana: {{ $sppd->pegawai?->name }} (NIP: {{ $sppd->pegawai?->nip }})</div>
+                <div class="mt-0.5 text-indigo-700">Tujuan: {{ $sppd->kota_tujuan }} &bull; Estimasi Pagu Biaya: {{ $sppd->totalBiayaFormatted() }}</div>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="nomor_kuitansi" class="sikat-label">Nomor Kuitansi (Opsional)</label>
+                    <input type="text" id="nomor_kuitansi" name="nomor_kuitansi"
+                           placeholder="Contoh: 001/KUIT/10/2026 (Kosongkan jika otomatis/nanti)"
+                           value="{{ old('nomor_kuitansi') }}" class="sikat-input mt-1 w-full text-xs">
+                </div>
+
+                <div>
+                    <label for="tanggal" class="sikat-label">Tanggal Kuitansi <span class="text-rose-500">*</span></label>
+                    <input type="date" id="tanggal" name="tanggal" required
+                           value="{{ old('tanggal', now()->format('Y-m-d')) }}"
+                           class="sikat-input mt-1 w-full text-xs">
+                </div>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="penerima" class="sikat-label">Nama Penerima Uang <span class="text-rose-500">*</span></label>
+                    <input type="text" id="penerima" name="penerima" required
+                           value="{{ old('penerima', $penerimaDefault) }}" class="sikat-input mt-1 w-full text-xs font-medium">
+                </div>
+
+                <div>
+                    <label for="nominal" class="sikat-label">Nominal Pembayaran (Rp) <span class="text-rose-500">*</span></label>
+                    <input type="number" id="nominal" name="nominal" min="1" step="0.01" required
+                           value="{{ old('nominal', $nominalDefault) }}" class="sikat-input mt-1 w-full text-xs font-bold text-indigo-700">
+                </div>
+            </div>
+
+            <div>
+                <label for="terbilang" class="sikat-label">Kalimat Terbilang (Opsional - Terisi Otomatis jika kosong)</label>
+                <input type="text" id="terbilang" name="terbilang"
+                       placeholder="Biarkan kosong untuk otomatis dihitung dari nominal Rupiah"
+                       value="{{ old('terbilang') }}" class="sikat-input mt-1 w-full text-xs">
+            </div>
+
+            <div>
+                <label for="keterangan" class="sikat-label">Untuk Pembayaran (Keterangan) <span class="text-rose-500">*</span></label>
+                <textarea id="keterangan" name="keterangan" rows="3" required class="sikat-input mt-1 w-full text-xs">{{ old('keterangan', $keteranganDefault) }}</textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                <a href="{{ route('sppd.pengeluaran.index', $sppd) }}" class="sikat-btn-secondary">Batal</a>
+                <button type="submit" class="sikat-btn-primary bg-indigo-600 hover:bg-indigo-700">
+                    <x-icon name="check" class="h-4 w-4" />
+                    Simpan Kuitansi
+                </button>
+            </div>
+        </form>
+    </div>
+</x-app-layout>

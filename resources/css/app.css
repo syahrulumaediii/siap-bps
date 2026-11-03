@@ -1,0 +1,373 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        @apply scroll-smooth;
+    }
+
+    body {
+        @apply min-h-screen bg-slate-50 font-sans text-slate-900 antialiased;
+        text-rendering: optimizeLegibility;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    ::selection {
+        @apply bg-brand-600 text-white;
+    }
+
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+    }
+}
+
+@layer components {
+    .sikat-card {
+        @apply rounded-2xl border border-slate-200/80 bg-white shadow-card;
+    }
+
+    .sikat-card-header {
+        @apply flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6;
+    }
+
+    .sikat-section-title {
+        @apply text-sm font-semibold text-slate-900;
+    }
+
+    .sikat-muted {
+        @apply text-sm leading-6 text-slate-500;
+    }
+
+    .sikat-badge {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold;
+    }
+
+    .sikat-btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-150 focus:outline-none focus-visible:ring-4 disabled:pointer-events-none disabled:opacity-60;
+    }
+
+    .sikat-btn-primary {
+        @apply sikat-btn bg-brand-600 text-white shadow-sm shadow-brand-600/20 hover:bg-brand-700 focus-visible:ring-brand-500/20 active:bg-brand-800;
+    }
+
+    .sikat-btn-secondary {
+        @apply sikat-btn border border-slate-300 bg-white text-slate-700 shadow-sm hover:border-slate-400 hover:bg-slate-50 focus-visible:ring-slate-400/20;
+    }
+
+    .sikat-btn-danger {
+        @apply sikat-btn border border-rose-200 bg-rose-50 text-rose-700 shadow-sm hover:border-rose-300 hover:bg-rose-100 hover:text-rose-800 focus-visible:ring-rose-400/20;
+    }
+
+    .sikat-btn-danger-solid {
+        @apply sikat-btn bg-rose-600 text-white shadow-sm shadow-rose-600/20 hover:bg-rose-700 focus-visible:ring-rose-500/20 active:bg-rose-800;
+    }
+
+    .sikat-btn-success {
+        @apply sikat-btn bg-emerald-600 text-white shadow-sm shadow-emerald-600/20 hover:bg-emerald-700 focus-visible:ring-emerald-500/20 active:bg-emerald-800;
+    }
+
+    .sikat-field {
+        @apply block w-full rounded-xl border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10;
+    }
+
+    .hero-pattern {
+        background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.18) 1px, transparent 0);
+        background-size: 22px 22px;
+    }
+
+    .sidebar-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: rgb(148 163 184 / 0.25) transparent;
+    }
+
+    .kalender-shell {
+        --fc-border-color: #e2e8f0;
+        --fc-page-bg-color: #ffffff;
+        --fc-neutral-bg-color: #f8fafc;
+        --fc-today-bg-color: #eff6ff;
+        --fc-event-bg-color: #2563eb;
+        --fc-event-border-color: transparent;
+        --fc-event-text-color: #ffffff;
+        --fc-button-bg-color: #2563eb;
+        --fc-button-border-color: #2563eb;
+        --fc-button-hover-bg-color: #1d4ed8;
+        --fc-button-hover-border-color: #1d4ed8;
+        --fc-button-active-bg-color: #1e40af;
+        --fc-button-active-border-color: #1e40af;
+        min-width: 0;
+    }
+
+    .kalender-shell .fc {
+        color: #334155;
+        font-family: inherit;
+    }
+
+    .kalender-shell .fc .fc-toolbar {
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        padding: 0.15rem 0.15rem 0.75rem;
+    }
+
+    .kalender-shell .fc .fc-toolbar-title {
+        color: #0f172a;
+        font-size: 1.15rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+
+    .kalender-shell .fc .fc-button {
+        border-radius: 0.65rem;
+        box-shadow: none;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.45rem 0.7rem;
+        text-transform: capitalize;
+    }
+
+    .kalender-shell .fc .fc-button:focus {
+        box-shadow: 0 0 0 4px rgb(37 99 235 / 0.16);
+    }
+
+    .kalender-shell .fc .fc-col-header-cell {
+        background: #f8fafc;
+    }
+
+    .kalender-shell .fc .fc-col-header-cell-cushion {
+        color: #475569;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 0.55rem 0.25rem;
+        text-transform: uppercase;
+    }
+
+    .kalender-shell .fc .fc-daygrid-day-number {
+        color: #64748b;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.3rem 0.45rem;
+    }
+
+    .kalender-shell .fc .fc-day-today .fc-daygrid-day-number {
+        color: #1d4ed8;
+        font-weight: 800;
+    }
+
+    .kalender-shell .fc .fc-daygrid-event {
+        border-radius: 0.35rem;
+        font-size: 0.7rem;
+        font-weight: 800;
+        margin: 1.5px 2px;
+        overflow: hidden;
+        padding: 2px 5px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: pointer;
+        text-align: center;
+        letter-spacing: 0.05em;
+        transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .kalender-shell .fc .fc-daygrid-event:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.08);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    .kalender-shell .fc .fc-event-title {
+        display: block;
+        text-align: center;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+    }
+
+    .kalender-shell .fc .fc-daygrid-event.sikat-event-cuti {
+        background-color: #94a3b8 !important;
+        border-color: #94a3b8 !important;
+        color: #ffffff !important;
+    }
+
+    .kalender-shell .fc .fc-daygrid-event.sikat-event-agenda {
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .kalender-shell .fc .fc-daygrid-day-frame {
+        cursor: pointer;
+        transition: background-color 0.12s ease;
+    }
+
+    .kalender-shell .fc .fc-daygrid-day:hover .fc-daygrid-day-frame {
+        background-color: rgba(241, 245, 249, 0.5);
+    }
+
+    .kalender-shell .fc .fc-daygrid-more-link {
+        color: #2563eb;
+        font-size: 0.68rem;
+        font-weight: 700;
+        border-radius: 4px;
+        padding: 1px 4px;
+        background: rgba(37, 99, 235, 0.08);
+        display: inline-block;
+        margin: 1px;
+    }
+
+    .kalender-shell .fc .fc-daygrid-more-link:hover {
+        background: rgba(37, 99, 235, 0.15);
+        text-decoration: none;
+    }
+
+    .kalender-shell .fc .fc-scrollgrid {
+        border-left-width: 0;
+        border-top-width: 0;
+    }
+
+    .kalender-shell .fc .fc-scrollgrid-section > td {
+        border-right-width: 0;
+    }
+
+    .kalender-shell .fc .fc-view-harness {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 767px) {
+    .kalender-shell .fc .fc-toolbar {
+        align-items: center;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        gap: 0.25rem;
+    }
+
+    .kalender-shell .fc .fc-toolbar-chunk {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0.25rem;
+    }
+
+    .kalender-shell .fc .fc-toolbar-title {
+        font-size: 0.95rem;
+        white-space: nowrap;
+    }
+
+    .kalender-shell .fc .fc-button {
+        font-size: 0.65rem;
+        padding: 0.35rem 0.45rem;
+        white-space: nowrap;
+    }
+
+    .kalender-shell .fc .fc-col-header-cell-cushion {
+        font-size: 0.62rem;
+        letter-spacing: 0;
+        padding: 0.4rem 0.15rem;
+    }
+
+    .kalender-shell .fc .fc-daygrid-day-number {
+        font-size: 0.68rem;
+        padding: 0.2rem 0.3rem;
+    }
+
+    .kalender-shell .fc .fc-daygrid-event {
+        font-size: 0.6rem;
+        margin: 1px;
+        padding: 1px 2px;
+    }
+}
+
+.matriks-rekap {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.matriks-rekap .matriks-tanggal {
+    min-width: 2.75rem;
+    width: 2.75rem;
+}
+
+.matriks-rekap .matriks-total {
+    min-width: 7.5rem;
+}
+
+.matriks-rekap .matriks-akhir-pekan {
+    background-color: #f8fafc;
+}
+
+.matriks-rekap .matriks-hari-ini {
+    box-shadow: inset 0 0 0 2px #3b82f6;
+}
+
+.matriks-rekap .matriks-sticky-no {
+    background: #ffffff;
+    left: 0;
+    min-width: 3rem;
+    position: sticky;
+    width: 3rem;
+    z-index: 20;
+}
+
+.matriks-rekap .matriks-sticky-nama {
+    background: #ffffff;
+    box-shadow: 3px 0 8px -6px rgb(15 23 42 / 0.35);
+    left: 3rem;
+    min-width: 13rem;
+    position: sticky;
+    width: 13rem;
+    z-index: 20;
+}
+
+.matriks-rekap .matriks-sticky-nip {
+    min-width: 10rem;
+    width: 10rem;
+}
+
+.matriks-rekap .matriks-sticky-tim {
+    min-width: 9rem;
+    width: 9rem;
+}
+
+.matriks-rekap .matriks-header {
+    background: #f8fafc;
+    z-index: 30;
+}
+
+.matriks-rekap .matriks-header.matriks-akhir-pekan {
+    background: #f1f5f9;
+}
+
+@media (min-width: 1280px) {
+    .matriks-rekap .matriks-sticky-nip {
+        background: #ffffff;
+        left: 16rem;
+        position: sticky;
+        z-index: 20;
+    }
+
+    .matriks-rekap .matriks-sticky-tim {
+        background: #ffffff;
+        box-shadow: 3px 0 8px -6px rgb(15 23 42 / 0.35);
+        left: 26rem;
+        position: sticky;
+        z-index: 20;
+    }
+
+    .matriks-rekap .matriks-header.matriks-sticky-nip,
+    .matriks-rekap .matriks-header.matriks-sticky-tim {
+        background: #f8fafc;
+        z-index: 30;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
