@@ -46,14 +46,46 @@
             <div class="grid gap-3 sm:grid-cols-2">
                 @foreach ($agenda->dokumentasi as $dokumentasi)
                     <div class="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50/50 p-3.5">
-                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-brand-600 shadow-sm ring-1 ring-slate-200">
-                            <x-icon name="file-text" class="h-[18px] w-[18px]" />
-                        </span>
+                        @if ($dokumentasi->isGambar())
+                            <a
+                                href="{{ $dokumentasi->url() }}"
+                                target="_blank"
+                                class="group relative grid h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-sm transition hover:ring-2 hover:ring-brand-500/20"
+                                title="Klik untuk membuka gambar"
+                            >
+                                <img
+                                    src="{{ $dokumentasi->url() }}"
+                                    alt="{{ $dokumentasi->nama_file }}"
+                                    class="h-full w-full object-cover transition group-hover:scale-105"
+                                    loading="lazy"
+                                >
+                                <span class="absolute inset-0 flex items-center justify-center bg-slate-900/30 opacity-0 transition group-hover:opacity-100">
+                                    <x-icon name="external-link" class="h-3.5 w-3.5 text-white drop-shadow" />
+                                </span>
+                            </a>
+                        @else
+                            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white text-brand-600 shadow-sm ring-1 ring-slate-200">
+                                <x-icon name="file-text" class="h-5 w-5" />
+                            </span>
+                        @endif
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-xs font-semibold text-slate-800" title="{{ $dokumentasi->nama_file }}">{{ $dokumentasi->nama_file }}</p>
-                            <p class="mt-1 text-[11px] text-slate-400">{{ $dokumentasi->tipe_file }} &middot; {{ $dokumentasi->ukuranLabel() }}</p>
+                            <p class="mt-0.5 truncate font-mono text-[10px] text-brand-700" title="{{ $dokumentasi->path }}">{{ $dokumentasi->path }}</p>
+                            <p class="mt-0.5 text-[11px] text-slate-400">{{ $dokumentasi->tipe_file }} &middot; {{ $dokumentasi->ukuranLabel() }}</p>
 
                             <div class="mt-2 flex items-center gap-2">
+                                @if ($dokumentasi->isGambar())
+                                    <a
+                                        href="{{ $dokumentasi->url() }}"
+                                        target="_blank"
+                                        class="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-600 transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
+                                        title="Buka gambar di tab baru"
+                                    >
+                                        <x-icon name="eye" class="h-3 w-3" />
+                                        Lihat
+                                    </a>
+                                @endif
+
                                 <a
                                     href="{{ route('dokumentasi.download', $dokumentasi) }}"
                                     class="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-600 transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"

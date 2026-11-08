@@ -68,7 +68,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Determine whether the user is an employee or team operator.
+     * Determine whether the user is an employee.
      */
     public function isPegawai(): bool
     {
@@ -89,30 +89,6 @@ class User extends Authenticatable
     public function isPimpinan(): bool
     {
         return $this->role === Role::Pimpinan;
-    }
-
-    /**
-     * Determine whether the user is a Verifikator.
-     */
-    public function isVerifikator(): bool
-    {
-        return $this->role === Role::Verifikator;
-    }
-
-    /**
-     * Determine whether the user is an Admin Keuangan.
-     */
-    public function isAdminKeuangan(): bool
-    {
-        return $this->role === Role::AdminKeuangan;
-    }
-
-    /**
-     * Determine whether the user is an Admin Umum.
-     */
-    public function isAdminUmum(): bool
-    {
-        return $this->role === Role::AdminUmum;
     }
 
     /**

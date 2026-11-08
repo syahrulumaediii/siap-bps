@@ -136,6 +136,8 @@ class PdfExportService
         $pdf = Pdf::loadView('pdf.sppd', [
             'sppd' => $sppd,
             'pengaturan' => $pengaturan,
+            'hideKop' => true,
+            'hideFooter' => true,
             'title' => 'SPPD - '.($sppd->nomor_sppd ?: 'Draft'),
         ])->setPaper('a4', 'portrait');
 

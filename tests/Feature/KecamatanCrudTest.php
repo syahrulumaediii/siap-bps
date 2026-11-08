@@ -99,4 +99,36 @@ class KecamatanCrudTest extends TestCase
 
         $this->assertDatabaseMissing('kecamatan', ['id' => $kecamatan->id]);
     }
+
+    public function test_admin_dapat_menyimpan_dan_mengubah_nilai_standar_transport(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->post(route('admin.kecamatan.store'), [
+            'kode' => '010',
+            'nama' => 'WALED',
+            'nilai_transport' => '170.000',
+        ])->assertRedirect(route('admin.kecamatan.index'));
+
+        $this->assertDatabaseHas('kecamatan', [
+            'kode' => '010',
+            'nama' => 'WALED',
+            'nilai_transport' => 170000,
+        ]);
+
+        $kecamatan = Kecamatan::where('kode', '010')->first();
+        $this->assertSame('Rp 170.000', $kecamatan->nilaiTransportFormatted());
+
+        $this->actingAs($admin)->put(route('admin.kecamatan.update', $kecamatan), [
+            'kode' => '010',
+            'nama' => 'WALED UPDATED',
+            'nilai_transport' => '175000',
+        ])->assertRedirect(route('admin.kecamatan.index'));
+
+        $this->assertDatabaseHas('kecamatan', [
+            'kode' => '010',
+            'nama' => 'WALED UPDATED',
+            'nilai_transport' => 175000,
+        ]);
+    }
 }

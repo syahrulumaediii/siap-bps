@@ -17,29 +17,27 @@ class ApprovalFlowSeeder extends Seeder
             'agenda' => [
                 'nama' => 'Persetujuan Agenda Perjalanan Dinas',
                 'steps' => [
-                    ['urutan' => 1, 'role_penyetuju' => Role::Verifikator, 'nama_tahap' => 'Verifikasi Kelengkapan Dokumen'],
-                    ['urutan' => 2, 'role_penyetuju' => Role::Pimpinan, 'nama_tahap' => 'Persetujuan Pimpinan'],
+                    ['urutan' => 1, 'role_penyetuju' => Role::Pimpinan, 'nama_tahap' => 'Persetujuan Pimpinan'],
                 ],
             ],
             'sppd' => [
                 'nama' => 'Persetujuan SPPD',
                 'steps' => [
-                    ['urutan' => 1, 'role_penyetuju' => Role::Verifikator, 'nama_tahap' => 'Verifikasi Kelengkapan SPPD'],
+                    ['urutan' => 1, 'role_penyetuju' => Role::Admin, 'nama_tahap' => 'Verifikasi Kelengkapan SPPD'],
                     ['urutan' => 2, 'role_penyetuju' => Role::Pimpinan, 'nama_tahap' => 'Persetujuan Pimpinan'],
                 ],
             ],
             'spj' => [
                 'nama' => 'Persetujuan SPJ',
                 'steps' => [
-                    ['urutan' => 1, 'role_penyetuju' => Role::Verifikator, 'nama_tahap' => 'Verifikasi Kelengkapan SPJ'],
-                    ['urutan' => 2, 'role_penyetuju' => Role::AdminKeuangan, 'nama_tahap' => 'Pemeriksaan Keuangan'],
-                    ['urutan' => 3, 'role_penyetuju' => Role::Pimpinan, 'nama_tahap' => 'Persetujuan Pimpinan'],
+                    ['urutan' => 1, 'role_penyetuju' => Role::Admin, 'nama_tahap' => 'Pemeriksaan Dokumen & Pagu'],
+                    ['urutan' => 2, 'role_penyetuju' => Role::Pimpinan, 'nama_tahap' => 'Persetujuan & Pengesahan Pimpinan'],
                 ],
             ],
             'surat' => [
                 'nama' => 'Persetujuan Surat',
                 'steps' => [
-                    ['urutan' => 1, 'role_penyetuju' => Role::AdminUmum, 'nama_tahap' => 'Verifikasi Administrasi'],
+                    ['urutan' => 1, 'role_penyetuju' => Role::Admin, 'nama_tahap' => 'Verifikasi Administrasi'],
                     ['urutan' => 2, 'role_penyetuju' => Role::Pimpinan, 'nama_tahap' => 'Persetujuan Pimpinan'],
                 ],
             ],
@@ -50,6 +48,9 @@ class ApprovalFlowSeeder extends Seeder
                 ['modul' => $modul],
                 ['nama' => $data['nama'], 'is_active' => true]
             );
+
+            $currentUrutans = array_column($data['steps'], 'urutan');
+            $flow->steps()->whereNotIn('urutan', $currentUrutans)->delete();
 
             foreach ($data['steps'] as $step) {
                 $flow->steps()->updateOrCreate(

@@ -11,27 +11,67 @@ use Illuminate\Support\Facades\Hash;
 class UserTestingSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Seed testing accounts for all available roles.
      */
     public function run(): void
     {
         $tim = Tim::first();
 
-        $user = User::withTrashed()->firstOrNew(['nip' => 'user']);
-        $user->fill([
-            'name' => 'User Testing',
-            'email' => 'user@bps.go.id',
-            'jabatan' => 'Pranata Komputer Ahli Pertama',
-            'golongan' => 'III/a',
-            'status_kepegawaian' => 'PNS',
-            'unit_kerja' => 'BPS Kabupaten Cirebon',
-            'tim_id' => $tim?->id,
-            'role' => Role::Pegawai,
-            'is_active' => true,
-        ]);
-        $user->password = Hash::make('user');
-        $user->deleted_at = null;
-        $user->save();
+        $accounts = [
+            [
+                'nip' => '000000000000000001',
+                'name' => 'Administrator SiKAT',
+                'email' => 'admin@bps.go.id',
+                'jabatan' => 'Administrator Sistem',
+                'golongan' => null,
+                'status_kepegawaian' => 'PNS',
+                'unit_kerja' => 'BPS Kabupaten Cirebon',
+                'tim_id' => null,
+                'role' => Role::Admin,
+                'password' => 'admin123',
+            ],
+            [
+                'nip' => 'pimpinan',
+                'name' => 'Kepala BPS Kabupaten Cirebon',
+                'email' => 'pimpinan@bps.go.id',
+                'jabatan' => 'Kepala BPS Kabupaten Cirebon',
+                'golongan' => 'IV/a',
+                'status_kepegawaian' => 'PNS',
+                'unit_kerja' => 'BPS Kabupaten Cirebon',
+                'tim_id' => null,
+                'role' => Role::Pimpinan,
+                'password' => 'password',
+            ],
+            [
+                'nip' => 'user',
+                'name' => 'Pegawai SiKAT',
+                'email' => 'user@bps.go.id',
+                'jabatan' => 'Pranata Komputer Ahli Pertama',
+                'golongan' => 'III/a',
+                'status_kepegawaian' => 'PNS',
+                'unit_kerja' => 'BPS Kabupaten Cirebon',
+                'tim_id' => $tim?->id,
+                'role' => Role::Pegawai,
+                'password' => 'user',
+            ],
+        ];
+
+        foreach ($accounts as $data) {
+            $user = User::withTrashed()->firstOrNew(['nip' => $data['nip']]);
+            $user->fill([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'jabatan' => $data['jabatan'],
+                'golongan' => $data['golongan'],
+                'status_kepegawaian' => $data['status_kepegawaian'],
+                'unit_kerja' => $data['unit_kerja'],
+                'tim_id' => $data['tim_id'],
+                'role' => $data['role'],
+                'is_active' => true,
+            ]);
+            $user->password = Hash::make($data['password']);
+            $user->deleted_at = null;
+            $user->save();
+        }
     }
 }
-

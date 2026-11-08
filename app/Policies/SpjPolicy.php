@@ -26,7 +26,7 @@ class SpjPolicy
             return true;
         }
 
-        if (in_array($user->role, [Role::AdminKeuangan, Role::AdminUmum, Role::Verifikator, Role::Pimpinan], true)) {
+        if (in_array($user->role, [Role::Admin, Role::Pimpinan], true)) {
             return true;
         }
 
@@ -41,7 +41,7 @@ class SpjPolicy
     public function create(User $user): bool
     {
         return $user->hasPermission('spj.create')
-            || in_array($user->role, [Role::Pegawai, Role::OperatorTim, Role::Admin, Role::AdminKeuangan, Role::AdminUmum], true);
+            || in_array($user->role, [Role::Pegawai, Role::Admin], true);
     }
 
     /**
@@ -50,7 +50,7 @@ class SpjPolicy
      */
     public function update(User $user, Spj $spj): bool
     {
-        if ($user->hasRole(Role::Admin) || $user->hasRole(Role::AdminKeuangan)) {
+        if ($user->hasRole(Role::Admin)) {
             return true;
         }
 
@@ -105,7 +105,7 @@ class SpjPolicy
         }
 
         return $user->hasPermission('spj.verify')
-            || in_array($user->role, [Role::Verifikator, Role::AdminKeuangan, Role::Pimpinan], true);
+            || in_array($user->role, [Role::Admin, Role::Pimpinan], true);
     }
 
     /**
@@ -122,7 +122,7 @@ class SpjPolicy
         }
 
         return $user->hasPermission('spj.approve')
-            || in_array($user->role, [Role::Pimpinan, Role::AdminKeuangan], true);
+            || $user->hasRole(Role::Pimpinan);
     }
 
     /**
@@ -134,8 +134,7 @@ class SpjPolicy
             return true;
         }
 
-        return $user->hasPermission('spj.mark-paid')
-            || $user->hasRole(Role::AdminKeuangan);
+        return $user->hasPermission('spj.mark-paid');
     }
 
     /**

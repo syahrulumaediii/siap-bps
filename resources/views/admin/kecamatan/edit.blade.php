@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-page-header
         title="Edit Kecamatan"
-        description="Perbarui kode atau nama kecamatan. Kode tetap disimpan sebagai teks tiga digit."
+        description="Perbarui kode, nama kecamatan, atau standar rate transport PP sesuai ketentuan SK KPA."
         eyebrow="Master Data / Kecamatan / Edit"
     >
         <x-slot name="actions">

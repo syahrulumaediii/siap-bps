@@ -43,7 +43,7 @@ class PengeluaranRiilFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'status_verifikasi' => PengeluaranRiil::STATUS_DIVERIFIKASI,
-            'verified_by' => $verifikator?->id ?? User::factory()->withRole(\App\Enums\Role::Verifikator),
+            'verified_by' => $verifikator?->id ?? User::factory()->withRole(\App\Enums\Role::Admin),
             'verified_at' => now(),
         ]);
     }
@@ -56,7 +56,7 @@ class PengeluaranRiilFactory extends Factory
         return $this->state(fn (array $attributes): array => [
             'status_verifikasi' => PengeluaranRiil::STATUS_REVISI,
             'catatan_verifikator' => $catatan,
-            'verified_by' => User::factory()->withRole(\App\Enums\Role::Verifikator),
+            'verified_by' => User::factory()->withRole(\App\Enums\Role::Admin),
             'verified_at' => now(),
         ]);
     }

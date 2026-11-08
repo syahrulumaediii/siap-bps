@@ -18,7 +18,7 @@ class PengeluaranRiilPolicy
             return true;
         }
 
-        if (in_array($user->role, [Role::AdminUmum, Role::AdminKeuangan, Role::Verifikator, Role::Pimpinan], true)) {
+        if (in_array($user->role, [Role::Admin, Role::Pimpinan], true)) {
             return true;
         }
 
@@ -42,7 +42,7 @@ class PengeluaranRiilPolicy
             return false;
         }
 
-        if ($user->hasRole(Role::Admin) || $user->hasRole(Role::AdminUmum) || $user->hasRole(Role::AdminKeuangan)) {
+        if ($user->hasRole(Role::Admin)) {
             return true;
         }
 
@@ -63,11 +63,7 @@ class PengeluaranRiilPolicy
             return false;
         }
 
-        if ($pengeluaran->sppd->user_id === $user->id && $user->hasPermission('pengeluaran.update-own')) {
-            return true;
-        }
-
-        return $user->hasRole(Role::AdminKeuangan) || $user->hasRole(Role::AdminUmum);
+        return $pengeluaran->sppd->user_id === $user->id && $user->hasPermission('pengeluaran.update-own');
     }
 
     /**
@@ -102,6 +98,6 @@ class PengeluaranRiilPolicy
 
         return $user->hasPermission('pengeluaran.verify')
             || $user->hasPermission('pengeluaran.approve')
-            || in_array($user->role, [Role::Verifikator, Role::AdminKeuangan, Role::Pimpinan], true);
+            || in_array($user->role, [Role::Admin, Role::Pimpinan], true);
     }
 }

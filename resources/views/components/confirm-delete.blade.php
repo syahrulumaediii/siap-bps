@@ -10,7 +10,11 @@
 <div x-data="{ open: false }">
     @if ($disabled)
         <span
-            class="inline-flex h-8 cursor-not-allowed items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-400"
+            @class([
+                'inline-flex h-8 cursor-not-allowed items-center justify-center rounded-lg text-xs font-semibold text-slate-300',
+                'w-8 border border-slate-200 bg-slate-50' => $label === '',
+                'gap-1.5 border border-slate-200 bg-slate-50 px-2.5 text-slate-400' => $label !== '',
+            ])
             title="{{ $reason ?? 'Data ini tidak dapat dihapus.' }}"
             aria-disabled="true"
         >
@@ -21,7 +25,11 @@
         <button
             type="button"
             x-on:click="open = true; $nextTick(() => $refs.confirmButton.focus())"
-            class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-red-200 bg-white px-2.5 text-xs font-semibold text-red-600 transition hover:border-red-300 hover:bg-red-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-red-500/15"
+            @class([
+                'inline-flex h-8 items-center justify-center rounded-lg text-xs font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-red-500/15',
+                'w-8 border border-slate-200 bg-white text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600' => $label === '',
+                'gap-1.5 border border-red-200 bg-white px-2.5 text-red-600 hover:border-red-300 hover:bg-red-50' => $label !== '',
+            ])
             title="{{ $title }}"
             aria-label="{{ $title }}"
         >

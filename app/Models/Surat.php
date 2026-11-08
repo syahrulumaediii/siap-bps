@@ -223,8 +223,8 @@ class Surat extends Model
             return false;
         }
 
-        // Admin & Admin Umum dapat melihat semua surat
-        if ($user->isAdmin() || $user->hasRole(Role::Admin, Role::AdminUmum)) {
+        // Admin dapat melihat semua surat
+        if ($user->isAdmin() || $user->hasRole(Role::Admin)) {
             return true;
         }
 
@@ -298,8 +298,8 @@ class Surat extends Model
      */
     public function scopeForUser(Builder $query, User $user): void
     {
-        // Admin, Admin Umum, dan Pimpinan dapat melihat seluruh surat
-        if ($user->isAdmin() || $user->hasRole(Role::Admin, Role::AdminUmum, Role::Pimpinan)) {
+        // Admin dan Pimpinan dapat melihat seluruh surat
+        if ($user->isAdmin() || $user->hasRole(Role::Admin, Role::Pimpinan)) {
             return;
         }
 

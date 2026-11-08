@@ -13,7 +13,7 @@ trait ReadsCsv
      */
     protected function readCsv(string $filename): array
     {
-        $path = database_path('seeders/data/'.$filename);
+        $path = database_path('seeders/data/' . $filename);
 
         if (! is_file($path)) {
             throw new RuntimeException("File CSV tidak ditemukan: {$path}");
@@ -34,7 +34,7 @@ trait ReadsCsv
         }
 
         $header = array_map(
-            fn (mixed $column): string => trim((string) $column),
+            fn(mixed $column): string => trim((string) $column),
             $header
         );
         $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', $header[0]) ?? $header[0];
@@ -55,7 +55,7 @@ trait ReadsCsv
             }
 
             $rows[] = array_map(
-                fn (mixed $value): string => trim((string) $value),
+                fn(mixed $value): string => trim((string) $value),
                 $row
             );
         }

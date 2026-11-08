@@ -147,7 +147,7 @@
                         @endif
 
                         @if ($dapatBertindak)
-                            @if ($status === \App\Enums\ApprovalStatus::Diajukan && $langkah?->role_penyetuju === \App\Enums\Role::Verifikator)
+                            @if ($status === \App\Enums\ApprovalStatus::Diajukan && $langkah?->role_penyetuju === \App\Enums\Role::Admin)
                                 <x-approval-confirm-modal
                                     id="modal-verifikasi"
                                     :action="route('panel.persetujuan.verifikasi', [$modul, $dokumen->getKey()])"

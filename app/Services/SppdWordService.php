@@ -36,70 +36,108 @@ class SppdWordService
         File::ensureDirectoryExists(dirname($path));
 
         $phpWord = new PhpWord();
-        $phpWord->setDefaultFontName('Arial');
-        $phpWord->setDefaultFontSize(10);
+        $phpWord->setDefaultFontName('Times New Roman');
+        $phpWord->setDefaultFontSize(11);
+        $phpWord->setDefaultParagraphStyle(['spaceAfter' => 0, 'spacing' => 0]);
 
         $section = $phpWord->addSection([
             'paperSize' => 'A4',
-            'marginTop' => 900,
-            'marginBottom' => 900,
-            'marginLeft' => 1000,
-            'marginRight' => 900,
+            'marginTop' => 1000,
+            'marginBottom' => 1000,
+            'marginLeft' => 1300,
+            'marginRight' => 1300,
         ]);
 
-        // Kop Surat BPS
-        $section->addText('BADAN PUSAT STATISTIK', ['bold' => true, 'size' => 13], ['alignment' => 'center']);
-        $section->addText('KABUPATEN CIREBON', ['bold' => true, 'size' => 13], ['alignment' => 'center']);
-        $section->addText('Jl. Sunan Kalijaga No. 8, Sumber, Cirebon, Jawa Barat 45611', ['size' => 9, 'color' => '475569'], ['alignment' => 'center']);
-        $section->addText(str_repeat('―', 58), ['size' => 9, 'bold' => true], ['alignment' => 'center']);
+        $tengah = ['alignment' => 'center'];
+        $rata = ['alignment' => 'both'];
 
-        $section->addTextBreak(1);
-        $section->addText('SURAT PERINTAH PERJALANAN DINAS (SPPD)', ['bold' => true, 'size' => 12, 'underline' => 'single'], ['alignment' => 'center']);
-        $section->addText('Nomor: ${nomor_sppd}', ['bold' => true, 'size' => 10], ['alignment' => 'center']);
-        $section->addTextBreak(1);
-
-        // Tabel Rincian SPPD
-        $tableStyle = [
-            'borderSize' => 6,
-            'borderColor' => '000000',
-            'cellMargin' => 80,
-        ];
-        $phpWord->addTableStyle('SppdTable', $tableStyle);
-        $table = $section->addTable('SppdTable');
-
-        $barisData = [
-            ['1.', 'Pejabat Pembuat Komitmen / Pemberi Tugas', '${nama_penandatangan}'],
-            ['2.', 'Nama Pegawai yang diperintahkan', '${nama_pegawai}'],
-            ['3.', 'a. NIP\nb. Jabatan', 'a. ${nip}\nb. ${jabatan}'],
-            ['4.', 'Tingkat Biaya Perjalanan Dinas', 'Tingkat Standar / Riil'],
-            ['5.', 'Maksud Perjalanan Dinas', '${maksud_perjalanan}'],
-            ['6.', 'Alat angkut yang dipergunakan', '${alat_angkut}'],
-            ['7.', 'a. Tempat berangkat\nb. Tempat tujuan', 'a. ${kota_asal}\nb. ${kota_tujuan}'],
-            ['8.', 'a. Tanggal berangkat\nb. Tanggal harus kembali\nc. Lamanya perjalanan dinas', "a. \${tanggal_berangkat}\nb. \${tanggal_kembali}\nc. \${durasi_hari} hari"],
-            ['9.', 'Dasar Surat Tugas', 'Nomor: ${nomor_surat_tugas}'],
-            ['10.', 'Jumlah Anggaran / Total Biaya', '${total_biaya}'],
-        ];
-
-        foreach ($barisData as $baris) {
-            $table->addRow();
-            $table->addCell(500)->addText($baris[0], ['size' => 9.5]);
-            $table->addCell(3500)->addText($baris[1], ['size' => 9.5]);
-            $table->addCell(5200)->addText($baris[2], ['size' => 9.5]);
+        // Kop: logo + nama instansi
+        $logo = public_path('images/logo-bps.png');
+        if (File::isFile($logo)) {
+            $section->addImage($logo, ['height' => 55, 'alignment' => 'center']);
         }
+        $section->addText('BADAN PUSAT STATISTIK KABUPATEN CIREBON', ['bold' => true, 'size' => 11], $tengah);
+        $section->addTextBreak(1);
+        $section->addText('SURAT TUGAS', ['bold' => true, 'underline' => 'single', 'size' => 11], $tengah);
+        $section->addText('Nomor : ${nomor_sppd}', ['size' => 11], $tengah);
+        $section->addTextBreak(1);
 
+        $phpWord->addTableStyle('TanpaGaris', ['borderSize' => 0, 'borderColor' => 'FFFFFF', 'cellMargin' => 40]);
+
+        // Menimbang
+        $menimbang = $section->addTable('TanpaGaris');
+        $menimbang->addRow();
+        $menimbang->addCell(1700)->addText('Menimbang');
+        $menimbang->addCell(300)->addText(':');
+        $menimbang->addCell(7300)->addText(
+            'Bahwa dalam rangka melaksanakan kegiatan ${maksud_perjalanan} perlu menunjuk Pegawai BPS Kabupaten Cirebon untuk melaksanakan kegiatan tersebut.',
+            null,
+            $rata
+        );
+        $section->addTextBreak(1);
+
+        // Mengingat
+        $dasarHukum = [
+            'Undang-undang Nomor 16 Tahun 1997 tentang Statistik (Lembaran Negara Republik Indonesia Tahun 1997 Nomor 39, Tambahan Lembaran Negara Republik Indonesia Nomor 3683);',
+            'Peraturan Pemerintah Nomor 51 Tahun 1999 tentang Penyelenggaraan Statistik (Lembaran Negara Republik Indonesia Tahun 1999 Nomor 96, Tambahan Lembaran Negara Republik Indonesia Nomor 3854);',
+            'Peraturan Presiden Nomor 86 Tahun 2007 tentang Badan Pusat Statistik, sebagaimana telah diubah dengan Peraturan Presiden Nomor 1 Tahun 2025 tentang Perubahan atas Peraturan Presiden Nomor 86 Tahun 2007 tentang Badan Pusat Statistik (Lembaran Negara Republik Indonesia Tahun 2025);',
+            'Peraturan Badan Pusat Statistik Nomor 5 Tahun 2019 tentang Tata Naskah Dinas di Lingkungan Badan Pusat Statistik;',
+            'Peraturan BPS Nomor 3 Tahun 2025 tentang Perubahan atas Peraturan Badan Pusat Statistik Nomor 5 Tahun 2023 tentang Organisasi dan Tata Kerja Badan Pusat Statistik Provinsi dan Badan Pusat Statistik Kabupaten/Kota;',
+            'Undang-Undang Nomor 17 Tahun 2025 tentang Anggaran Pendapatan dan Belanja Negara Tahun Anggaran 2026.',
+        ];
+
+        $mengingat = $section->addTable('TanpaGaris');
+        foreach ($dasarHukum as $i => $dasar) {
+            $mengingat->addRow();
+            $mengingat->addCell(1700)->addText($i === 0 ? 'Mengingat' : '');
+            $mengingat->addCell(300)->addText($i === 0 ? ':' : '');
+            $mengingat->addCell(500)->addText(($i + 1).'.');
+            $mengingat->addCell(6800)->addText($dasar, null, $rata);
+        }
+        $section->addTextBreak(1);
+
+        $section->addText('Memberi Tugas', ['bold' => true], $tengah);
+        $section->addTextBreak(1);
+
+        // Kepada
+        $kepada = $section->addTable('TanpaGaris');
+        $baris = [
+            ['Kepada', ':', 'Nama', ':', '${nama_pegawai}'],
+            ['', '', 'NIP', ':', '${nip}'],
+            ['', '', 'Jabatan', ':', '${jabatan}'],
+        ];
+        foreach ($baris as $b) {
+            $kepada->addRow();
+            $kepada->addCell(1700)->addText($b[0]);
+            $kepada->addCell(300)->addText($b[1]);
+            $kepada->addCell(1200)->addText($b[2]);
+            $kepada->addCell(300)->addText($b[3]);
+            $kepada->addCell(5800)->addText($b[4]);
+        }
+        $section->addTextBreak(1);
+
+        // Untuk
+        $untuk = $section->addTable('TanpaGaris');
+        $untuk->addRow();
+        $untuk->addCell(1700)->addText('Untuk');
+        $untuk->addCell(300)->addText(':');
+        $untuk->addCell(7300)->addText(
+            '${maksud_perjalanan} pada tanggal ${rentang_tanggal} di ${kota_tujuan}',
+            null,
+            $rata
+        );
         $section->addTextBreak(2);
 
-        // Tanda Tangan Pejabat
-        $tandaTanganTable = $section->addTable();
-        $tandaTanganTable->addRow();
-        $tandaTanganTable->addCell(4500)->addText('');
-        $cellKanan = $tandaTanganTable->addCell(4700);
-        $cellKanan->addText('Dikeluarkan di: Sumber, Cirebon', ['size' => 9.5]);
-        $cellKanan->addText('Pada tanggal: ${tanggal_berangkat}', ['size' => 9.5]);
-        $cellKanan->addTextBreak(1);
-        $cellKanan->addText('${jabatan_penandatangan}', ['bold' => true, 'size' => 9.5]);
-        $cellKanan->addTextBreak(3);
-        $cellKanan->addText('${nama_penandatangan}', ['bold' => true, 'underline' => 'single', 'size' => 9.5]);
+        // Tanda tangan
+        $ttd = $section->addTable('TanpaGaris');
+        $ttd->addRow();
+        $ttd->addCell(4800)->addText('');
+        $kanan = $ttd->addCell(4500);
+        $kanan->addText('Cirebon, ${tanggal_surat}', null, $tengah);
+        $kanan->addText('Kepala Badan Pusat Statistik', null, $tengah);
+        $kanan->addText('Kabupaten Cirebon', null, $tengah);
+        $kanan->addTextBreak(4);
+        $kanan->addText('${nama_penandatangan}', ['bold' => true], $tengah);
 
         IOFactory::createWriter($phpWord, 'Word2007')->save($path);
         clearstatcache(true, $path);
@@ -133,6 +171,8 @@ class SppdWordService
             'kota_tujuan' => $sppd->kota_tujuan,
             'tanggal_berangkat' => $sppd->tanggal_berangkat?->translatedFormat('d F Y') ?: '—',
             'tanggal_kembali' => $sppd->tanggal_kembali?->translatedFormat('d F Y') ?: '—',
+            'rentang_tanggal' => $this->rentangTanggal($sppd),
+            'tanggal_surat' => ($sppd->tanggal_surat ?? $sppd->created_at ?? $sppd->tanggal_berangkat)?->translatedFormat('d F Y') ?: '—',
             'durasi_hari' => (string) $sppd->durasiHari(),
             'alat_angkut' => $sppd->alat_angkut ?: 'Kendaraan Dinas / Angkutan Umum',
             'maksud_perjalanan' => $sppd->maksud_perjalanan,
@@ -155,6 +195,29 @@ class SppdWordService
         $processor->saveAs($tempPath);
 
         return $tempPath;
+    }
+
+    /**
+     * Format rentang tanggal, mis. "24 - 31 Juli 2026" atau "24 Juli - 10 Agustus 2026".
+     */
+    private function rentangTanggal(Sppd $sppd): string
+    {
+        $mulai = $sppd->tanggal_berangkat;
+        $selesai = $sppd->tanggal_kembali;
+
+        if (! $mulai || ! $selesai) {
+            return '—';
+        }
+
+        if ($mulai->format('Y-m') === $selesai->format('Y-m')) {
+            return $mulai->translatedFormat('d').' - '.$selesai->translatedFormat('d F Y');
+        }
+
+        if ($mulai->format('Y') === $selesai->format('Y')) {
+            return $mulai->translatedFormat('d F').' - '.$selesai->translatedFormat('d F Y');
+        }
+
+        return $mulai->translatedFormat('d F Y').' - '.$selesai->translatedFormat('d F Y');
     }
 
     /**

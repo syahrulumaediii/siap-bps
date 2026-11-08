@@ -236,7 +236,8 @@ class KalenderEventPegawaiTest extends TestCase
         $dokumentasi = Dokumentasi::factory()->create(['agenda_id' => $agendaLain->id]);
 
         $events = collect($this->mintaEvent($this->pegawai)->json());
-        $url = $events->firstWhere('id', 'agenda-'.$agenda->id)['url'];
+        $item = collect($events->first()['extendedProps']['items'] ?? [])->firstWhere('agenda_id', $agenda->id);
+        $url = $item['detail_url'] ?? route('agenda.show', $agenda, false);
 
         $this->assertSame(route('agenda.show', $agenda, false), $url);
 

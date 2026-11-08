@@ -24,7 +24,10 @@ class KecamatanSeeder extends Seeder
 
             Kecamatan::query()->updateOrCreate(
                 ['kode' => $kode],
-                ['nama' => $this->csvValue($row, 'nama')]
+                [
+                    'nama' => $this->csvValue($row, 'nama'),
+                    'nilai_transport' => (float) ($this->csvValue($row, 'nilai_transport') ?: 0),
+                ]
             );
         }
     }

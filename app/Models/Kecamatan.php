@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['kode', 'nama'])]
+#[Fillable(['kode', 'nama', 'nilai_transport'])]
 class Kecamatan extends Model
 {
     /** @use HasFactory<KecamatanFactory> */
@@ -31,7 +31,16 @@ class Kecamatan extends Model
     {
         return [
             'kode' => 'string',
+            'nilai_transport' => 'decimal:2',
         ];
+    }
+
+    /**
+     * Format nilai standar biaya transport PP dalam Rupiah.
+     */
+    public function nilaiTransportFormatted(): string
+    {
+        return 'Rp ' . number_format((float) ($this->nilai_transport ?? 0), 0, ',', '.');
     }
 
     /**

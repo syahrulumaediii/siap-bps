@@ -126,7 +126,7 @@ class SppdController extends Controller
         // Pejabat pemberi tugas (pimpinan atau admin)
         $daftarPejabat = User::query()
             ->aktif()
-            ->whereIn('role', [Role::Admin->value, Role::AdminUmum->value, Role::Pimpinan->value])
+            ->whereIn('role', [Role::Admin->value, Role::Pimpinan->value])
             ->orderBy('name')
             ->get();
 
@@ -240,7 +240,7 @@ class SppdController extends Controller
 
         $daftarPejabat = User::query()
             ->aktif()
-            ->whereIn('role', [Role::Admin->value, Role::AdminUmum->value, Role::Pimpinan->value])
+            ->whereIn('role', [Role::Admin->value, Role::Pimpinan->value])
             ->orderBy('name')
             ->get();
 
@@ -339,7 +339,9 @@ class SppdController extends Controller
         $path = $wordService->generateSppdWord($sppd);
         $namaFile = 'SPPD-'.Str::slug($sppd->nomor_sppd ?: 'agenda-'.$sppd->agenda_id).'-'.Str::slug($sppd->user?->name ?: 'pegawai').'.docx';
 
-        return response()->download($path, $namaFile)->deleteFileAfterSend(true);
+        return response()->download($path, $namaFile, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        ])->deleteFileAfterSend(true);
     }
 
     /**

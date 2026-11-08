@@ -86,11 +86,18 @@ class DokumentasiAgendaTest extends TestCase
         $this->assertCount(2, $dokumentasi);
         $this->assertSame('foto-kegiatan.pdf', $dokumentasi[0]->nama_file);
         $this->assertSame('laporan-kegiatan.pdf', $dokumentasi[1]->nama_file);
-        $this->assertStringStartsWith(
-            'dokumentasi/'.$this->agenda->id.'/',
+
+        $slugPegawai = Str::slug(explode(',', (string) $this->pegawai->name)[0]);
+        $tglKegiatan = $this->agenda->tanggal_mulai->format('d-m-Y');
+
+        $this->assertSame(
+            'dokumentasi/'.$slugPegawai.'/'.$tglKegiatan.'.pdf',
             $dokumentasi[0]->path
         );
-        $this->assertNotSame('foto-kegiatan.pdf', basename($dokumentasi[0]->path));
+        $this->assertSame(
+            'dokumentasi/'.$slugPegawai.'/'.$tglKegiatan.'-1.pdf',
+            $dokumentasi[1]->path
+        );
         $this->assertSame('application/pdf', $dokumentasi[0]->tipe_file);
         $this->assertGreaterThan(0, $dokumentasi[0]->ukuran);
 
@@ -98,10 +105,8 @@ class DokumentasiAgendaTest extends TestCase
         Storage::disk('dokumentasi')->assertExists($dokumentasi[1]->path);
     }
 
-    public function test_dokumentasi_tidak_disimpan_pada_disk_publik(): void
+    public function test_dokumentasi_disimpan_pada_disk_dokumentasi(): void
     {
-        Storage::fake('public');
-
         $this->actingAs($this->pegawai)
             ->post(route('agenda.dokumentasi.store', $this->agenda), [
                 'dokumentasi' => [
@@ -113,7 +118,6 @@ class DokumentasiAgendaTest extends TestCase
         $dokumentasi = Dokumentasi::query()->firstOrFail();
 
         Storage::disk('dokumentasi')->assertExists($dokumentasi->path);
-        Storage::disk('public')->assertMissing($dokumentasi->path);
     }
 
     public function test_ekstensi_file_tersimpan_mengikuti_mime_bukan_nama_asli(): void

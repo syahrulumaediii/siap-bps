@@ -53,6 +53,23 @@ class Dokumentasi extends Model
 
         return $this->ukuran.' B';
     }
+
+    /**
+     * URL publik file dokumentasi melalui storage:link.
+     */
+    public function url(): string
+    {
+        return asset('storage/'.$this->path);
+    }
+
+    /**
+     * Periksa apakah file berupa gambar.
+     */
+    public function isGambar(): bool
+    {
+        return str_starts_with((string) $this->tipe_file, 'image/')
+            || in_array(strtolower(pathinfo((string) $this->path, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp', 'gif'], true);
+    }
 }
 
 

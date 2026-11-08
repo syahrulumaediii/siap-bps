@@ -21,7 +21,7 @@ class DisposisiPolicy
      */
     public function view(User $user, Disposisi $disposisi): bool
     {
-        if ($user->isAdmin() || $user->hasRole([Role::Admin, Role::AdminUmum, Role::Pimpinan])) {
+        if ($user->isAdmin() || $user->hasRole([Role::Admin, Role::Pimpinan])) {
             return true;
         }
 
@@ -34,7 +34,7 @@ class DisposisiPolicy
     public function create(User $user): bool
     {
         return $user->isAdmin()
-            || $user->hasRole([Role::Admin, Role::AdminUmum, Role::Pimpinan])
+            || $user->hasRole([Role::Admin, Role::Pimpinan])
             || $user->can('surat.disposisi');
     }
 
@@ -51,7 +51,7 @@ class DisposisiPolicy
      */
     public function delete(User $user, Disposisi $disposisi): bool
     {
-        if ($user->isAdmin() || $user->hasRole([Role::Admin, Role::AdminUmum])) {
+        if ($user->isAdmin() || $user->hasRole(Role::Admin)) {
             return true;
         }
 

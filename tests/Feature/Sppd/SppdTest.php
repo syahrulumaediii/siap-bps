@@ -191,7 +191,7 @@ class SppdTest extends TestCase
     public function test_status_workflow_sppd_berjalan_sesuai_urutan(): void
     {
         $pegawai = User::factory()->create();
-        $verifikator = User::factory()->verifikator()->create();
+        $verifikator = User::factory()->admin()->create();
         $pimpinan = User::factory()->pimpinan()->create();
 
         $agenda = Agenda::factory()->create(['user_id' => $pegawai->id]);
@@ -237,7 +237,7 @@ class SppdTest extends TestCase
     public function test_persetujuan_sppd_tercatat_dalam_audit_log_dan_approval_history(): void
     {
         $pegawai = User::factory()->create();
-        $verifikator = User::factory()->verifikator()->create();
+        $verifikator = User::factory()->admin()->create();
 
         $agenda = Agenda::factory()->create(['user_id' => $pegawai->id]);
         $sppd = Sppd::factory()->withBiaya()->create([

@@ -35,7 +35,7 @@ class SpjApiController extends Controller
             ->with(['agenda.kegiatan', 'sppd.user', 'pembuat'])
             ->latest('id');
 
-        if ($user->hasRole(Role::Pegawai) || $user->hasRole(Role::OperatorTim)) {
+        if ($user->hasRole(Role::Pegawai)) {
             $query->where(function ($q) use ($user): void {
                 $q->where('created_by', $user->id)
                     ->orWhereHas('agenda', fn ($aq) => $aq->where('user_id', $user->id))

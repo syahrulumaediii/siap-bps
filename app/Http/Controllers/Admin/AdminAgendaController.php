@@ -94,6 +94,7 @@ class AdminAgendaController extends Controller
             ->withQueryString();
 
         return view('admin.agenda.index', [
+            ...$this->agendaFormOptions(true),
             'agenda' => $agenda,
             'search' => $search,
             'pegawaiId' => $pegawaiId,

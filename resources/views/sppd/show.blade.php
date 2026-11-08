@@ -495,7 +495,7 @@
                         @if ($dapatBertindak)
                             <div class="space-y-2.5">
                                 {{-- Tombol Utama: Verifikasi Kelengkapan atau Setujui sesuai tahapan --}}
-                                @if ($status === \App\Enums\ApprovalStatus::Diajukan && $langkah?->role_penyetuju === \App\Enums\Role::Verifikator)
+                                @if ($status === \App\Enums\ApprovalStatus::Diajukan && $langkah?->role_penyetuju === \App\Enums\Role::Admin)
                                     <x-approval-confirm-modal
                                         id="modal-verifikasi-sppd"
                                         :action="route('panel.persetujuan.verifikasi', ['sppd', $sppd->id])"
@@ -567,7 +567,7 @@
                                 @if ($status === \App\Enums\ApprovalStatus::Disetujui)
                                     <span class="font-semibold text-emerald-700">✓ Dokumen telah disetujui sepenuhnya.</span> Seluruh tahapan persetujuan telah selesai.
                                 @elseif ($status === \App\Enums\ApprovalStatus::Diajukan)
-                                    <span class="font-semibold text-slate-700">Dokumen sedang dalam tahap verifikasi kelengkapan.</span> Menunggu tindakan dari petugas verifikator.
+                                    <span class="font-semibold text-slate-700">Dokumen sedang dalam tahap verifikasi kelengkapan.</span> Menunggu tindakan verifikasi dari Admin.
                                 @elseif ($status === \App\Enums\ApprovalStatus::Diperiksa)
                                     <span class="font-semibold text-slate-700">Dokumen telah diverifikasi.</span> Menunggu persetujuan akhir dari pejabat yang berwenang.
                                 @else

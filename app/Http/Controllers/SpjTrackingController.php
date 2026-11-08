@@ -31,7 +31,7 @@ class SpjTrackingController extends Controller
         // Base query yang disesuaikan dengan role
         $baseQuery = Spj::query()->with(['agenda', 'sppd.user', 'pembuat.tim', 'currentHandler']);
 
-        if ($user->hasRole(Role::Pegawai) || $user->hasRole(Role::OperatorTim)) {
+        if ($user->hasRole(Role::Pegawai)) {
             $baseQuery->where(function ($q) use ($user): void {
                 $q->where('created_by', $user->id)
                     ->orWhereHas('agenda', fn ($aq) => $aq->where('user_id', $user->id))
@@ -82,13 +82,10 @@ class SpjTrackingController extends Controller
 
         // 4. Tabel 2: SPJ yang Menunggu Tindakan Saya
         $menungguTindakanQuery = clone $baseQuery;
-        if ($user->hasRole(Role::Verifikator)) {
-            $menungguTindakanQuery->whereIn('status', [Spj::STATUS_DIAJUKAN, Spj::STATUS_DOKUMEN_DIPERIKSA])
-                ->where('created_by', '!=', $user->id);
-        } elseif ($user->hasRole(Role::AdminKeuangan)) {
-            $menungguTindakanQuery->whereIn('status', [Spj::STATUS_DIVERIFIKASI, Spj::STATUS_DISETUJUI, Spj::STATUS_PROSES_PENCAIRAN]);
+        if ($user->hasRole(Role::Admin)) {
+            $menungguTindakanQuery->whereIn('status', [Spj::STATUS_DIAJUKAN, Spj::STATUS_DOKUMEN_DIPERIKSA, Spj::STATUS_DIVERIFIKASI, Spj::STATUS_PROSES_PENCAIRAN]);
         } elseif ($user->hasRole(Role::Pimpinan)) {
-            $menungguTindakanQuery->where('status', Spj::STATUS_DIVERIFIKASI);
+            $menungguTindakanQuery->whereIn('status', [Spj::STATUS_DIVERIFIKASI, Spj::STATUS_DIAJUKAN]);
         } elseif ($user->hasRole(Role::Pegawai)) {
             $menungguTindakanQuery->where('status', Spj::STATUS_PERLU_REVISI)->where('created_by', $user->id);
         }

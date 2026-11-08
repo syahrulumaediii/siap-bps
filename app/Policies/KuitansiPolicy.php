@@ -18,7 +18,7 @@ class KuitansiPolicy
             return true;
         }
 
-        if (in_array($user->role, [Role::AdminUmum, Role::AdminKeuangan, Role::Verifikator, Role::Pimpinan], true)) {
+        if (in_array($user->role, [Role::Admin, Role::Pimpinan], true)) {
             return true;
         }
 
@@ -38,7 +38,7 @@ class KuitansiPolicy
      */
     public function create(User $user, Sppd $sppd): bool
     {
-        if ($user->hasRole(Role::Admin) || $user->hasRole(Role::AdminUmum) || $user->hasRole(Role::AdminKeuangan)) {
+        if ($user->hasRole(Role::Admin)) {
             return true;
         }
 
@@ -50,7 +50,7 @@ class KuitansiPolicy
      */
     public function update(User $user, Kuitansi $kuitansi): bool
     {
-        if ($user->hasRole(Role::Admin) || $user->hasRole(Role::AdminKeuangan) || $user->hasRole(Role::AdminUmum)) {
+        if ($user->hasRole(Role::Admin)) {
             return true;
         }
 

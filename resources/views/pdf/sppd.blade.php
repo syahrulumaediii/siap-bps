@@ -1,118 +1,143 @@
 @extends('pdf.layout')
 
-@section('content')
-    <div class="doc-title">Surat Perintah Perjalanan Dinas (SPPD)</div>
-    <div class="doc-subtitle">Nomor: {{ $sppd->nomor_sppd ?: '..................................................' }}</div>
+@section('styles')
+    <style>
+        @page { margin: 1.5cm 2cm 1.5cm 2cm; }
+        body { font-family: 'Times New Roman', Times, serif; color: #000; font-size: 11pt; line-height: 1.35; }
+        table { margin-bottom: 0; }
+        td { font-size: 11pt !important; }
+    </style>
+@endsection
 
-    <table class="table-data" style="margin-bottom: 20px;">
+@section('content')
+    @php
+        $pegawai = $sppd->pegawai;
+        $kegiatan = $sppd->maksud_perjalanan ?: ($sppd->agenda?->nama_kegiatan ?: '-');
+        $tujuan = $sppd->kota_tujuan ?: ($sppd->agenda?->tujuanLabel() ?: 'Kabupaten Cirebon');
+
+        // Format rentang tanggal: "24 - 31 Juli 2026" atau "24 Juli - 10 Agustus 2026"
+        $mulai = $sppd->tanggal_berangkat;
+        $selesai = $sppd->tanggal_kembali;
+        if ($mulai && $selesai) {
+            if ($mulai->format('Y-m') === $selesai->format('Y-m')) {
+                $rentang = $mulai->translatedFormat('d') . ' - ' . $selesai->translatedFormat('d F Y');
+            } elseif ($mulai->format('Y') === $selesai->format('Y')) {
+                $rentang = $mulai->translatedFormat('d F') . ' - ' . $selesai->translatedFormat('d F Y');
+            } else {
+                $rentang = $mulai->translatedFormat('d F Y') . ' - ' . $selesai->translatedFormat('d F Y');
+            }
+        } else {
+            $rentang = '-';
+        }
+
+        $tanggalSurat = $sppd->tanggal_surat ?? $sppd->created_at ?? $mulai;
+
+        $logoPath = public_path('images/logo-bps.png'); // sesuaikan path logo
+    @endphp
+
+    {{-- Kop --}}
+    <div style="text-align: center; margin-bottom: 10px;">
+        @if (file_exists($logoPath))
+            <img src="{{ $logoPath }}" alt="BPS" style="height: 70px; margin-bottom: 6px;">
+        @endif
+        <div style="font-weight: bold; font-size: 11pt;">BADAN PUSAT STATISTIK KABUPATEN CIREBON</div>
+    </div>
+
+    <div style="text-align: center; font-weight: bold; text-decoration: underline; font-size: 11pt;">SURAT TUGAS</div>
+    <div style="text-align: center; font-size: 10pt; margin-bottom: 16px;">
+        Nomor : {{ $sppd->nomor_sppd ?: '..................................................' }}
+    </div>
+
+    {{-- Menimbang --}}
+    <table style="width: 100%; font-size: 10pt; margin-bottom: 8px;">
         <tr>
-            <td style="width: 5%;" class="text-center text-bold">1</td>
-            <td style="width: 45%;" class="text-bold">Pejabat Pembuat Komitmen / Pemberi Tugas</td>
-            <td style="width: 50%;">{{ $sppd->pejabatPemberiTugas?->name ?: ($pengaturan?->nama_penandatangan ?: 'Kepala BPS Kabupaten Cirebon') }}</td>
-        </tr>
-        <tr>
-            <td class="text-center text-bold">2</td>
-            <td class="text-bold">Nama Pegawai yang diperintahkan</td>
-            <td><strong>{{ $sppd->pegawai?->name }}</strong></td>
-        </tr>
-        <tr>
-            <td class="text-center text-bold">3</td>
-            <td class="text-bold">NIP / Pangkat / Golongan / Jabatan</td>
-            <td>
-                NIP. {{ $sppd->pegawai?->nip }}<br>
-                Golongan: {{ $sppd->pegawai?->golongan ?: '-' }}<br>
-                Jabatan: {{ $sppd->pegawai?->jabatan ?: '-' }}
+            <td style="width: 14%; vertical-align: top;">Menimbang</td>
+            <td style="width: 3%; vertical-align: top;">:</td>
+            <td style="width: 83%; text-align: justify;">
+                Bahwa dalam rangka melaksanakan kegiatan {{ $kegiatan }} perlu menunjuk
+                Pegawai BPS Kabupaten Cirebon untuk melaksanakan kegiatan tersebut.
             </td>
-        </tr>
-        <tr>
-            <td class="text-center text-bold">4</td>
-            <td class="text-bold">Tingkat Biaya Perjalanan Dinas</td>
-            <td>{{ $sppd->tingkat_biaya ?: 'Tingkat B' }}</td>
-        </tr>
-        <tr>
-            <td class="text-center text-bold">5</td>
-            <td class="text-bold">Maksud Perjalanan Dinas</td>
-            <td>{{ $sppd->maksud_perjalanan ?: ($sppd->agenda?->nama_kegiatan ?: '-') }}</td>
-        </tr>
-        <tr>
-            <td class="text-center text-bold">6</td>
-            <td class="text-bold">Alat Angkutan yang dipergunakan</td>
-            <td>{{ $sppd->alat_angkut ?: 'Kendaraan Dinas / Angkutan Umum' }}</td>
-        </tr>
-        <tr>
-            <td class="text-center text-bold">7</td>
-            <td class="text-bold">
-                a. Tempat Berangkat<br>
-                b. Tempat Tujuan
-            </td>
-            <td>
-                a. {{ $sppd->kota_asal ?: 'Sumber, Kab. Cirebon' }}<br>
-                b. {{ $sppd->kota_tujuan ?: ($sppd->agenda?->tujuanLabel() ?: '-') }}
-            </td>
-        </tr>
-        <tr>
-            <td class="text-center text-bold">8</td>
-            <td class="text-bold">
-                a. Lamanya Perjalanan Dinas<br>
-                b. Tanggal Berangkat<br>
-                c. Tanggal Harus Kembali
-            </td>
-            <td>
-                a. {{ $sppd->durasiHari() }} Hari<br>
-                b. {{ $sppd->tanggal_berangkat?->translatedFormat('d F Y') }}<br>
-                c. {{ $sppd->tanggal_kembali?->translatedFormat('d F Y') }}
-            </td>
-        </tr>
-        <tr>
-            <td class="text-center text-bold">9</td>
-            <td class="text-bold">Pembebanan Anggaran</td>
-            <td>DIPA BPS Kabupaten Cirebon Tahun {{ $sppd->tanggal_berangkat?->format('Y') ?? date('Y') }}</td>
         </tr>
     </table>
 
-    {{-- Rincian Biaya SPPD jika ada --}}
-    @if ($sppd->rincianBiaya && $sppd->rincianBiaya->isNotEmpty())
-        <div style="font-weight: bold; margin-bottom: 6px; font-size: 10pt;">
-            Rincian Alokasi Biaya SPPD:
-        </div>
-        <table class="table-data" style="margin-bottom: 20px;">
-            <thead>
-                <tr>
-                    <th style="width: 6%;">No</th>
-                    <th style="width: 34%;">Rincian Biaya</th>
-                    <th style="width: 15%;">Volume</th>
-                    <th style="width: 20%;">Tarif Satuan</th>
-                    <th style="width: 25%;">Jumlah (Rp)</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($sppd->rincianBiaya as $idx => $biaya)
-                    <tr>
-                        <td class="text-center">{{ $idx + 1 }}</td>
-                        <td>{{ $biaya->jenis_biaya }}</td>
-                        <td class="text-center">{{ (float) $biaya->volume }} {{ $biaya->satuan }}</td>
-                        <td class="text-right">Rp {{ number_format($biaya->tarif, 0, ',', '.') }}</td>
-                        <td class="text-right text-bold">Rp {{ number_format($biaya->jumlah, 0, ',', '.') }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-            <tfoot>
-                <tr style="background-color: #f1f5f9; font-weight: bold;">
-                    <td colspan="4" class="text-right">Total Biaya SPPD:</td>
-                    <td class="text-right">Rp {{ number_format($sppd->totalBiaya(), 0, ',', '.') }}</td>
-                </tr>
-            </tfoot>
-        </table>
-    @endif
+    {{-- Mengingat --}}
+    @php
+        $dasarHukum = [
+            'Undang-undang Nomor 16 Tahun 1997 tentang Statistik (Lembaran Negara Republik Indonesia Tahun 1997 Nomor 39, Tambahan Lembaran Negara Republik Indonesia Nomor 3683);',
+            'Peraturan Pemerintah Nomor 51 Tahun 1999 tentang Penyelenggaraan Statistik (Lembaran Negara Republik Indonesia Tahun 1999 Nomor 96, Tambahan Lembaran Negara Republik Indonesia Nomor 3854);',
+            'Peraturan Presiden Nomor 86 Tahun 2007 tentang Badan Pusat Statistik, sebagaimana telah diubah dengan Peraturan Presiden Nomor 1 Tahun 2025 tentang Perubahan atas Peraturan Presiden Nomor 86 Tahun 2007 tentang Badan Pusat Statistik (Lembaran Negara Republik Indonesia Tahun 2025);',
+            'Peraturan Badan Pusat Statistik Nomor 5 Tahun 2019 tentang Tata Naskah Dinas di Lingkungan Badan Pusat Statistik;',
+            'Peraturan BPS Nomor 3 Tahun 2025 tentang Perubahan atas Peraturan Badan Pusat Statistik Nomor 5 Tahun 2023 tentang Organisasi dan Tata Kerja Badan Pusat Statistik Provinsi dan Badan Pusat Statistik Kabupaten/Kota;',
+            'Undang-Undang Nomor 17 Tahun 2025 tentang Anggaran Pendapatan dan Belanja Negara Tahun Anggaran 2026',
+        ];
+    @endphp
+    <table style="width: 100%; font-size: 10pt; margin-bottom: 18px;">
+        <tr>
+            <td style="width: 14%; vertical-align: top;">Mengingat</td>
+            <td style="width: 3%; vertical-align: top;">:</td>
+            <td style="width: 83%;">
+                <table style="width: 100%;">
+                    @foreach ($dasarHukum as $i => $dasar)
+                        <tr>
+                            <td style="width: 6%; vertical-align: top;">{{ $i + 1 }}.</td>
+                            <td style="width: 94%; text-align: justify; padding-bottom: 6px;">{{ $dasar }}</td>
+                        </tr>
+                    @endforeach
+                </table>
+            </td>
+        </tr>
+    </table>
 
+    <div style="text-align: center; font-weight: bold; font-size: 10pt; margin-bottom: 10px;">Memberi Tugas</div>
+
+    {{-- Kepada --}}
+    <table style="width: 100%; font-size: 10pt; margin-bottom: 6px;">
+        <tr>
+            <td style="width: 14%; vertical-align: top;">Kepada</td>
+            <td style="width: 3%; vertical-align: top;">:</td>
+            <td style="width: 83%;">
+                <table style="width: 100%;">
+                    <tr>
+                        <td style="width: 15%;">Nama</td>
+                        <td style="width: 3%;">:</td>
+                        <td>{{ $pegawai?->name ?: '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>NIP</td>
+                        <td>:</td>
+                        <td>{{ $pegawai?->nip ?: '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>Jabatan</td>
+                        <td>:</td>
+                        <td>{{ $pegawai?->jabatan ?: '-' }}</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    {{-- Untuk --}}
+    <table style="width: 100%; font-size: 10pt; margin-bottom: 24px;">
+        <tr>
+            <td style="width: 14%; vertical-align: top;">Untuk</td>
+            <td style="width: 3%; vertical-align: top;">:</td>
+            <td style="width: 83%; text-align: justify;">
+                {{ $kegiatan }} pada tanggal {{ $rentang }} di {{ $tujuan }}
+            </td>
+        </tr>
+    </table>
+
+    {{-- Tanda tangan --}}
     <div class="signature-box">
-        <table style="width: 100%;">
+        <table style="width: 100%; font-size: 10pt;">
             <tr>
                 <td style="width: 50%;"></td>
-                <td class="signature-cell" style="width: 50%;">
-                    Dikeluarkan di: Sumber<br>
-                    Pada tanggal: {{ $sppd->tanggal_berangkat?->translatedFormat('d F Y') }}<br><br>
-                    <strong>Pejabat Pembuat Komitmen</strong>
+                <td class="signature-cell" style="width: 50%; text-align: center;">
+                    Cirebon, {{ $tanggalSurat?->translatedFormat('d F Y') }}<br>
+                    Kepala Badan Pusat Statistik<br>
+                    Kabupaten Cirebon
+
                     @php($ttd = $sppd->latestTandaTangan())
                     @if ($ttd && $ttd->isValid())
                         <div style="margin: 6px auto; padding: 4px; border: 1px dashed #4338ca; border-radius: 4px; font-size: 8pt; color: #312e81; background: #eef2ff; text-align: center;">
@@ -121,10 +146,10 @@
                             <span style="font-size: 7pt; font-family: monospace;">Kode: {{ $ttd->verification_code }}</span>
                         </div>
                     @else
-                        <div class="signature-space"></div>
+                        <div class="signature-space" style="height: 60px;"></div>
                     @endif
-                    <strong><u>{{ $pengaturan?->nama_penandatangan ?: 'Eko Aprianto, SST, M.T.I.' }}</u></strong><br>
-                    NIP. 198004122002121002
+
+                    <strong>{{ $pengaturan?->nama_penandatangan ?: 'Eko Aprianto' }}</strong>
                 </td>
             </tr>
         </table>

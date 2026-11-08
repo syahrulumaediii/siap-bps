@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('kode', 3)->unique();
             $table->string('nama', 100)->unique();
+            $table->decimal('nilai_transport', 12, 2)->default(0);
             $table->timestamps();
         });
     }

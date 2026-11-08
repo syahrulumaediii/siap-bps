@@ -2,7 +2,7 @@
     <div class="space-y-6">
         <x-page-header
             title="Master Kecamatan"
-            description="Kelola daftar kecamatan tujuan perjalanan dinas. Kode disimpan sebagai teks agar nol di depan tetap utuh."
+            description="Kelola daftar kecamatan tujuan perjalanan dinas beserta standar biaya/rate transport PP sesuai Keputusan KPA BPS Kabupaten Cirebon."
             eyebrow="Master Data / Kecamatan"
         >
             <x-slot name="actions">
@@ -60,7 +60,8 @@
                         <thead>
                             <tr class="border-b border-slate-100 bg-slate-50/70 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
                                 <th class="px-5 py-3.5">Kode</th>
-                                <th class="px-5 py-3.5">Nama Kecamatan</th>
+                                <th class="px-5 py-3.5">Nama Kecamatan / Tujuan</th>
+                                <th class="px-5 py-3.5">Standar Biaya Transport (PP)</th>
                                 <th class="px-5 py-3.5 text-right">Aksi</th>
                             </tr>
                         </thead>
@@ -78,6 +79,12 @@
                                                 <x-icon name="map-pin" class="h-4 w-4" />
                                             </span>
                                             <span class="text-sm font-semibold text-slate-800">{{ $item->nama }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="whitespace-nowrap px-5 py-4">
+                                        <div class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-600/20">
+                                            <span>{{ $item->nilaiTransportFormatted() }}</span>
+                                            <span class="text-[10px] font-medium text-emerald-600/70">/ PP</span>
                                         </div>
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4">

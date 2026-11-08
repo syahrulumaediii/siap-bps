@@ -29,8 +29,7 @@ class AdminDashboardTest extends TestCase
             ->assertViewHas('activeUserCount', 3)
             ->assertViewHas('adminCount', 1)
             ->assertViewHas('employeeCount', 2)
-            ->assertSee('Total akun aktif')
-            ->assertSee('Status pengembangan');
+            ->assertSee('Total Pegawai Aktif');
     }
 
     public function test_peringatan_kata_sandi_awal_tampil_untuk_akun_admin_awal(): void
@@ -89,7 +88,6 @@ class AdminDashboardTest extends TestCase
             ->assertViewHas('activeKegiatanCount', 2)
             ->assertViewHas('activeJenisKepentinganCount', 3)
             ->assertSee('Pegawai Terbaru')
-            ->assertSee('Kegiatan terbaru')
-            ->assertSee('Status pengembangan');
+            ->assertSee('Kegiatan terbaru');
     }
 }

@@ -35,14 +35,16 @@
                     'user_name' => $ag->user?->name,
                     'no_surat_tugas' => $ag->no_surat_tugas ?: '',
                     'tujuan' => $ag->kecamatan ? $ag->kecamatan->nama.', Kabupaten Cirebon' : ($ag->tujuan_lain ?: ''),
+                    'nilai_transport' => (float) ($ag->kecamatan?->nilai_transport ?? 0),
                     'tanggal_mulai' => $ag->tanggal_mulai->format('Y-m-d'),
                     'tanggal_selesai' => $ag->tanggal_selesai->format('Y-m-d'),
                     'maksud' => ($ag->kegiatan ? $ag->kegiatan->nama.' — ' : '').($ag->keterangan ?: ''),
                 ];
             })->values();
 
+            $defaultTransportTarif = (float) ($agendaAwal?->kecamatan?->nilai_transport ?? 0);
             $biayaAwal = old('biaya', [
-                ['jenis_biaya' => 'Transport', 'volume' => 1, 'satuan' => 'PP', 'tarif' => 0, 'keterangan' => ''],
+                ['jenis_biaya' => 'Transport', 'volume' => 1, 'satuan' => 'PP', 'tarif' => $defaultTransportTarif, 'keterangan' => $defaultTransportTarif > 0 ? 'Standar Biaya Transport PP' : ''],
                 ['jenis_biaya' => 'Uang Harian', 'volume' => 1, 'satuan' => 'OH', 'tarif' => 0, 'keterangan' => ''],
             ]);
         @endphp
@@ -137,7 +139,7 @@
                     </div>
 
                     <div>
-                        <x-input-label for="nomor_sppd" value="Nomor SPPD (Opsional/Manual)" />
+                        <x-input-label for="nomor_sppd" value="Nomor SPPD (Manual)" />
                         <x-text-input
                             id="nomor_sppd"
                             name="nomor_sppd"
@@ -369,6 +371,15 @@
                         this.maksud = sel.maksud || this.maksud;
                         if (sel.user_id) {
                             this.userId = sel.user_id;
+                        }
+                        if (sel.nilai_transport && sel.nilai_transport > 0) {
+                            const tRow = this.biaya.find(b => b.jenis_biaya === 'Transport');
+                            if (tRow && (!tRow.tarif || tRow.tarif == 0)) {
+                                tRow.tarif = sel.nilai_transport;
+                                if (!tRow.keterangan) {
+                                    tRow.keterangan = 'Standar Biaya Transport PP';
+                                }
+                            }
                         }
                     }
                 },

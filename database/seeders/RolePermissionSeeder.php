@@ -17,6 +17,9 @@ class RolePermissionSeeder extends Seeder
     {
         $roles = [];
 
+        $activeRoleNames = array_map(fn (Role $r) => $r->value, Role::cases());
+        RoleDefinition::query()->whereNotIn('name', $activeRoleNames)->delete();
+
         foreach (Role::cases() as $role) {
             $roles[$role->value] = RoleDefinition::query()->updateOrCreate(
                 ['name' => $role->value],
@@ -54,13 +57,9 @@ class RolePermissionSeeder extends Seeder
     private function deskripsi(Role $role): string
     {
         return match ($role) {
-            Role::Admin => 'Akses penuh sistem dan administrasi role/permission.',
-            Role::AdminUmum => 'Mengelola data pegawai, surat, SPPD, dokumen perjalanan, template, dan laporan umum.',
-            Role::AdminKeuangan => 'Memeriksa pengeluaran riil, kuitansi, SPJ, dan status pencairan.',
-            Role::Pimpinan => 'Melihat dashboard serta menyetujui dan menandatangani dokumen.',
-            Role::Verifikator => 'Memeriksa kelengkapan dokumen dan memberikan catatan revisi.',
-            Role::OperatorTim => 'Membantu input agenda, surat, dan dokumen untuk timnya.',
-            Role::Pegawai => 'Mengelola agenda dan dokumen pribadi.',
+            Role::Admin => 'Akses penuh sistem, master data, dan pengelolaan administrasi.',
+            Role::Pimpinan => 'Melihat dashboard pimpinan, memverifikasi, serta menyetujui dan menandatangani dokumen.',
+            Role::Pegawai => 'Mengelola agenda, pengajuan SPPD, SPJ, cuti, dan dokumen pribadi.',
         };
     }
 }

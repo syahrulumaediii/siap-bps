@@ -48,6 +48,28 @@
                 <p class="mt-1.5 text-[11px] text-slate-400">Maksimal 100 karakter dan harus unik.</p>
                 <x-input-error :messages="$errors->get('nama')" />
             </div>
+
+            <div class="md:col-span-2">
+                <x-input-label for="nilai_transport" value="Standar Biaya Transport PP (Rp) *" />
+                <div class="relative mt-2">
+                    <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-xs font-semibold text-slate-400">
+                        Rp
+                    </span>
+                    <x-text-input
+                        id="nilai_transport"
+                        name="nilai_transport"
+                        type="number"
+                        min="0"
+                        step="1000"
+                        :value="old('nilai_transport', $kecamatan ? (int) $kecamatan->nilai_transport : 0)"
+                        class="pl-11"
+                        placeholder="170000"
+                        required
+                    />
+                </div>
+                <p class="mt-1.5 text-[11px] text-slate-400">Standar rate transport Pergi-Pulang (PP) berdasarkan SK KPA BPS Kabupaten Cirebon.</p>
+                <x-input-error :messages="$errors->get('nilai_transport')" />
+            </div>
         </div>
 
         <div class="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/50 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">

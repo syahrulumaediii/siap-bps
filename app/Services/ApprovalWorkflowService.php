@@ -61,7 +61,7 @@ class ApprovalWorkflowService
             $this->gagal('Tidak ada tahap persetujuan yang tersisa.');
         }
 
-        if ($step->role_penyetuju !== Role::Verifikator && ! $actor->isSuperAdmin()) {
+        if ($step->role_penyetuju !== Role::Admin && ! $actor->isSuperAdmin()) {
             $this->gagal('Tahap ini bukan tahap verifikasi.');
         }
 

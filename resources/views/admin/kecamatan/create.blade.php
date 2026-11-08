@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-page-header
         title="Tambah Kecamatan"
-        description="Tambahkan kecamatan tujuan perjalanan dinas beserta kode tiga digitnya."
+        description="Tambahkan kecamatan tujuan perjalanan dinas beserta kode tiga digit dan standar rate transport PP."
         eyebrow="Master Data / Kecamatan / Tambah"
     >
         <x-slot name="actions">

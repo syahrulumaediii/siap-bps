@@ -27,7 +27,7 @@ class UserFactory extends Factory
         return [
             'nip' => fake()->unique()->numerify('##################'),
             'email' => fake()->safeEmail(),
-            'no_whatsapp' => '0812'.fake()->numerify('########'),
+            'no_whatsapp' => '0812' . fake()->numerify('########'),
             'name' => fake()->name(),
             'jabatan' => fake()->randomElement([
                 'Statistisi Ahli Muda',
@@ -50,7 +50,7 @@ class UserFactory extends Factory
      */
     public function admin(): static
     {
-        return $this->state(fn (array $attributes): array => [
+        return $this->state(fn(array $attributes): array => [
             'role' => Role::Admin,
         ]);
     }
@@ -60,19 +60,9 @@ class UserFactory extends Factory
      */
     public function withRole(Role $role): static
     {
-        return $this->state(fn (array $attributes): array => [
+        return $this->state(fn(array $attributes): array => [
             'role' => $role,
         ]);
-    }
-
-    public function adminUmum(): static
-    {
-        return $this->withRole(Role::AdminUmum);
-    }
-
-    public function adminKeuangan(): static
-    {
-        return $this->withRole(Role::AdminKeuangan);
     }
 
     public function pimpinan(): static
@@ -80,14 +70,9 @@ class UserFactory extends Factory
         return $this->withRole(Role::Pimpinan);
     }
 
-    public function verifikator(): static
+    public function pegawai(): static
     {
-        return $this->withRole(Role::Verifikator);
-    }
-
-    public function operatorTim(): static
-    {
-        return $this->withRole(Role::OperatorTim);
+        return $this->withRole(Role::Pegawai);
     }
 
     /**
@@ -95,7 +80,7 @@ class UserFactory extends Factory
      */
     public function inactive(): static
     {
-        return $this->state(fn (array $attributes): array => [
+        return $this->state(fn(array $attributes): array => [
             'is_active' => false,
         ]);
     }

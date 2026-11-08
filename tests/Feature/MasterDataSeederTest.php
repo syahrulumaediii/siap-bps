@@ -20,13 +20,13 @@ class MasterDataSeederTest extends TestCase
     {
         $this->seed();
 
-        $this->assertSame(4, Tim::query()->count());
-        $this->assertSame(40, Kecamatan::query()->count());
+        $this->assertSame(5, Tim::query()->count());
+        $this->assertSame(41, Kecamatan::query()->count());
         $this->assertSame(4, JenisKepentingan::query()->count());
-        $this->assertSame(48, User::query()->where('role', Role::Pegawai->value)->count());
+        $this->assertSame(49, User::query()->where('role', Role::Pegawai->value)->count());
         $this->assertSame(1, User::query()->where('role', Role::Admin->value)->count());
-        $this->assertSame(59, Kegiatan::withTrashed()->count());
-        $this->assertSame(49, User::withTrashed()->count());
+        $this->assertSame(70, Kegiatan::withTrashed()->count());
+        $this->assertSame(51, User::withTrashed()->count());
 
         $this->assertDatabaseHas('users', [
             'nip' => '000000000000000001',
@@ -55,7 +55,7 @@ class MasterDataSeederTest extends TestCase
         $this->assertSame('010', $kecamatan->kode);
         $this->assertSame('WALED', $kecamatan->nama);
 
-        $this->assertSame(59, Kegiatan::query()->where('tahun', 2026)->count());
+        $this->assertSame(70, Kegiatan::query()->where('tahun', 2026)->count());
 
         $kegiatanTanpaKetua = Kegiatan::query()
             ->whereIn('nama', ['Kegiatan di KPPN', 'Kegiatan di DJPB'])
@@ -70,6 +70,12 @@ class MasterDataSeederTest extends TestCase
 
         $this->assertNotNull($kegiatanDenganKetua->ketua_tim_id);
         $this->assertSame('Tim IPDS', $kegiatanDenganKetua->tim->nama);
+
+        $kegiatanNeraca = Kegiatan::query()
+            ->where('nama', 'SKLNP Triwulanan')
+            ->firstOrFail();
+        $this->assertSame('Tim Neraca', $kegiatanNeraca->tim->nama);
+        $this->assertNotNull($kegiatanNeraca->ketua_tim_id);
     }
 
     public function test_dashboard_admin_menampilkan_statistik_master_data_hasil_seeder(): void
@@ -82,10 +88,10 @@ class MasterDataSeederTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertViewHas('employeeCount', 48)
-            ->assertViewHas('teamCount', 4)
-            ->assertViewHas('kecamatanCount', 40)
-            ->assertViewHas('activeKegiatanCount', 59)
+            ->assertViewHas('employeeCount', 49)
+            ->assertViewHas('teamCount', 5)
+            ->assertViewHas('kecamatanCount', 41)
+            ->assertViewHas('activeKegiatanCount', 70)
             ->assertViewHas('activeJenisKepentinganCount', 4)
             ->assertSee('Pegawai terbaru')
             ->assertSee('Kegiatan terbaru');

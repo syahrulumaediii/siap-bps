@@ -30,7 +30,7 @@ class SuratPolicy
     public function create(User $user): bool
     {
         return $user->isAdmin()
-            || $user->hasRole([Role::Admin, Role::AdminUmum, Role::Pimpinan, Role::OperatorTim, Role::Pegawai])
+            || $user->hasRole([Role::Admin, Role::Pimpinan, Role::Pegawai])
             || $user->can('surat.create');
     }
 
@@ -39,7 +39,7 @@ class SuratPolicy
      */
     public function update(User $user, Surat $surat): bool
     {
-        if ($user->isAdmin() || $user->hasRole([Role::Admin, Role::AdminUmum, Role::Pimpinan])) {
+        if ($user->isAdmin() || $user->hasRole([Role::Admin, Role::Pimpinan])) {
             return true;
         }
 
@@ -55,7 +55,7 @@ class SuratPolicy
      */
     public function delete(User $user, Surat $surat): bool
     {
-        if ($user->isAdmin() || $user->hasRole([Role::Admin, Role::AdminUmum])) {
+        if ($user->isAdmin() || $user->hasRole(Role::Admin)) {
             return true;
         }
 
@@ -72,7 +72,7 @@ class SuratPolicy
     public function disposisi(User $user, Surat $surat): bool
     {
         return $user->isAdmin()
-            || $user->hasRole([Role::Admin, Role::AdminUmum, Role::Pimpinan])
+            || $user->hasRole([Role::Admin, Role::Pimpinan])
             || $user->can('surat.disposisi');
     }
 
@@ -82,7 +82,7 @@ class SuratPolicy
     public function arsip(User $user, Surat $surat): bool
     {
         return $user->isAdmin()
-            || $user->hasRole([Role::Admin, Role::AdminUmum, Role::Pimpinan]);
+            || $user->hasRole([Role::Admin, Role::Pimpinan]);
     }
 
     /**
@@ -98,7 +98,7 @@ class SuratPolicy
      */
     public function manageLampiran(User $user, Surat $surat): bool
     {
-        if ($user->isAdmin() || $user->hasRole([Role::Admin, Role::AdminUmum])) {
+        if ($user->isAdmin() || $user->hasRole(Role::Admin)) {
             return true;
         }
 

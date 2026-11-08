@@ -29,13 +29,21 @@ class DokumentasiController extends Controller
 
         try {
             DB::transaction(function () use ($agenda, $files, &$storedPaths): void {
-                $lockedAgenda = Agenda::query()->lockForUpdate()->findOrFail($agenda->id);
+                $lockedAgenda = Agenda::query()->with('user')->lockForUpdate()->findOrFail($agenda->id);
 
                 if ($lockedAgenda->dokumentasi()->count() + count($files) > 5) {
                     throw ValidationException::withMessages([
                         'dokumentasi' => 'Maksimal 5 file dokumentasi untuk setiap agenda.',
                     ]);
                 }
+
+                // Nama folder: nama pegawai (bersihkan gelar di belakang koma)
+                $namaPegawai = $lockedAgenda->user?->name ?? 'pegawai';
+                $namaBersih = explode(',', (string) $namaPegawai)[0];
+                $folderPegawai = Str::slug($namaBersih) ?: 'pegawai';
+
+                // Nama gambar: tanggal kegiatan format d-m-Y (contoh: 19-05-2026)
+                $tglKegiatan = $lockedAgenda->tanggal_mulai?->format('d-m-Y') ?? now()->format('d-m-Y');
 
                 foreach ($files as $file) {
                     $mime = $file->getMimeType() ?? 'application/octet-stream';
@@ -52,9 +60,20 @@ class DokumentasiController extends Controller
                         ]);
                     }
 
-                    $namaSimpan = (string) Str::uuid().'.'.$ekstensi;
+                    $folderPath = 'dokumentasi/'.$folderPegawai;
+                    $namaSimpan = $tglKegiatan.'.'.$ekstensi;
+                    $counter = 1;
+
+                    while (
+                        Storage::disk('dokumentasi')->exists($folderPath.'/'.$namaSimpan) ||
+                        in_array($folderPath.'/'.$namaSimpan, $storedPaths, true)
+                    ) {
+                        $namaSimpan = $tglKegiatan.'-'.$counter.'.'.$ekstensi;
+                        $counter++;
+                    }
+
                     $path = $file->storeAs(
-                        'dokumentasi/'.$lockedAgenda->id,
+                        $folderPath,
                         $namaSimpan,
                         'dokumentasi'
                     );
@@ -63,6 +82,7 @@ class DokumentasiController extends Controller
                         throw new RuntimeException('Dokumentasi gagal disimpan ke storage.');
                     }
 
+                    $path = str_replace('\\', '/', (string) $path);
                     $storedPaths[] = $path;
 
                     $lockedAgenda->dokumentasi()->create([

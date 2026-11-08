@@ -210,7 +210,7 @@ class PengeluaranRiilTest extends TestCase
     {
         $pegawaiA = User::factory()->create(['role' => Role::Pegawai]);
         $pegawaiB = User::factory()->create(['role' => Role::Pegawai]);
-        $verifikator = User::factory()->withRole(Role::Verifikator)->create();
+        $verifikator = User::factory()->admin()->create();
 
         $agendaA = Agenda::factory()->create(['user_id' => $pegawaiA->id]);
         $sppdA = Sppd::factory()->create([
@@ -258,7 +258,7 @@ class PengeluaranRiilTest extends TestCase
     public function test_verifikator_dapat_memberikan_catatan_revisi_dan_pegawai_tidak_dapat_mengubah_data_yang_sudah_diverifikasi(): void
     {
         $pegawai = User::factory()->create(['role' => Role::Pegawai]);
-        $verifikator = User::factory()->withRole(Role::Verifikator)->create();
+        $verifikator = User::factory()->admin()->create();
 
         $agenda = Agenda::factory()->create(['user_id' => $pegawai->id]);
         $sppd = Sppd::factory()->create([
@@ -322,7 +322,7 @@ class PengeluaranRiilTest extends TestCase
     public function test_audit_log_mencatat_setiap_aksi_pengeluaran_riil(): void
     {
         $pegawai = User::factory()->create(['role' => Role::Pegawai]);
-        $verifikator = User::factory()->withRole(Role::Verifikator)->create();
+        $verifikator = User::factory()->admin()->create();
 
         $agenda = Agenda::factory()->create(['user_id' => $pegawai->id]);
         $sppd = Sppd::factory()->create([
@@ -494,19 +494,13 @@ class PengeluaranRiilTest extends TestCase
         $this->assertDatabaseMissing('kuitansi', ['id' => $kuitansi->id]);
     }
 
-    public function test_halaman_panel_verifikasi_pengeluaran_dapat_diakses_oleh_verifikator_dan_admin_keuangan(): void
+    public function test_halaman_panel_verifikasi_pengeluaran_dapat_diakses_oleh_admin(): void
     {
-        $verifikator = User::factory()->withRole(Role::Verifikator)->create();
-        $adminKeuangan = User::factory()->withRole(Role::AdminKeuangan)->create();
+        $admin = User::factory()->admin()->create();
         $pegawaiBiasa = User::factory()->create(['role' => Role::Pegawai]);
 
-        // Verifikator dapat mengakses
-        $this->actingAs($verifikator)
-            ->get(route('panel.pengeluaran.verifikasi'))
-            ->assertOk();
-
-        // Admin Keuangan dapat mengakses
-        $this->actingAs($adminKeuangan)
+        // Admin dapat mengakses
+        $this->actingAs($admin)
             ->get(route('panel.pengeluaran.verifikasi'))
             ->assertOk();
 

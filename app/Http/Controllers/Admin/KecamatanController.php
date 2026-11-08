@@ -28,7 +28,7 @@ class KecamatanController extends Controller
                 });
             })
             ->orderBy('kode')
-            ->paginate(10)
+            ->paginate(15)
             ->withQueryString();
 
         return view('admin.kecamatan.index', [

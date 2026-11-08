@@ -107,8 +107,8 @@ class SpjTrackingTest extends TestCase
     public function test_alur_transisi_workflow_tracking_spj_berjalan_sesuai_urutan(): void
     {
         $pegawai = User::factory()->create(['role' => Role::Pegawai]);
-        $verifikator = User::factory()->withRole(Role::Verifikator)->create();
-        $adminKeuangan = User::factory()->withRole(Role::AdminKeuangan)->create();
+        $verifikator = User::factory()->admin()->create();
+        $adminKeuangan = User::factory()->admin()->create();
 
         $agenda = Agenda::factory()->create(['user_id' => $pegawai->id]);
         $spj = Spj::factory()->create([
@@ -171,7 +171,7 @@ class SpjTrackingTest extends TestCase
     public function test_status_perlu_revisi_dan_ditolak_wajib_memiliki_catatan(): void
     {
         $pegawai = User::factory()->create(['role' => Role::Pegawai]);
-        $verifikator = User::factory()->withRole(Role::Verifikator)->create();
+        $verifikator = User::factory()->admin()->create();
 
         $agenda = Agenda::factory()->create(['user_id' => $pegawai->id]);
         $spj = Spj::factory()->diajukan()->create([
@@ -205,7 +205,7 @@ class SpjTrackingTest extends TestCase
 
     public function test_status_dicairkan_wajib_menyimpan_tanggal_pencairan(): void
     {
-        $adminKeuangan = User::factory()->withRole(Role::AdminKeuangan)->create();
+        $adminKeuangan = User::factory()->admin()->create();
 
         $agenda = Agenda::factory()->create();
         $spj = Spj::factory()->create([
@@ -234,7 +234,7 @@ class SpjTrackingTest extends TestCase
     public function test_setiap_perubahan_status_mencatat_spj_status_histories_approval_histories_audit_log_dan_notifikasi(): void
     {
         $pegawai = User::factory()->create(['role' => Role::Pegawai]);
-        $verifikator = User::factory()->withRole(Role::Verifikator)->create();
+        $verifikator = User::factory()->admin()->create();
 
         $agenda = Agenda::factory()->create(['user_id' => $pegawai->id]);
         $spj = Spj::factory()->diajukan()->create([
@@ -286,7 +286,7 @@ class SpjTrackingTest extends TestCase
     {
         $pegawaiA = User::factory()->create(['role' => Role::Pegawai]);
         $pegawaiB = User::factory()->create(['role' => Role::Pegawai]);
-        $verifikator = User::factory()->withRole(Role::Verifikator)->create();
+        $verifikator = User::factory()->admin()->create();
 
         $agendaA = Agenda::factory()->create(['user_id' => $pegawaiA->id]);
         $spj = Spj::factory()->create([
@@ -334,7 +334,7 @@ class SpjTrackingTest extends TestCase
             'role' => Role::Pegawai,
             'tim_id' => $timStatistik->id,
         ]);
-        $adminKeuangan = User::factory()->withRole(Role::AdminKeuangan)->create();
+        $adminKeuangan = User::factory()->admin()->create();
 
         $agenda = Agenda::factory()->create(['user_id' => $pegawai->id]);
 
@@ -390,7 +390,7 @@ class SpjTrackingTest extends TestCase
     public function test_notifikasi_dapat_dibaca_dan_ditandai_semua_dibaca(): void
     {
         $pegawai = User::factory()->create(['role' => Role::Pegawai]);
-        $verifikator = User::factory()->withRole(Role::Verifikator)->create();
+        $verifikator = User::factory()->admin()->create();
 
         $agenda = Agenda::factory()->create(['user_id' => $pegawai->id]);
         $spj = Spj::factory()->diajukan()->create([
