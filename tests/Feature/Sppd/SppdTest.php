@@ -198,7 +198,7 @@ class SppdTest extends TestCase
         $sppd = Sppd::factory()->withBiaya()->create([
             'agenda_id' => $agenda->id,
             'user_id' => $pegawai->id,
-            'status' => ApprovalStatus::Draft,
+            'status' => ApprovalStatus::Revisi,
         ]);
 
         $workflow = app(ApprovalWorkflowService::class);
@@ -243,7 +243,7 @@ class SppdTest extends TestCase
         $sppd = Sppd::factory()->withBiaya()->create([
             'agenda_id' => $agenda->id,
             'user_id' => $pegawai->id,
-            'status' => ApprovalStatus::Draft,
+            'status' => ApprovalStatus::Revisi,
         ]);
 
         $workflow = app(ApprovalWorkflowService::class);
@@ -292,7 +292,7 @@ class SppdTest extends TestCase
         $sppd = Sppd::factory()->withBiaya()->create([
             'agenda_id' => $agenda->id,
             'user_id' => $pegawaiA->id,
-            'nomor_sppd' => '099/SPPD/3209/2026',
+            'nomor_surat_tugas' => '099/SPPD/3209/2026',
         ]);
 
         // 1. Pegawai A (pemilik) dapat mengunduh dokumen Word

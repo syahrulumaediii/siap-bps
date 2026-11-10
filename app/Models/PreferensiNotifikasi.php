@@ -34,8 +34,6 @@ class PreferensiNotifikasi extends Model
         'agenda_enabled',
         'cuti_enabled',
         'sppd_enabled',
-        'spj_enabled',
-        'surat_enabled',
     ];
 
     /**
@@ -50,8 +48,6 @@ class PreferensiNotifikasi extends Model
             'agenda_enabled' => 'boolean',
             'cuti_enabled' => 'boolean',
             'sppd_enabled' => 'boolean',
-            'spj_enabled' => 'boolean',
-            'surat_enabled' => 'boolean',
         ];
     }
 
@@ -74,8 +70,6 @@ class PreferensiNotifikasi extends Model
             'agenda' => $this->agenda_enabled,
             'cuti' => $this->cuti_enabled,
             'sppd' => $this->sppd_enabled,
-            'spj' => $this->spj_enabled,
-            'surat', 'disposisi' => $this->surat_enabled,
             default => true,
         };
     }

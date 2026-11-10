@@ -59,7 +59,7 @@ class SppdWordService
         $section->addText('BADAN PUSAT STATISTIK KABUPATEN CIREBON', ['bold' => true, 'size' => 11], $tengah);
         $section->addTextBreak(1);
         $section->addText('SURAT TUGAS', ['bold' => true, 'underline' => 'single', 'size' => 11], $tengah);
-        $section->addText('Nomor : ${nomor_sppd}', ['size' => 11], $tengah);
+        $section->addText('Nomor : ${nomor_surat_tugas}', ['size' => 11], $tengah);
         $section->addTextBreak(1);
 
         $phpWord->addTableStyle('TanpaGaris', ['borderSize' => 0, 'borderColor' => 'FFFFFF', 'cellMargin' => 40]);
@@ -161,9 +161,11 @@ class SppdWordService
         $jabatanPenandatangan = $sppd->pejabatPemberiTugas?->jabatan
             ?: ($pengaturan?->jabatan_penandatangan ?: 'Kepala BPS Kabupaten Cirebon');
 
+        $nomorSuratTugas = $sppd->nomor_surat_tugas ?: ($sppd->agenda?->no_surat_tugas ?: '—');
+
         $data = [
-            'nomor_sppd' => $sppd->nomor_sppd ?: '—',
-            'nomor_surat_tugas' => $sppd->nomor_surat_tugas ?: ($sppd->agenda?->no_surat_tugas ?: '—'),
+            'nomor_sppd' => $nomorSuratTugas,
+            'nomor_surat_tugas' => $nomorSuratTugas,
             'nama_pegawai' => $sppd->user?->name ?: '—',
             'nip' => $sppd->user?->nip ?: '—',
             'jabatan' => $sppd->user?->jabatan ?: '—',

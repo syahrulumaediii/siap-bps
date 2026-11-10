@@ -40,7 +40,7 @@ class ApprovalHistoryController extends Controller
             'riwayat' => $riwayat,
             'modul' => $modul,
             'status' => $status,
-            'daftarModul' => ['agenda', 'sppd', 'spj', 'surat'],
+            'daftarModul' => ['agenda', 'sppd'],
             'daftarStatus' => ApprovalStatus::cases(),
         ]);
     }
@@ -179,8 +179,6 @@ class ApprovalHistoryController extends Controller
         return match ($modul) {
             'agenda' => Agenda::query()->findOrFail($reference),
             'sppd' => \App\Models\Sppd::query()->findOrFail($reference),
-            'spj' => \App\Models\Spj::query()->findOrFail($reference),
-            'surat' => \App\Models\Surat::query()->findOrFail($reference),
             default => abort(404, 'Modul persetujuan belum tersedia.'),
         };
     }
@@ -194,9 +192,13 @@ class ApprovalHistoryController extends Controller
             return false;
         }
 
+        if ($user->isAdmin() || $user->isSuperAdmin()) {
+            return true;
+        }
+
         $pemilikId = $dokumen->getAttribute('user_id') ?? $dokumen->getAttribute('created_by');
 
         return (int) $pemilikId !== $user->getKey()
-            && ($user->role === $langkah->role_penyetuju || $user->isSuperAdmin());
+            && $user->role === $langkah->role_penyetuju;
     }
 }

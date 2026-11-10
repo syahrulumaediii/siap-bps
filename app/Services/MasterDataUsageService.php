@@ -55,7 +55,8 @@ class MasterDataUsageService
     {
         return $this->agendaHasColumnValue('user_id', $user->getKey())
             || $this->agendaHasColumnValue('created_by', $user->getKey())
-            || $this->tableHasColumnValue('cuti', 'user_id', $user->getKey());
+            || $this->tableHasColumnValue('cuti', 'user_id', $user->getKey())
+            || $this->tableHasColumnValue('tim', 'kepala_tim_id', $user->getKey());
     }
 
     /**

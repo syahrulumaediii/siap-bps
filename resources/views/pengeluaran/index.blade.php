@@ -65,21 +65,6 @@
                             </span>
                             <span class="rounded bg-rose-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-rose-700">PDF</span>
                         </a>
-
-                        <div class="my-1 border-t border-slate-100"></div>
-
-                        <a
-                            href="{{ route('sppd.pengeluaran.export-excel', $sppd) }}"
-                            class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 hover:text-brand-600"
-                        >
-                            <span class="flex items-center gap-2.5">
-                                <span class="grid h-7 w-7 place-items-center rounded-lg bg-emerald-50 text-emerald-600">
-                                    <x-icon name="chart-bar" class="h-4 w-4" />
-                                </span>
-                                <span>Rekap Realisasi</span>
-                            </span>
-                            <span class="rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700">XLSX</span>
-                        </a>
                     </div>
                 </div>
 
@@ -303,7 +288,7 @@
                                                 @foreach ($item->bukti as $b)
                                                     <a href="{{ route('sppd.pengeluaran.bukti.download', [$sppd, $item, $b]) }}"
                                                        class="inline-flex items-center gap-1.5 text-[11px] font-medium text-brand-600 hover:text-brand-800 transition">
-                                                        <x-icon name="{{ $b->isPdf() ? 'document-text' : 'photograph' }}" class="h-3.5 w-3.5 shrink-0" />
+                                                        <x-icon name="{{ $b->isPdf() ? 'file-text' : 'image' }}" class="h-3.5 w-3.5 shrink-0" />
                                                         <span class="max-w-[140px] truncate">{{ $b->nama_file }}</span>
                                                         <span class="text-slate-400">({{ $b->ukuranFormatted() }})</span>
                                                     </a>
@@ -325,47 +310,69 @@
                                             @else bg-slate-100 text-slate-700 @endif">
                                             {{ $item->labelStatus() }}
                                         </span>
+                                        @if ($item->verifikator)
+                                            <div class="mt-1 text-[10px] text-slate-400">
+                                                Oleh: <span class="font-medium text-slate-600">{{ $item->verifikator->name }}</span>
+                                            </div>
+                                        @endif
                                     </td>
                                     <td class="whitespace-nowrap py-3.5 pl-3 pr-6 text-right">
                                         <div class="flex items-center justify-end gap-1.5">
                                             {{-- Verifikasi Button / Modal Trigger --}}
                                             @can('verify', $item)
+                                                @if ($item->status_verifikasi !== 'diverifikasi')
+                                                    <form action="{{ route('sppd.pengeluaran.verifikasi', [$sppd, $item]) }}" method="POST" class="inline">
+                                                        @csrf
+                                                        <input type="hidden" name="status_verifikasi" value="diverifikasi">
+                                                        <button
+                                                            type="submit"
+                                                            class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+                                                            title="Setujui Langsung Pengeluaran Ini"
+                                                        >
+                                                            <x-icon name="check" class="h-3.5 w-3.5" />
+                                                            <span>Setujui</span>
+                                                        </button>
+                                                    </form>
+                                                @endif
+
                                                 <div x-data="{ openModal: false }" class="inline">
                                                     <button type="button" @click="openModal = true" class="rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-100 transition">
-                                                        Verifikasi
+                                                        {{ $item->status_verifikasi === 'diverifikasi' ? 'Ubah Status' : 'Keputusan' }}
                                                     </button>
 
                                                     {{-- Modal Verifikasi Pengeluaran --}}
-                                                    <div x-show="openModal" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/60 backdrop-blur-sm p-4 text-left" style="display: none;" x-cloak>
-                                                        <div @click.away="openModal = false" class="sikat-card w-full max-w-md p-6 shadow-2xl">
-                                                            <h3 class="text-base font-bold text-slate-900">Verifikasi Pengeluaran</h3>
-                                                            <p class="mt-1 text-xs text-slate-500">
-                                                                {{ $item->uraian }} &bull; {{ $item->nominalFormatted() }}
-                                                            </p>
+                                                    <template x-teleport="body">
+                                                        <div x-show="openModal" x-transition.opacity class="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-slate-950/60 backdrop-blur-sm p-4 text-left" style="display: none;" x-cloak @keydown.escape.window="openModal = false">
+                                                            <div @click.outside="openModal = false" class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+                                                                <h3 class="text-base font-bold text-slate-900">Verifikasi Pengeluaran</h3>
+                                                                <p class="mt-1 text-xs text-slate-500">
+                                                                    {{ $item->uraian }} &bull; {{ $item->nominalFormatted() }}
+                                                                </p>
 
-                                                            <form action="{{ route('sppd.pengeluaran.verifikasi', [$sppd, $item]) }}" method="POST" class="mt-4 space-y-4">
-                                                                @csrf
-                                                                <div>
-                                                                    <label class="block text-xs font-semibold text-slate-700">Keputusan Verifikasi</label>
-                                                                    <select name="status_verifikasi" required class="sikat-input mt-1 w-full text-xs">
-                                                                        <option value="diverifikasi">Setujui (Diverifikasi)</option>
-                                                                        <option value="revisi">Minta Revisi</option>
-                                                                        <option value="ditolak">Tolak</option>
-                                                                    </select>
-                                                                </div>
+                                                                <form action="{{ route('sppd.pengeluaran.verifikasi', [$sppd, $item]) }}" method="POST" class="mt-4 space-y-4">
+                                                                    @csrf
+                                                                    <div>
+                                                                        <label class="block text-xs font-semibold text-slate-700">Keputusan Verifikasi</label>
+                                                                        <select name="status_verifikasi" required class="sikat-input mt-1 w-full text-xs">
+                                                                            <option value="diverifikasi" @selected($item->status_verifikasi === 'diverifikasi')>✓ Setujui (Diverifikasi)</option>
+                                                                            <option value="revisi" @selected($item->status_verifikasi === 'revisi')>↻ Minta Revisi</option>
+                                                                            <option value="ditolak" @selected($item->status_verifikasi === 'ditolak')>✕ Tolak</option>
+                                                                        </select>
+                                                                    </div>
 
-                                                                <div>
-                                                                    <label class="block text-xs font-semibold text-slate-700">Catatan Verifikator (Wajib jika revisi / tolak)</label>
-                                                                    <textarea name="catatan_verifikator" rows="3" class="sikat-input mt-1 w-full text-xs" placeholder="Tuliskan catatan kekurangan atau alasan perbaikan..."></textarea>
-                                                                </div>
+                                                                    <div>
+                                                                        <label class="block text-xs font-semibold text-slate-700">Catatan Verifikator (Wajib jika revisi / tolak)</label>
+                                                                        <textarea name="catatan_verifikator" rows="3" class="sikat-input mt-1 w-full text-xs" placeholder="Tuliskan catatan kekurangan atau alasan perbaikan...">{{ $item->catatan_verifikator }}</textarea>
+                                                                    </div>
 
-                                                                <div class="flex justify-end gap-2 pt-2">
-                                                                    <button type="button" @click="openModal = false" class="sikat-btn-secondary text-xs">Batal</button>
-                                                                    <button type="submit" class="sikat-btn-primary text-xs">Simpan Keputusan</button>
-                                                                </div>
-                                                            </form>
+                                                                    <div class="flex justify-end gap-2 pt-2">
+                                                                        <button type="button" @click="openModal = false" class="sikat-btn-secondary text-xs">Batal</button>
+                                                                        <button type="submit" class="sikat-btn-primary text-xs">Simpan Keputusan</button>
+                                                                    </div>
+                                                                </form>
+                                                            </div>
                                                         </div>
-                                                    </div>
+                                                    </template>
                                                 </div>
                                             @endcan
 

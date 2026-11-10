@@ -84,6 +84,9 @@ class CutiController extends Controller
     {
         $data = $request->validated();
         $data['created_by'] = $request->user()->id;
+        $data['status'] = Cuti::STATUS_DISETUJUI;
+        $data['disetujui_oleh'] = $request->user()->id;
+        $data['disetujui_pada'] = now();
 
         $cuti = Cuti::query()->create($data);
 

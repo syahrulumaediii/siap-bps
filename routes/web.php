@@ -23,7 +23,6 @@ use App\Http\Controllers\AgendaApprovalController;
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\CutiSayaController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\DisposisiController;
 use App\Http\Controllers\DokumentasiController;
 use App\Http\Controllers\KalenderController;
 use App\Http\Controllers\KuitansiController;
@@ -33,12 +32,11 @@ use App\Http\Controllers\Panel\ApprovalHistoryController;
 use App\Http\Controllers\Panel\VerifikasiPengeluaranController;
 use App\Http\Controllers\PanelDashboardController;
 use App\Http\Controllers\PengeluaranRiilController;
+use App\Http\Controllers\PersetujuanCutiController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\SpjController;
-use App\Http\Controllers\SpjTrackingController;
 use App\Http\Controllers\SppdController;
-use App\Http\Controllers\SuratController;
 use App\Http\Controllers\TandaTanganDigitalController;
+use App\Http\Controllers\TimSayaController;
 use App\Http\Controllers\VerifikasiTandaTanganController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -55,10 +53,16 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
+    Route::get('/panduan', [\App\Http\Controllers\PanduanController::class, 'index'])
+        ->name('panduan.index');
+
     Route::get('/kalender', [KalenderController::class, 'index'])
         ->name('kalender.index');
     Route::get('/api/kalender/events', [KalenderController::class, 'events'])
         ->name('api.kalender.events');
+
+    Route::get('/api/surat-tugas-sheet', \App\Http\Controllers\SuratTugasSheetController::class)
+        ->name('api.surat-tugas-sheet');
 
     Route::resource('agenda', AgendaController::class);
 
@@ -116,25 +120,6 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/sppd/{sppd}/kuitansi/{kuitansi}/unduh-pdf', [KuitansiController::class, 'unduhPdf'])
         ->name('sppd.kuitansi.unduh-pdf');
 
-    // Tracking SPJ / SPG Sampai Pencairan
-    Route::get('/spj/tracking', [SpjTrackingController::class, 'dashboard'])
-        ->name('spj.tracking');
-    Route::get('/spj/export/excel', [SpjController::class, 'exportExcel'])
-        ->name('spj.export.excel');
-    Route::resource('spj', SpjController::class);
-    Route::get('/spj/{spj}/unduh-pdf', [SpjController::class, 'unduhPdf'])
-        ->name('spj.unduh-pdf');
-    Route::post('/spj/{spj}/ajukan', [SpjController::class, 'ajukan'])
-        ->name('spj.ajukan');
-    Route::post('/spj/{spj}/status', [SpjController::class, 'updateStatus'])
-        ->name('spj.update-status');
-    Route::post('/spj/{spj}/dokumen/{dokumen}', [SpjController::class, 'uploadDokumen'])
-        ->name('spj.dokumen.upload');
-    Route::get('/spj/{spj}/dokumen/{dokumen}/unduh', [SpjController::class, 'downloadDokumen'])
-        ->name('spj.dokumen.download');
-    Route::delete('/spj/{spj}/dokumen/{dokumen}', [SpjController::class, 'destroyDokumen'])
-        ->name('spj.dokumen.destroy');
-
     // Notifikasi Internal Aplikasi
     Route::get('/notifikasi', [NotificationController::class, 'index'])
         ->name('notifications.index');
@@ -142,47 +127,6 @@ Route::middleware('auth')->group(function (): void {
         ->name('notifications.read');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllAsRead'])
         ->name('notifications.read-all');
-
-    // Surat-Menyurat & Disposisi
-    Route::get('/surat/masuk', [SuratController::class, 'masuk'])
-        ->name('surat.masuk');
-    Route::get('/surat/keluar', [SuratController::class, 'keluar'])
-        ->name('surat.keluar');
-    Route::get('/surat/arsip', [SuratController::class, 'arsip'])
-        ->name('surat.arsip');
-    Route::get('/surat/export/excel', [SuratController::class, 'exportExcel'])
-        ->name('surat.export.excel');
-    Route::post('/surat/{surat}/arsip', [SuratController::class, 'arsipkan'])
-        ->name('surat.arsip.store');
-    Route::get('/surat/{surat}/unduh-berkas', [SuratController::class, 'downloadFileSurat'])
-        ->name('surat.download-file');
-    Route::get('/surat/{surat}/unduh-word', [SuratController::class, 'downloadWord'])
-        ->name('surat.download-word');
-    Route::get('/surat/{surat}/unduh-pdf', [SuratController::class, 'downloadPdf'])
-        ->name('surat.download-pdf');
-    Route::get('/surat/{surat}/lembar-disposisi', [SuratController::class, 'downloadLembarDisposisi'])
-        ->name('surat.lembar-disposisi');
-    Route::get('/surat/{surat}/lembar-disposisi-pdf', [SuratController::class, 'downloadLembarDisposisiPdf'])
-        ->name('surat.lembar-disposisi-pdf');
-    Route::post('/surat/{surat}/lampiran', [SuratController::class, 'uploadLampiran'])
-        ->name('surat.lampiran.upload');
-    Route::get('/surat/lampiran/{lampiran}/unduh', [SuratController::class, 'downloadLampiran'])
-        ->name('surat.lampiran.download');
-    Route::delete('/surat/lampiran/{lampiran}', [SuratController::class, 'destroyLampiran'])
-        ->name('surat.lampiran.destroy');
-    Route::resource('surat', SuratController::class)->except(['index']);
-
-    // Disposisi
-    Route::get('/disposisi-saya', [DisposisiController::class, 'saya'])
-        ->name('disposisi.saya');
-    Route::get('/disposisi', [DisposisiController::class, 'index'])
-        ->name('disposisi.index');
-    Route::post('/surat/{surat}/disposisi', [DisposisiController::class, 'store'])
-        ->name('disposisi.store');
-    Route::patch('/disposisi/{disposisi}/status', [DisposisiController::class, 'updateStatus'])
-        ->name('disposisi.update-status');
-    Route::delete('/disposisi/{disposisi}', [DisposisiController::class, 'destroy'])
-        ->name('disposisi.destroy');
 
     Route::get('/agenda/{agenda}/laporan-kegiatan', [LaporanController::class, 'laporanKegiatan'])
         ->name('agenda.laporan-kegiatan');
@@ -196,8 +140,25 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/agenda/{agenda}/ajukan-persetujuan', [AgendaApprovalController::class, 'ajukan'])
         ->name('agenda.persetujuan.ajukan');
 
+    // Cuti Saya (Pegawai)
     Route::get('/cuti-saya', [CutiSayaController::class, 'index'])
         ->name('cuti-saya.index');
+    Route::get('/cuti-saya/ajukan', [CutiSayaController::class, 'create'])
+        ->name('cuti-saya.create');
+    Route::post('/cuti-saya', [CutiSayaController::class, 'store'])
+        ->name('cuti-saya.store');
+    Route::delete('/cuti-saya/{cuti}', [CutiSayaController::class, 'destroy'])
+        ->name('cuti-saya.destroy');
+
+    // Persetujuan Cuti & Tim Saya (Khusus Kepala Tim & Admin)
+    Route::get('/persetujuan-cuti', [PersetujuanCutiController::class, 'index'])
+        ->name('persetujuan-cuti.index');
+    Route::post('/persetujuan-cuti/{cuti}/setujui', [PersetujuanCutiController::class, 'setujui'])
+        ->name('persetujuan-cuti.setujui');
+    Route::post('/persetujuan-cuti/{cuti}/tolak', [PersetujuanCutiController::class, 'tolak'])
+        ->name('persetujuan-cuti.tolak');
+    Route::get('/tim-saya', [TimSayaController::class, 'index'])
+        ->name('tim-saya.index');
 
     Route::post('/agenda/{agenda}/dokumentasi', [DokumentasiController::class, 'store'])
         ->name('agenda.dokumentasi.store');
@@ -208,7 +169,7 @@ Route::middleware('auth')->group(function (): void {
 
     // Tanda Tangan Digital Dokumen
     Route::post('/tanda-tangan/{type}/{id}', [TandaTanganDigitalController::class, 'sign'])
-        ->whereIn('type', ['sppd', 'spj', 'surat', 'disposisi', 'kuitansi'])
+        ->whereIn('type', ['sppd', 'kuitansi'])
         ->whereNumber('id')
         ->name('tanda-tangan.sign');
 });
@@ -341,7 +302,7 @@ Route::middleware(['auth', 'role:admin,admin_umum'])
             ->name('agenda.dokumentasi.destroy');
     });
 
-Route::middleware(['auth', 'role:admin,admin_umum,admin_keuangan,pimpinan,verifikator'])
+Route::middleware(['auth', 'role:admin,pimpinan'])
     ->prefix('panel')
     ->name('panel.')
     ->group(function (): void {
@@ -351,27 +312,27 @@ Route::middleware(['auth', 'role:admin,admin_umum,admin_keuangan,pimpinan,verifi
             Route::get('/persetujuan', [ApprovalHistoryController::class, 'index'])
                 ->name('persetujuan.index');
             Route::get('/persetujuan/{modul}/{reference}', [ApprovalHistoryController::class, 'show'])
-                ->whereIn('modul', ['agenda', 'sppd', 'spj', 'surat'])
+                ->whereIn('modul', ['agenda', 'sppd'])
                 ->whereNumber('reference')
                 ->name('persetujuan.show');
             Route::post('/persetujuan/{modul}/{reference}/ajukan', [ApprovalHistoryController::class, 'ajukan'])
-                ->whereIn('modul', ['agenda', 'sppd', 'spj', 'surat'])
+                ->whereIn('modul', ['agenda', 'sppd'])
                 ->whereNumber('reference')
                 ->name('persetujuan.ajukan');
             Route::post('/persetujuan/{modul}/{reference}/verifikasi', [ApprovalHistoryController::class, 'verifikasi'])
-                ->whereIn('modul', ['agenda', 'sppd', 'spj', 'surat'])
+                ->whereIn('modul', ['agenda', 'sppd'])
                 ->whereNumber('reference')
                 ->name('persetujuan.verifikasi');
             Route::post('/persetujuan/{modul}/{reference}/setujui', [ApprovalHistoryController::class, 'setujui'])
-                ->whereIn('modul', ['agenda', 'sppd', 'spj', 'surat'])
+                ->whereIn('modul', ['agenda', 'sppd'])
                 ->whereNumber('reference')
                 ->name('persetujuan.setujui');
             Route::post('/persetujuan/{modul}/{reference}/tolak', [ApprovalHistoryController::class, 'tolak'])
-                ->whereIn('modul', ['agenda', 'sppd', 'spj', 'surat'])
+                ->whereIn('modul', ['agenda', 'sppd'])
                 ->whereNumber('reference')
                 ->name('persetujuan.tolak');
             Route::post('/persetujuan/{modul}/{reference}/revisi', [ApprovalHistoryController::class, 'revisi'])
-                ->whereIn('modul', ['agenda', 'sppd', 'spj', 'surat'])
+                ->whereIn('modul', ['agenda', 'sppd'])
                 ->whereNumber('reference')
                 ->name('persetujuan.revisi');
         });

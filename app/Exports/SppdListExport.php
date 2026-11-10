@@ -29,7 +29,6 @@ class SppdListExport implements FromCollection, WithHeadings, WithMapping, Shoul
     {
         return [
             'No',
-            'Nomor SPPD',
             'Nomor Surat Tugas',
             'Pegawai Pelaksana',
             'NIP',
@@ -57,8 +56,7 @@ class SppdListExport implements FromCollection, WithHeadings, WithMapping, Shoul
 
         return [
             $this->nomor,
-            $row->nomor_sppd ?: 'Draft',
-            $row->nomor_surat_tugas ?: '-',
+            $row->nomor_surat_tugas ?: ($row->agenda?->no_surat_tugas ?: '-'),
             $row->pegawai?->name ?: '-',
             $row->pegawai?->nip ?: '-',
             $row->pegawai?->jabatan ?: '-',
@@ -79,7 +77,7 @@ class SppdListExport implements FromCollection, WithHeadings, WithMapping, Shoul
     public function columnFormats(): array
     {
         return [
-            'P' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+            'O' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
         ];
     }
 

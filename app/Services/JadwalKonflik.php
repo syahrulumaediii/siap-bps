@@ -27,6 +27,18 @@ final readonly class JadwalKonflik
     }
 
     /**
+     * Magic getter for property aliases like deskripsi.
+     */
+    public function __get(string $name): mixed
+    {
+        if ($name === 'deskripsi') {
+            return $this->pesan;
+        }
+
+        return null;
+    }
+
+    /**
      * Build a conflict object from an existing agenda.
      */
     public static function dariAgenda(Agenda $agenda): self

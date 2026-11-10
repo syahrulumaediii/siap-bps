@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Fillable([
     'agenda_id',
-    'nomor_sppd',
     'nomor_surat_tugas',
     'user_id',
     'pejabat_pemberi_tugas_id',
@@ -186,15 +185,7 @@ class Sppd extends Model
         return $this->tandaTanganDigital()->latest('id')->first();
     }
 
-    /**
-     * Berkas SPJ terkait SPPD ini.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne<Spj, $this>
-     */
-    public function spj(): \Illuminate\Database\Eloquent\Relations\HasOne
-    {
-        return $this->hasOne(Spj::class, 'sppd_id');
-    }
+
 
     /**
      * Riwayat persetujuan dokumen ini.
@@ -349,6 +340,14 @@ class Sppd extends Model
         $sppdSelesai = $this->tanggal_kembali->translatedFormat('d M Y');
 
         return "Peringatan: Tanggal pelaksanaan SPPD ({$sppdMulai} s.d. {$sppdSelesai}) berada di luar rentang jadwal agenda ({$agendaMulai} s.d. {$agendaSelesai}).";
+    }
+
+    /**
+     * Alias kompatibilitas: kembalikan nomor surat tugas (atau dari agenda) sebagai nomor dokumen SPPD.
+     */
+    public function getNomorSppdAttribute(): ?string
+    {
+        return $this->nomor_surat_tugas ?: $this->agenda?->no_surat_tugas;
     }
 
     /**

@@ -10,7 +10,7 @@
             : ($sppd->tanggal_berangkat?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y'));
         $tujuanLokasi = $agenda?->tujuanLabel() ?: ($sppd->kota_tujuan ?: 'Kecamatan Mundu');
         $tanggalKuitansi = $kuitansi->tanggal ? $kuitansi->tanggal->translatedFormat('d F Y') : now()->translatedFormat('d F Y');
-        $namaPenerima = $kuitansi->penerima ?: ($pegawai?->name ?? 'Nike Dwi Putri');
+        $namaPenerima = $kuitansi->penerima ?: ($pegawai?->name ?? '-');
         $nipPenerima = $pegawai?->nip ?: '-';
         $namaPpk = $sppd->pejabatPemberiTugas?->name ?? ($pengaturan?->nama_penandatangan ?: 'Karno, S.T, M.A');
         $nipPpk = $sppd->pejabatPemberiTugas?->nip ?? ($pengaturan?->nip_penandatangan ?: '198106032011011007');

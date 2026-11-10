@@ -171,9 +171,29 @@
                         Surat Perintah Perjalanan Dinas
                     </span>
 
-                    <span class="sikat-badge {{ $statusBadgeClass }}">
-                        {{ $status->label() }}
-                    </span>
+                    @if ($status === \App\Enums\ApprovalStatus::Diajukan)
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-bold text-amber-200 ring-1 ring-amber-300/40">
+                            <span class="relative flex h-2 w-2">
+                                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75"></span>
+                                <span class="relative inline-flex h-2 w-2 rounded-full bg-amber-300"></span>
+                            </span>
+                            <span>Sedang Diajukan</span>
+                        </span>
+                    @else
+                        @if ($status === \App\Enums\ApprovalStatus::Diajukan)
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800 ring-1 ring-inset ring-amber-300">
+                                <span class="relative flex h-2 w-2">
+                                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75"></span>
+                                    <span class="relative inline-flex h-2 w-2 rounded-full bg-amber-500"></span>
+                                </span>
+                                <span>Sedang Diajukan</span>
+                            </span>
+                        @else
+                            <span class="sikat-badge {{ $statusBadgeClass }}">
+                                {{ $status->label() }}
+                            </span>
+                        @endif
+                    @endif
                 </div>
 
                 <div class="mt-4 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -219,7 +239,7 @@
 
         {{-- Konten Utama 2 Kolom --}}
         <div class="grid gap-6 xl:grid-cols-[1.35fr_0.65fr]">
-            <div class="space-y-6">
+            <div class="min-w-0 space-y-6">
                 {{-- Kartu Data Utama Penugasan SPPD --}}
                 <section class="sikat-card overflow-hidden">
                     <div class="sikat-card-header">
@@ -456,32 +476,58 @@
             </div>
 
             {{-- Kolom Kanan: Tindakan Workflow & Info Dokumen --}}
-            <aside class="space-y-6">
+            <aside class="min-w-0 space-y-6">
                 {{-- Status & Tindakan Workflow --}}
                 <section class="sikat-card overflow-hidden">
                     <div class="sikat-card-header">
-                        <div>
-                            <h2 class="sikat-section-title">Tindakan Dokumen</h2>
-                            <p class="mt-0.5 text-xs text-slate-500">
-                                @if ($langkah)
-                                    Tahap: <span class="font-semibold text-slate-700">{{ $langkah->nama_tahap }}</span> ({{ $langkah->role_penyetuju->label() }})
-                                @else
-                                    Dokumen tidak sedang menunggu tindakan.
-                                @endif
-                            </p>
+                        <div class="flex items-center gap-3">
+                            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+                                <x-icon name="shield-check" class="h-[18px] w-[18px]" />
+                            </span>
+                            <div class="min-w-0">
+                                <h2 class="sikat-section-title">Tindakan Dokumen</h2>
+                                <p class="mt-0.5 text-xs text-slate-500">Verifikasi &amp; persetujuan SPPD.</p>
+                            </div>
                         </div>
+                        @if ($status === \App\Enums\ApprovalStatus::Diajukan)
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800 ring-1 ring-inset ring-amber-300">
+                                <span class="relative flex h-2 w-2">
+                                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75"></span>
+                                    <span class="relative inline-flex h-2 w-2 rounded-full bg-amber-500"></span>
+                                </span>
+                                <span>Sedang Diajukan</span>
+                            </span>
+                        @else
+                            <span class="sikat-badge {{ $statusBadgeClass }}">
+                                {{ $status->label() }}
+                            </span>
+                        @endif
                     </div>
 
-                    <div class="space-y-3.5 p-5 sm:p-6">
-                        {{-- Pengajuan Dokumen: hanya jika status Draft/Revisi/Ditolak dan user berhak submit --}}
-                        @if (in_array($status, [\App\Enums\ApprovalStatus::Draft, \App\Enums\ApprovalStatus::Revisi, \App\Enums\ApprovalStatus::Ditolak], true) && auth()->user()->can('submit', $sppd))
+                    <div class="space-y-4 p-5 sm:p-6">
+                        @if ($langkah)
+                            <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tahap Saat Ini</span>
+                                    <span class="inline-flex items-center rounded-md bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-700 ring-1 ring-inset ring-brand-600/15">
+                                        {{ $langkah->role_penyetuju->label() }}
+                                    </span>
+                                </div>
+                                <p class="mt-1.5 text-xs font-bold text-slate-800">
+                                    {{ $langkah->nama_tahap }}
+                                </p>
+                            </div>
+                        @endif
+
+                        {{-- Pengajuan Ulang Dokumen: hanya jika status Revisi/Ditolak dan user berhak submit --}}
+                        @if (in_array($status, [\App\Enums\ApprovalStatus::Revisi, \App\Enums\ApprovalStatus::Ditolak], true) && auth()->user()->can('submit', $sppd))
                             <x-approval-confirm-modal
                                 id="modal-ajukan-sppd"
                                 :action="route('sppd.ajukan', $sppd)"
                                 title="Ajukan SPPD"
                                 message="Dokumen SPPD akan diajukan ke tahap verifikasi. Pastikan rincian biaya telah sesuai."
                                 trigger-label="Ajukan SPPD untuk Verifikasi"
-                                trigger-class="sikat-btn-primary"
+                                trigger-class="sikat-btn-primary text-xs py-2.5"
                                 confirm-label="Ya, Ajukan SPPD"
                                 confirm-class="sikat-btn-primary"
                                 icon="arrow-right"
@@ -494,15 +540,29 @@
                         {{-- Tindakan Verifikasi / Persetujuan --}}
                         @if ($dapatBertindak)
                             <div class="space-y-2.5">
-                                {{-- Tombol Utama: Verifikasi Kelengkapan atau Setujui sesuai tahapan --}}
-                                @if ($status === \App\Enums\ApprovalStatus::Diajukan && $langkah?->role_penyetuju === \App\Enums\Role::Admin)
+                                @if (auth()->user()->isAdmin() || auth()->user()->isSuperAdmin())
+                                    <x-approval-confirm-modal
+                                        id="modal-setujui-sppd"
+                                        :action="route('panel.persetujuan.setujui', ['sppd', $sppd->id])"
+                                        title="Setujui SPPD"
+                                        message="Apakah Anda yakin ingin langsung menyetujui dokumen SPPD ini?"
+                                        trigger-label="Setujui SPPD"
+                                        trigger-class="sikat-btn-success text-xs py-2.5 shadow-sm"
+                                        confirm-label="Ya, Setujui Dokumen"
+                                        confirm-class="sikat-btn-success"
+                                        icon="check"
+                                        :require-note="false"
+                                        note-label="Catatan Persetujuan"
+                                        note-placeholder="Catatan persetujuan (opsional)..."
+                                    />
+                                @elseif ($status === \App\Enums\ApprovalStatus::Diajukan && $langkah?->role_penyetuju === \App\Enums\Role::Admin)
                                     <x-approval-confirm-modal
                                         id="modal-verifikasi-sppd"
                                         :action="route('panel.persetujuan.verifikasi', ['sppd', $sppd->id])"
                                         title="Verifikasi SPPD"
                                         message="Pastikan kelengkapan dokumen dan rincian biaya sudah diperiksa dengan teliti."
                                         trigger-label="Verifikasi Kelengkapan"
-                                        trigger-class="sikat-btn-primary"
+                                        trigger-class="sikat-btn-primary text-xs py-2.5 shadow-sm"
                                         confirm-label="Simpan Hasil Verifikasi"
                                         confirm-class="sikat-btn-primary"
                                         icon="check"
@@ -517,7 +577,7 @@
                                         title="Setujui SPPD"
                                         message="Apakah Anda yakin ingin menyetujui dokumen SPPD ini?"
                                         trigger-label="Setujui SPPD"
-                                        trigger-class="sikat-btn-success"
+                                        trigger-class="sikat-btn-success text-xs py-2.5 shadow-sm"
                                         confirm-label="Ya, Setujui Dokumen"
                                         confirm-class="sikat-btn-success"
                                         icon="check"
@@ -528,14 +588,14 @@
                                 @endif
 
                                 {{-- Tombol Sekunder: Minta Revisi & Tolak --}}
-                                <div class="grid grid-cols-2 gap-2 pt-1">
+                                <div class="grid grid-cols-2 gap-2.5">
                                     <x-approval-confirm-modal
                                         id="modal-revisi-sppd"
                                         :action="route('panel.persetujuan.revisi', ['sppd', $sppd->id])"
                                         title="Kembalikan untuk Revisi"
                                         message="SPPD akan dikembalikan kepada pegawai pelaksana untuk diperbaiki."
                                         trigger-label="Minta Revisi"
-                                        trigger-class="sikat-btn-secondary"
+                                        trigger-class="sikat-btn-secondary text-xs py-2 px-3 whitespace-nowrap"
                                         confirm-label="Kembalikan untuk Revisi"
                                         confirm-class="sikat-btn-secondary"
                                         icon="refresh-cw"
@@ -550,7 +610,7 @@
                                         title="Tolak SPPD"
                                         message="Dokumen SPPD ini akan ditolak dan tidak dapat diproses lebih lanjut."
                                         trigger-label="Tolak SPPD"
-                                        trigger-class="sikat-btn-danger"
+                                        trigger-class="sikat-btn-danger text-xs py-2 px-3 whitespace-nowrap"
                                         confirm-label="Ya, Tolak SPPD"
                                         confirm-class="sikat-btn-danger-solid"
                                         icon="close"
@@ -562,16 +622,24 @@
                             </div>
                         @endif
 
-                        @if (! $dapatBertindak && ! (in_array($status, [\App\Enums\ApprovalStatus::Draft, \App\Enums\ApprovalStatus::Revisi, \App\Enums\ApprovalStatus::Ditolak], true) && auth()->user()->can('submit', $sppd)))
-                            <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs leading-relaxed text-slate-500">
+                        @if (! $dapatBertindak && ! (in_array($status, [\App\Enums\ApprovalStatus::Revisi, \App\Enums\ApprovalStatus::Ditolak], true) && auth()->user()->can('submit', $sppd)))
+                            <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs leading-relaxed text-slate-600">
                                 @if ($status === \App\Enums\ApprovalStatus::Disetujui)
-                                    <span class="font-semibold text-emerald-700">✓ Dokumen telah disetujui sepenuhnya.</span> Seluruh tahapan persetujuan telah selesai.
+                                    <div class="flex items-start gap-2.5">
+                                        <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-600">
+                                            <x-icon name="check" class="h-3 w-3" />
+                                        </span>
+                                        <div>
+                                            <p class="font-bold text-emerald-800">Dokumen Telah Disetujui</p>
+                                            <p class="mt-0.5 text-slate-500">Seluruh tahapan persetujuan SPPD telah selesai.</p>
+                                        </div>
+                                    </div>
                                 @elseif ($status === \App\Enums\ApprovalStatus::Diajukan)
-                                    <span class="font-semibold text-slate-700">Dokumen sedang dalam tahap verifikasi kelengkapan.</span> Menunggu tindakan verifikasi dari Admin.
+                                    <p><span class="font-semibold text-slate-800">Menunggu Verifikasi.</span> Dokumen sedang diperiksa oleh Administrator.</p>
                                 @elseif ($status === \App\Enums\ApprovalStatus::Diperiksa)
-                                    <span class="font-semibold text-slate-700">Dokumen telah diverifikasi.</span> Menunggu persetujuan akhir dari pejabat yang berwenang.
+                                    <p><span class="font-semibold text-slate-800">Menunggu Persetujuan.</span> Dokumen telah diverifikasi dan menunggu persetujuan pejabat berwenang.</p>
                                 @else
-                                    Tidak ada tindakan persetujuan yang dapat Anda lakukan saat ini. Status dokumen: <span class="font-semibold text-slate-700">{{ $status->label() }}</span>.
+                                    <p>Tidak ada tindakan yang diperlukan saat ini. Status dokumen: <span class="font-semibold text-slate-800">{{ $status->label() }}</span>.</p>
                                 @endif
                             </div>
                         @endif

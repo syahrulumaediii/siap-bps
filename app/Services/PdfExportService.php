@@ -5,9 +5,7 @@ namespace App\Services;
 use App\Models\Agenda;
 use App\Models\Kuitansi;
 use App\Models\PengaturanLaporan;
-use App\Models\Spj;
 use App\Models\Sppd;
-use App\Models\Surat;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
@@ -198,63 +196,6 @@ class PdfExportService
         ])->setPaper('a4', 'portrait');
 
         $filename = $this->sanitizeFilename('Pengeluaran_Riil_'.($sppd->nomor_sppd ? Str::slug($sppd->nomor_sppd) : 'SPPD_'.$sppd->id));
-
-        return $pdf->download($filename);
-    }
-
-    /**
-     * Ekspor Detail Resume SPJ ke PDF.
-     */
-    public function detailSpj(Spj $spj): Response
-    {
-        $spj->load(['agenda', 'sppd.pegawai', 'pembuat', 'currentHandler', 'dokumen', 'histories.prosesor']);
-        $pengaturan = PengaturanLaporan::first();
-
-        $pdf = Pdf::loadView('pdf.detail_spj', [
-            'spj' => $spj,
-            'pengaturan' => $pengaturan,
-            'title' => 'Pertanggungjawaban SPJ - '.($spj->nomor_spj ?: 'SPJ #'.$spj->id),
-        ])->setPaper('a4', 'portrait');
-
-        $filename = $this->sanitizeFilename('SPJ_'.($spj->nomor_spj ? Str::slug($spj->nomor_spj) : 'SPJ_'.$spj->id));
-
-        return $pdf->download($filename);
-    }
-
-    /**
-     * Ekspor Surat Keluar ke PDF.
-     */
-    public function suratKeluar(Surat $surat): Response
-    {
-        $surat->load(['pembuat', 'agenda']);
-        $pengaturan = PengaturanLaporan::first();
-
-        $pdf = Pdf::loadView('pdf.surat_keluar', [
-            'surat' => $surat,
-            'pengaturan' => $pengaturan,
-            'title' => 'Surat Keluar - '.($surat->nomor_surat ?: 'Draft'),
-        ])->setPaper('a4', 'portrait');
-
-        $filename = $this->sanitizeFilename('Surat_Keluar_'.($surat->nomor_surat ? Str::slug($surat->nomor_surat) : 'Draft_'.$surat->id));
-
-        return $pdf->download($filename);
-    }
-
-    /**
-     * Ekspor Lembar Disposisi ke PDF.
-     */
-    public function lembarDisposisi(Surat $surat): Response
-    {
-        $surat->load(['pembuat', 'disposisi.penerima', 'disposisi.pemberi']);
-        $pengaturan = PengaturanLaporan::first();
-
-        $pdf = Pdf::loadView('pdf.lembar_disposisi', [
-            'surat' => $surat,
-            'pengaturan' => $pengaturan,
-            'title' => 'Lembar Disposisi - '.($surat->nomor_surat ?: 'Surat #'.$surat->id),
-        ])->setPaper('a4', 'portrait');
-
-        $filename = $this->sanitizeFilename('Lembar_Disposisi_'.($surat->nomor_surat ? Str::slug($surat->nomor_surat) : 'Surat_'.$surat->id));
 
         return $pdf->download($filename);
     }

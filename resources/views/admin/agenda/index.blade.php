@@ -175,7 +175,7 @@
                                 <th scope="col" class="px-4 py-3">Pelaksanaan</th>
                                 <th scope="col" class="px-4 py-3">Tujuan &amp; Surat Tugas</th>
                                 <th scope="col" class="px-4 py-3">Status</th>
-                                <th scope="col" class="sticky right-0 z-20 w-[120px] bg-slate-50 py-3 pl-3 pr-5 text-right">Aksi</th>
+                                <th scope="col" class="w-[120px] py-3 pl-3 pr-5 text-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 bg-white">
@@ -305,7 +305,7 @@
                                     </td>
 
                                     {{-- Aksi --}}
-                                    <td class="sticky right-0 z-10 bg-white py-4 pl-3 pr-5 align-top transition-colors group-hover:bg-slate-50">
+                                    <td class="py-4 pl-3 pr-5 align-top">
                                         <div class="flex items-center justify-end gap-1">
                                             <a href="{{ route('admin.agenda.show', $item) }}" class="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600" title="Lihat detail" aria-label="Lihat detail agenda {{ $item->user->name }}">
                                                 <x-icon name="eye" class="h-4 w-4" />

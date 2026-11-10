@@ -1,4 +1,4 @@
-@props(['title', 'description' => null, 'eyebrow' => 'Master Data'])
+@props(['title', 'description' => null, 'eyebrow' => 'Master Data', 'guideModule' => null])
 
 <div class="flex flex-col gap-3">
     <div class="flex flex-wrap items-center gap-2 text-[11px] font-medium text-slate-400">
@@ -16,10 +16,11 @@
             @endif
         </div>
 
-        @isset($actions)
-            <div class="flex flex-wrap items-center gap-2 md:justify-end">
+        <div class="flex flex-wrap items-center gap-2.5 md:justify-end">
+            <x-feature-guide-button :module="$guideModule" :title="$title" :eyebrow="$eyebrow" />
+            @isset($actions)
                 {{ $actions }}
-            </div>
-        @endisset
+            @endisset
+        </div>
     </div>
 </div>

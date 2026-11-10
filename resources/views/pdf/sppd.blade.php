@@ -45,7 +45,7 @@
 
     <div style="text-align: center; font-weight: bold; text-decoration: underline; font-size: 11pt;">SURAT TUGAS</div>
     <div style="text-align: center; font-size: 10pt; margin-bottom: 16px;">
-        Nomor : {{ $sppd->nomor_sppd ?: '..................................................' }}
+        Nomor : {{ $sppd->nomor_surat_tugas ?: ($sppd->agenda?->no_surat_tugas ?: '..................................................') }}
     </div>
 
     {{-- Menimbang --}}

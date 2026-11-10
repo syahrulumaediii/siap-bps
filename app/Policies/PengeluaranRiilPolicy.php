@@ -14,15 +14,11 @@ class PengeluaranRiilPolicy
      */
     public function viewAny(User $user, Sppd $sppd): bool
     {
-        if ($user->hasRole(Role::Admin) || $user->hasPermission('pengeluaran.view-all')) {
+        if ($user->isAdmin() || $user->isSuperAdmin() || $user->hasRole(Role::Pimpinan) || $user->hasPermission('pengeluaran.view-all')) {
             return true;
         }
 
-        if (in_array($user->role, [Role::Admin, Role::Pimpinan], true)) {
-            return true;
-        }
-
-        return $sppd->user_id === $user->id && $user->hasPermission('pengeluaran.view-own');
+        return (int) $sppd->user_id === (int) $user->id && $user->hasPermission('pengeluaran.view-own');
     }
 
     /**
@@ -38,15 +34,15 @@ class PengeluaranRiilPolicy
      */
     public function create(User $user, Sppd $sppd): bool
     {
+        if ($user->isAdmin() || $user->isSuperAdmin()) {
+            return true;
+        }
+
         if (! $user->hasPermission('pengeluaran.create')) {
             return false;
         }
 
-        if ($user->hasRole(Role::Admin)) {
-            return true;
-        }
-
-        return $sppd->user_id === $user->id;
+        return (int) $sppd->user_id === (int) $user->id;
     }
 
     /**
@@ -55,7 +51,7 @@ class PengeluaranRiilPolicy
      */
     public function update(User $user, PengeluaranRiil $pengeluaran): bool
     {
-        if ($user->hasRole(Role::Admin)) {
+        if ($user->isAdmin() || $user->isSuperAdmin()) {
             return true;
         }
 
@@ -63,7 +59,7 @@ class PengeluaranRiilPolicy
             return false;
         }
 
-        return $pengeluaran->sppd->user_id === $user->id && $user->hasPermission('pengeluaran.update-own');
+        return (int) $pengeluaran->sppd->user_id === (int) $user->id && $user->hasPermission('pengeluaran.update-own');
     }
 
     /**
@@ -71,7 +67,7 @@ class PengeluaranRiilPolicy
      */
     public function delete(User $user, PengeluaranRiil $pengeluaran): bool
     {
-        if ($user->hasRole(Role::Admin)) {
+        if ($user->isAdmin() || $user->isSuperAdmin()) {
             return true;
         }
 
@@ -79,25 +75,28 @@ class PengeluaranRiilPolicy
             return false;
         }
 
-        return $pengeluaran->sppd->user_id === $user->id;
+        return (int) $pengeluaran->sppd->user_id === (int) $user->id;
     }
 
     /**
      * Tentukan apakah pengguna dapat memverifikasi, menyetujui, atau meminta revisi pengeluaran.
-     * Aturan: Pegawai tidak dapat menyetujui / memverifikasi pengeluaran milik sendiri.
+     * Aturan:
+     * - Administrator & SuperAdmin memiliki akses penuh untuk memverifikasi semua pengeluaran.
+     * - Pimpinan (atau pemegang izin pengeluaran.verify / pengeluaran.approve) dapat memverifikasi pengeluaran pegawai.
+     * - Pegawai tidak dapat memverifikasi pengeluaran.
      */
     public function verify(User $user, PengeluaranRiil $pengeluaran): bool
     {
-        if ($pengeluaran->sppd->user_id === $user->id) {
-            return false;
-        }
-
-        if ($user->hasRole(Role::Admin)) {
+        if ($user->isAdmin() || $user->isSuperAdmin()) {
             return true;
         }
 
-        return $user->hasPermission('pengeluaran.verify')
-            || $user->hasPermission('pengeluaran.approve')
-            || in_array($user->role, [Role::Admin, Role::Pimpinan], true);
+        if ($user->hasRole(Role::Pegawai) || (int) $pengeluaran->sppd->user_id === (int) $user->id) {
+            return false;
+        }
+
+        return $user->hasRole(Role::Pimpinan)
+            || $user->hasPermission('pengeluaran.verify')
+            || $user->hasPermission('pengeluaran.approve');
     }
 }

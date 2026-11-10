@@ -72,19 +72,6 @@
                     </div>
 
                     <div>
-                        <x-input-label for="nomor_sppd" value="Nomor SPPD (Manual/Resmi)" />
-                        <x-text-input
-                            id="nomor_sppd"
-                            name="nomor_sppd"
-                            type="text"
-                            class="mt-2 font-mono"
-                            placeholder="Contoh: 001/SPPD/3209/2026"
-                            :value="old('nomor_sppd', $sppd->nomor_sppd)"
-                        />
-                        <x-input-error :messages="$errors->get('nomor_sppd')" />
-                    </div>
-
-                    <div>
                         <x-input-label for="nomor_surat_tugas" value="Nomor Surat Tugas" />
                         <x-text-input
                             id="nomor_surat_tugas"
@@ -96,7 +83,7 @@
                         <x-input-error :messages="$errors->get('nomor_surat_tugas')" />
                     </div>
 
-                    <div class="md:col-span-2">
+                    <div>
                         <x-input-label for="pejabat_pemberi_tugas_id" value="Pejabat Pemberi Tugas" />
                         <x-select-input id="pejabat_pemberi_tugas_id" name="pejabat_pemberi_tugas_id" class="mt-2">
                             <option value="">Kepala Kantor (Standar BPS)</option>

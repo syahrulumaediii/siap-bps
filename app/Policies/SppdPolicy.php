@@ -78,7 +78,7 @@ class SppdPolicy
         }
 
         $adalahPemilik = $sppd->user_id === $user->id || $sppd->created_by === $user->id;
-        $statusBolehEdit = in_array($sppd->status, [ApprovalStatus::Draft, ApprovalStatus::Revisi], true);
+        $statusBolehEdit = in_array($sppd->status, [ApprovalStatus::Diajukan, ApprovalStatus::Revisi], true);
 
         return $adalahPemilik && $statusBolehEdit && $user->hasPermission('sppd.update-own');
     }
@@ -88,12 +88,12 @@ class SppdPolicy
      */
     public function delete(User $user, Sppd $sppd): bool
     {
-        if ($sppd->status !== ApprovalStatus::Draft) {
-            return false;
+        if ($user->isSuperAdmin() || $user->isAdmin() || $user->hasPermission('sppd.update-all')) {
+            return true;
         }
 
-        if ($user->isSuperAdmin() || $user->hasPermission('sppd.update-all')) {
-            return true;
+        if (! in_array($sppd->status, [ApprovalStatus::Diajukan, ApprovalStatus::Revisi], true)) {
+            return false;
         }
 
         return ($sppd->user_id === $user->id || $sppd->created_by === $user->id)
@@ -105,7 +105,7 @@ class SppdPolicy
      */
     public function submit(User $user, Sppd $sppd): bool
     {
-        if (! in_array($sppd->status, [ApprovalStatus::Draft, ApprovalStatus::Revisi, ApprovalStatus::Ditolak], true)) {
+        if (! in_array($sppd->status, [ApprovalStatus::Revisi, ApprovalStatus::Ditolak], true)) {
             return false;
         }
 

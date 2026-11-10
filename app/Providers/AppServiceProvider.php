@@ -5,22 +5,16 @@ namespace App\Providers;
 use App\Contracts\DigitalSignatureProviderInterface;
 use App\Contracts\WhatsAppGatewayInterface;
 use App\Models\Agenda;
-use App\Models\Disposisi;
 use App\Models\Dokumentasi;
 use App\Models\Kuitansi;
 use App\Models\PengeluaranRiil;
-use App\Models\Spj;
 use App\Models\Sppd;
-use App\Models\Surat;
 use App\Models\User;
 use App\Policies\AgendaPolicy;
-use App\Policies\DisposisiPolicy;
 use App\Policies\DokumentasiPolicy;
 use App\Policies\KuitansiPolicy;
 use App\Policies\PengeluaranRiilPolicy;
-use App\Policies\SpjPolicy;
 use App\Policies\SppdPolicy;
-use App\Policies\SuratPolicy;
 use App\Services\DigitalSignature\FakeDigitalSignatureProvider;
 use App\Services\DigitalSignature\InternalDigitalSignatureProvider;
 use App\Services\PermissionRegistry;
@@ -74,15 +68,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Sppd::class, SppdPolicy::class);
         Gate::policy(PengeluaranRiil::class, PengeluaranRiilPolicy::class);
         Gate::policy(Kuitansi::class, KuitansiPolicy::class);
-        Gate::policy(Spj::class, SpjPolicy::class);
-        Gate::policy(Surat::class, SuratPolicy::class);
-        Gate::policy(Disposisi::class, DisposisiPolicy::class);
 
         Relation::morphMap([
             'sppd' => Sppd::class,
-            'spj' => Spj::class,
-            'surat' => Surat::class,
-            'disposisi' => Disposisi::class,
             'kuitansi' => Kuitansi::class,
         ]);
 

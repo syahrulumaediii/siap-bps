@@ -5,11 +5,10 @@ namespace App\Notifications;
 use App\Models\Agenda;
 use App\Notifications\Concerns\HasNotificationPreferences;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class AgendaChangedNotification extends Notification implements ShouldQueue
+class AgendaChangedNotification extends Notification
 {
     use HasNotificationPreferences, Queueable;
 

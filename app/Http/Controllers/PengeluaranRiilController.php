@@ -14,6 +14,7 @@ use App\Services\PdfExportService;
 use App\Services\PengeluaranRiilWordService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -25,6 +26,7 @@ use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
+
 
 class PengeluaranRiilController extends Controller
 {
@@ -81,8 +83,11 @@ class PengeluaranRiilController extends Controller
         $files = array_values($request->file('bukti', []));
         $storedPaths = [];
 
+        $user = $request->user();
+        $isAdmin = $user->isAdmin() || $user->isSuperAdmin();
+
         try {
-            DB::transaction(function () use ($sppd, $validated, $files, &$storedPaths): void {
+            DB::transaction(function () use ($sppd, $validated, $files, $isAdmin, &$storedPaths): void {
                 /** @var PengeluaranRiil $pengeluaran */
                 $pengeluaran = $sppd->pengeluaranRiil()->create([
                     'tanggal_pengeluaran' => $validated['tanggal_pengeluaran'],
@@ -90,8 +95,12 @@ class PengeluaranRiilController extends Controller
                     'uraian' => $validated['uraian'],
                     'nominal' => $validated['nominal'],
                     'lokasi' => $validated['lokasi'] ?? null,
-                    'status_verifikasi' => PengeluaranRiil::STATUS_DRAFT,
-                    'created_by' => auth()->id(),
+                    'status_verifikasi' => $isAdmin
+                        ? PengeluaranRiil::STATUS_DIVERIFIKASI
+                        : PengeluaranRiil::STATUS_DIAJUKAN,
+                    'verified_by' => $isAdmin ? Auth::id() : null,
+                    'verified_at' => $isAdmin ? now() : null,
+                    'created_by' => Auth::id(),
                 ]);
 
                 foreach ($files as $file) {
@@ -103,9 +112,9 @@ class PengeluaranRiilController extends Controller
                         default => $file->getClientOriginalExtension() ?: 'bin',
                     };
 
-                    $namaSimpan = (string) Str::uuid().'.'.$ekstensi;
+                    $namaSimpan = (string) Str::uuid() . '.' . $ekstensi;
                     $path = $file->storeAs(
-                        'bukti_pengeluaran/'.$sppd->id,
+                        'bukti_pengeluaran/' . $sppd->id,
                         $namaSimpan,
                         'dokumentasi'
                     );
@@ -175,11 +184,21 @@ class PengeluaranRiilController extends Controller
         $nilaiLama = $pengeluaran->toArray();
         $storedPaths = [];
 
+        $user = $request->user();
+        $isAdmin = $user->isAdmin() || $user->isSuperAdmin();
+
         try {
-            DB::transaction(function () use ($pengeluaran, $sppd, $validated, $files, $nilaiLama, &$storedPaths): void {
-                $statusVerifikasi = $pengeluaran->status_verifikasi === PengeluaranRiil::STATUS_REVISI
-                    ? PengeluaranRiil::STATUS_DIAJUKAN
-                    : $pengeluaran->status_verifikasi;
+            DB::transaction(function () use ($pengeluaran, $sppd, $validated, $files, $nilaiLama, $isAdmin, &$storedPaths): void {
+                $statusVerifikasi = $pengeluaran->status_verifikasi;
+                if (! $isAdmin && in_array($pengeluaran->status_verifikasi, [
+                    PengeluaranRiil::STATUS_DRAFT,
+                    PengeluaranRiil::STATUS_REVISI,
+                    PengeluaranRiil::STATUS_DITOLAK,
+                ], true)) {
+                    $statusVerifikasi = PengeluaranRiil::STATUS_DIAJUKAN;
+                } elseif ($isAdmin && $pengeluaran->status_verifikasi === PengeluaranRiil::STATUS_DRAFT) {
+                    $statusVerifikasi = PengeluaranRiil::STATUS_DIVERIFIKASI;
+                }
 
                 $pengeluaran->update([
                     'tanggal_pengeluaran' => $validated['tanggal_pengeluaran'],
@@ -199,9 +218,9 @@ class PengeluaranRiilController extends Controller
                         default => $file->getClientOriginalExtension() ?: 'bin',
                     };
 
-                    $namaSimpan = (string) Str::uuid().'.'.$ekstensi;
+                    $namaSimpan = (string) Str::uuid() . '.' . $ekstensi;
                     $path = $file->storeAs(
-                        'bukti_pengeluaran/'.$sppd->id,
+                        'bukti_pengeluaran/' . $sppd->id,
                         $namaSimpan,
                         'dokumentasi'
                     );
@@ -284,7 +303,7 @@ class PengeluaranRiilController extends Controller
         $pengeluaran->update([
             'status_verifikasi' => $validated['status_verifikasi'],
             'catatan_verifikator' => $validated['catatan_verifikator'] ?? null,
-            'verified_by' => auth()->id(),
+            'verified_by' => Auth::id(),
             'verified_at' => now(),
         ]);
 
@@ -304,7 +323,7 @@ class PengeluaranRiilController extends Controller
         );
 
         return redirect()
-            ->route('sppd.pengeluaran.index', $sppd)
+            ->back()
             ->with('success', 'Status verifikasi pengeluaran riil berhasil diperbarui.');
     }
 
@@ -359,7 +378,7 @@ class PengeluaranRiilController extends Controller
         Gate::authorize('viewAny', [PengeluaranRiil::class, $sppd]);
 
         $filePath = $this->wordService->generateDaftarPengeluaran($sppd);
-        $fileName = 'Daftar_Pengeluaran_Riil_SPPD_'.Str::slug($sppd->nomor_sppd ?: (string) $sppd->id).'.docx';
+        $fileName = 'Daftar_Pengeluaran_Riil_SPPD_' . Str::slug($sppd->nomor_sppd ?: (string) $sppd->id) . '.docx';
 
         $this->auditLogger->catat(
             'pengeluaran',
@@ -398,7 +417,7 @@ class PengeluaranRiilController extends Controller
         Gate::authorize('viewAny', [PengeluaranRiil::class, $sppd]);
 
         $pengeluaran = $sppd->pengeluaranRiil()->oldest('tanggal_pengeluaran')->get();
-        $fileName = 'Pengeluaran_Riil_SPPD_'.Str::slug($sppd->nomor_sppd ?: (string) $sppd->id).'.xlsx';
+        $fileName = 'Pengeluaran_Riil_SPPD_' . Str::slug($sppd->nomor_sppd ?: (string) $sppd->id) . '.xlsx';
 
         return Excel::download(new PengeluaranRiilExport($pengeluaran), $fileName);
     }

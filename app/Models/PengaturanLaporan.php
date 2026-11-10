@@ -21,5 +21,3 @@ class PengaturanLaporan extends Model
      */
     protected $table = 'pengaturan_laporan';
 }
-
-

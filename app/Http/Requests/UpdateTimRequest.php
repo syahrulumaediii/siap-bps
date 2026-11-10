@@ -24,6 +24,7 @@ class UpdateTimRequest extends AdminFormRequest
             'nama' => ['required', 'string', 'max:100'],
             'warna' => ['required', 'string', 'max:7', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'keterangan' => ['nullable', 'string', 'max:500'],
+            'kepala_tim_id' => ['nullable', 'integer', 'exists:users,id'],
         ];
     }
 

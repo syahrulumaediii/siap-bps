@@ -4,12 +4,12 @@
         description="Atur identitas penanda tangan dan tempat penerbitan seluruh dokumen Word SiKAT."
         eyebrow="Operasional / Pengaturan Laporan"
     >
-        <x-slot name="actions">
+        {{-- <x-slot name="actions">
             <a href="{{ route('admin.template-laporan.index') }}" class="sikat-btn-secondary">
                 <x-icon name="file-text" class="h-4 w-4" />
                 Template Laporan
             </a>
-        </x-slot>
+        </x-slot> --}}
     </x-page-header>
 
     <div class="mt-6">

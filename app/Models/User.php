@@ -151,6 +151,50 @@ class User extends Authenticatable
     }
 
     /**
+     * Tim yang dipimpin oleh pegawai ini sebagai Kepala Tim.
+     *
+     * @return HasMany<Tim, $this>
+     */
+    public function timDipimpin(): HasMany
+    {
+        return $this->hasMany(Tim::class, 'kepala_tim_id');
+    }
+
+    /**
+     * Cek apakah pegawai ditunjuk sebagai Kepala Tim.
+     */
+    public function isKepalaTim(): bool
+    {
+        return $this->timDipimpin()->exists();
+    }
+
+    /**
+     * Tim pertama yang dipimpin oleh pegawai ini.
+     */
+    public function timDipimpinPertama(): ?Tim
+    {
+        return $this->timDipimpin()->first();
+    }
+
+    /**
+     * Dapatkan daftar ID pegawai yang berada dalam tim yang dipimpin.
+     *
+     * @return array<int>
+     */
+    public function anggotaTimIds(): array
+    {
+        $timIds = $this->timDipimpin()->pluck('id')->all();
+        if ($timIds === []) {
+            return [];
+        }
+
+        return self::query()
+            ->whereIn('tim_id', $timIds)
+            ->pluck('id')
+            ->all();
+    }
+
+    /**
      * Kegiatan yang dipimpin oleh pegawai ini.
      *
      * @return HasMany<Kegiatan, $this>
@@ -231,46 +275,6 @@ class User extends Authenticatable
     }
 
     /**
-     * SPJ yang dibuat oleh pengguna ini.
-     *
-     * @return HasMany<Spj, $this>
-     */
-    public function spjDibuat(): HasMany
-    {
-        return $this->hasMany(Spj::class, 'created_by');
-    }
-
-    /**
-     * Surat yang dibuat oleh pengguna ini.
-     *
-     * @return HasMany<Surat, $this>
-     */
-    public function suratDibuat(): HasMany
-    {
-        return $this->hasMany(Surat::class, 'created_by');
-    }
-
-    /**
-     * Disposisi yang diterima oleh pengguna ini.
-     *
-     * @return HasMany<Disposisi, $this>
-     */
-    public function disposisiDiterima(): HasMany
-    {
-        return $this->hasMany(Disposisi::class, 'kepada_user_id');
-    }
-
-    /**
-     * Disposisi yang diberikan oleh pengguna ini.
-     *
-     * @return HasMany<Disposisi, $this>
-     */
-    public function disposisiDiberikan(): HasMany
-    {
-        return $this->hasMany(Disposisi::class, 'dari_user_id');
-    }
-
-    /**
      * Accessor untuk nama agar konsisten ($user->nama atau $user->name).
      */
     public function getNamaAttribute(): string
@@ -292,8 +296,6 @@ class User extends Authenticatable
             'agenda_enabled' => true,
             'cuti_enabled' => true,
             'sppd_enabled' => true,
-            'spj_enabled' => true,
-            'surat_enabled' => true,
         ]);
     }
 

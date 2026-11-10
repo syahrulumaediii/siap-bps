@@ -29,13 +29,12 @@ class UpdateSppdRequest extends FormRequest
         $sppd = $this->route('sppd');
 
         return [
-            'nomor_sppd' => [
+            'nomor_surat_tugas' => [
                 'nullable',
                 'string',
                 'max:100',
-                Rule::unique('sppd', 'nomor_sppd')->ignore($sppd?->id),
+                Rule::unique('sppd', 'nomor_surat_tugas')->ignore($sppd?->id),
             ],
-            'nomor_surat_tugas' => ['nullable', 'string', 'max:100'],
             'pejabat_pemberi_tugas_id' => ['nullable', 'integer', 'exists:users,id'],
             'kota_asal' => ['required', 'string', 'max:150'],
             'kota_tujuan' => ['required', 'string', 'max:150'],
@@ -61,7 +60,7 @@ class UpdateSppdRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nomor_sppd.unique' => 'Nomor SPPD sudah terdaftar.',
+            'nomor_surat_tugas.unique' => 'Nomor Surat Tugas sudah terdaftar pada SPPD lain.',
             'tanggal_kembali.after_or_equal' => 'Tanggal kembali harus sama dengan atau setelah tanggal berangkat.',
         ];
     }

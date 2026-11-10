@@ -1,7 +1,24 @@
 @php
     $pengguna = auth()->user();
     $adalahAdmin = $pengguna->isAdmin();
-    $trackingSpjUrl = config('services.tracking_spj.url') ?: route('spj.tracking');
+    $sppdDiajukanCount = ($adalahAdmin || $pengguna->isSuperAdmin())
+        ? \App\Models\Sppd::query()->where('status', \App\Enums\ApprovalStatus::Diajukan)->count()
+        : 0;
+    $cutiPendingCount = 0;
+    if ($pengguna->isKepalaTim()) {
+        $cutiPendingCount = \App\Models\Cuti::query()
+            ->whereIn('user_id', $pengguna->anggotaTimIds())
+            ->where('user_id', '!=', $pengguna->id)
+            ->where('status', \App\Models\Cuti::STATUS_MENUNGGU)
+            ->count();
+    } elseif ($pengguna->isPanelUser() || $adalahAdmin) {
+        $cutiPendingCount = \App\Models\Cuti::query()
+            ->where('status', \App\Models\Cuti::STATUS_MENUNGGU)
+            ->count();
+    }
+    
+    // Tracking SPJ
+    $trackingSpjUrl = config('services.tracking_spj.url', 'https://pasti-spj-batam.vercel.app/');
 
     $grupNavigasi = $adalahAdmin
         ? [
@@ -9,8 +26,7 @@
                 ['label' => 'Dashboard', 'icon' => 'layout-dashboard', 'route' => 'admin.dashboard'],
                 ['label' => 'Kalender Agenda', 'icon' => 'calendar-days', 'route' => 'admin.kalender.index', 'active' => 'admin.kalender.*'],
                 ['label' => 'Manajemen Agenda', 'icon' => 'clipboard-list', 'route' => 'admin.agenda.index', 'active' => 'admin.agenda.*'],
-                ['label' => 'SPPD', 'icon' => 'file-text', 'route' => 'sppd.index', 'active' => 'sppd.*'],
-                ['label' => 'Tracking SPJ', 'icon' => 'chart-bar', 'url' => $trackingSpjUrl, 'active' => 'spj.tracking', 'is_external' => true, 'target' => '_blank'],
+                ['label' => 'SPPD', 'icon' => 'file-text', 'route' => 'sppd.index', 'active' => 'sppd.*', 'badge' => $sppdDiajukanCount > 0 ? $sppdDiajukanCount : null],
                 ['label' => 'Data Cuti', 'icon' => 'calendar-off', 'route' => 'admin.cuti.index', 'active' => 'admin.cuti.*'],
                 [
                     'label' => 'Rekap',
@@ -24,6 +40,7 @@
                         ['label' => 'Jenis Kepentingan', 'route' => 'admin.rekap.jenis-kepentingan', 'active' => 'admin.rekap.jenis-kepentingan'],
                     ],
                 ],
+                ['label' => 'Tracking SPJ', 'icon' => 'chart-bar', 'url' => $trackingSpjUrl, 'is_external' => true, 'target' => '_blank'],
             ],
             'Master Data' => [
                 ['label' => 'Pegawai', 'icon' => 'users', 'route' => 'admin.pegawai.index', 'active' => 'admin.pegawai.*'],
@@ -32,59 +49,69 @@
                 ['label' => 'Kecamatan', 'icon' => 'map-pin', 'route' => 'admin.kecamatan.index', 'active' => 'admin.kecamatan.*'],
                 ['label' => 'Jenis Kepentingan', 'icon' => 'tag', 'route' => 'admin.jenis-kepentingan.index', 'active' => 'admin.jenis-kepentingan.*'],
             ],
-            // 'Persuratan & Disposisi' => [
-            //     ['label' => 'Surat Masuk', 'icon' => 'inbox', 'route' => 'surat.masuk', 'active' => 'surat.masuk'],
-            //     ['label' => 'Surat Keluar', 'icon' => 'send', 'route' => 'surat.keluar', 'active' => 'surat.keluar'],
-            //     ['label' => 'Manajemen Disposisi', 'icon' => 'share-2', 'route' => 'disposisi.index', 'active' => 'disposisi.index'],
-            //     ['label' => 'Disposisi Saya', 'icon' => 'mail', 'route' => 'disposisi.saya', 'active' => 'disposisi.saya'],
-            //     ['label' => 'Arsip Surat', 'icon' => 'archive', 'route' => 'surat.arsip', 'active' => 'surat.arsip'],
-            // ],
             'Operasional' => [
                 ['label' => 'Verifikasi Pengeluaran', 'icon' => 'currency-dollar', 'route' => 'panel.pengeluaran.verifikasi', 'active' => 'panel.pengeluaran.*'],
                 ['label' => 'Pengaturan Laporan', 'icon' => 'shield-check', 'route' => 'admin.pengaturan-laporan.edit', 'active' => 'admin.pengaturan-laporan.*'],
                 ['label' => 'Template Laporan', 'icon' => 'file-text', 'route' => 'admin.template-laporan.index', 'active' => 'admin.template-laporan.*'],
                 ['label' => 'Notifikasi', 'icon' => 'bell', 'route' => 'notifications.index', 'active' => 'notifications.*'],
+                ['label' => 'Info Panduan', 'icon' => 'info', 'route' => 'panduan.index', 'active' => 'panduan.*'],
             ],
         ]
         : ($pengguna->isPanelUser()
             ? [
                 'Menu Utama' => array_values(array_filter([
                     ['label' => 'Dashboard', 'icon' => 'layout-dashboard', 'route' => 'panel.dashboard'],
-                    ['label' => 'Persetujuan', 'icon' => 'clipboard-list', 'route' => 'panel.persetujuan.index', 'active' => 'panel.persetujuan.*'],
+                    ['label' => 'Persetujuan Agenda & SPPD', 'icon' => 'clipboard-list', 'route' => 'panel.persetujuan.index', 'active' => 'panel.persetujuan.*'],
+                    ['label' => 'Persetujuan Cuti', 'icon' => 'calendar-off', 'route' => 'persetujuan-cuti.index', 'active' => 'persetujuan-cuti.*', 'badge' => $cutiPendingCount > 0 ? $cutiPendingCount : null],
                     ['label' => 'Daftar SPPD', 'icon' => 'file-text', 'route' => 'sppd.index', 'active' => 'sppd.*'],
-                    ['label' => 'Tracking SPJ', 'icon' => 'chart-bar', 'url' => $trackingSpjUrl, 'active' => 'spj.tracking', 'is_external' => true, 'target' => '_blank'],
                     $pengguna->can('pengeluaran.verify')
                         ? ['label' => 'Verifikasi Pengeluaran', 'icon' => 'currency-dollar', 'route' => 'panel.pengeluaran.verifikasi', 'active' => 'panel.pengeluaran.*']
                         : null,
                     ['label' => 'Notifikasi', 'icon' => 'bell', 'route' => 'notifications.index', 'active' => 'notifications.*'],
-                ])),
-                'Persuratan & Disposisi' => array_values(array_filter([
-                    ['label' => 'Disposisi Saya', 'icon' => 'mail', 'route' => 'disposisi.saya', 'active' => 'disposisi.saya'],
-                    $pengguna->can('surat.disposisi') || $pengguna->isPimpinan()
-                        ? ['label' => 'Manajemen Disposisi', 'icon' => 'share-2', 'route' => 'disposisi.index', 'active' => 'disposisi.index']
-                        : null,
-                    ['label' => 'Surat Masuk', 'icon' => 'inbox', 'route' => 'surat.masuk', 'active' => 'surat.masuk'],
-                    ['label' => 'Surat Keluar', 'icon' => 'send', 'route' => 'surat.keluar', 'active' => 'surat.keluar'],
-                    ['label' => 'Arsip Surat', 'icon' => 'archive', 'route' => 'surat.arsip', 'active' => 'surat.arsip'],
+                    ['label' => 'Tracking SPJ', 'icon' => 'chart-bar', 'url' => $trackingSpjUrl, 'is_external' => true, 'target' => '_blank'],
+                    ['label' => 'Info Panduan', 'icon' => 'info', 'route' => 'panduan.index', 'active' => 'panduan.*'],
                 ])),
             ]
-            : [
-                'Menu Utama' => [
-                    ['label' => 'Dashboard', 'icon' => 'layout-dashboard', 'route' => 'dashboard'],
-                    ['label' => 'Kalender Saya', 'icon' => 'calendar-days', 'route' => 'kalender.index', 'active' => 'kalender.*'],
-                    ['label' => 'Agenda Saya', 'icon' => 'clipboard-list', 'route' => 'agenda.index', 'active' => 'agenda.*'],
-                    ['label' => 'SPPD Saya', 'icon' => 'file-text', 'route' => 'sppd.index', 'active' => 'sppd.*'],
-                    ['label' => 'SPJ Saya', 'icon' => 'chart-bar', 'route' => 'spj.index', 'active' => 'spj.*'],
-                    ['label' => 'Tracking SPJ', 'icon' => 'chart-bar', 'url' => $trackingSpjUrl, 'active' => 'spj.tracking', 'is_external' => true, 'target' => '_blank'],
-                    ['label' => 'Cuti Saya', 'icon' => 'calendar-off', 'route' => 'cuti-saya.index', 'active' => 'cuti-saya.*'],
-                    ['label' => 'Notifikasi', 'icon' => 'bell', 'route' => 'notifications.index', 'active' => 'notifications.*'],
-                ],
-                // 'Persuratan' => [
-                //     ['label' => 'Disposisi Saya', 'icon' => 'mail', 'route' => 'disposisi.saya', 'active' => 'disposisi.saya'],
-                //     ['label' => 'Surat Masuk', 'icon' => 'inbox', 'route' => 'surat.masuk', 'active' => 'surat.masuk'],
-                //     ['label' => 'Surat Keluar', 'icon' => 'send', 'route' => 'surat.keluar', 'active' => 'surat.keluar'],
-                // ],
-            ]);
+            : ($pengguna->isKepalaTim()
+                ? [
+                    'Kepala Tim' => [
+                        ['label' => 'Dashboard Tim', 'icon' => 'layout-dashboard', 'route' => 'dashboard'],
+                        [
+                            'label' => 'Persetujuan Cuti',
+                            'icon' => 'clipboard-check',
+                            'route' => 'persetujuan-cuti.index',
+                            'active' => 'persetujuan-cuti.*',
+                            'badge' => $cutiPendingCount > 0 ? $cutiPendingCount : null,
+                        ],
+                        [
+                            'label' => 'Anggota Tim',
+                            'icon' => 'users',
+                            'route' => 'tim-saya.index',
+                            'active' => 'tim-saya.*',
+                        ],
+                    ],
+                    'Menu Personal' => [
+                        ['label' => 'Kalender Saya', 'icon' => 'calendar-days', 'route' => 'kalender.index', 'active' => 'kalender.*'],
+                        ['label' => 'Agenda Saya', 'icon' => 'clipboard-list', 'route' => 'agenda.index', 'active' => 'agenda.*'],
+                        ['label' => 'SPPD Saya', 'icon' => 'file-text', 'route' => 'sppd.index', 'active' => 'sppd.*'],
+                        ['label' => 'Cuti Saya', 'icon' => 'calendar-off', 'route' => 'cuti-saya.index', 'active' => 'cuti-saya.*'],
+                        ['label' => 'Tracking SPJ', 'icon' => 'chart-bar', 'url' => $trackingSpjUrl, 'is_external' => true, 'target' => '_blank'],
+                        ['label' => 'Notifikasi', 'icon' => 'bell', 'route' => 'notifications.index', 'active' => 'notifications.*'],
+                        ['label' => 'Info Panduan', 'icon' => 'info', 'route' => 'panduan.index', 'active' => 'panduan.*'],
+                    ],
+                ]
+                : [
+                    'Menu Utama' => [
+                        ['label' => 'Dashboard', 'icon' => 'layout-dashboard', 'route' => 'dashboard'],
+                        ['label' => 'Kalender Saya', 'icon' => 'calendar-days', 'route' => 'kalender.index', 'active' => 'kalender.*'],
+                        ['label' => 'Agenda Saya', 'icon' => 'clipboard-list', 'route' => 'agenda.index', 'active' => 'agenda.*'],
+                        ['label' => 'SPPD Saya', 'icon' => 'file-text', 'route' => 'sppd.index', 'active' => 'sppd.*'],
+                        ['label' => 'Cuti Saya', 'icon' => 'calendar-off', 'route' => 'cuti-saya.index', 'active' => 'cuti-saya.*'],
+                        ['label' => 'Tracking SPJ', 'icon' => 'chart-bar', 'url' => $trackingSpjUrl, 'is_external' => true, 'target' => '_blank'],
+                        ['label' => 'Notifikasi', 'icon' => 'bell', 'route' => 'notifications.index', 'active' => 'notifications.*'],
+                        ['label' => 'Info Panduan', 'icon' => 'info', 'route' => 'panduan.index', 'active' => 'panduan.*'],
+                    ],
+                ]));
 
     $menuAkses = [];
 
@@ -107,7 +134,7 @@
 
 <aside
     id="sidebar"
-    class="sidebar-scroll fixed inset-y-0 left-0 z-50 flex w-72 transform flex-col overflow-y-auto bg-[#0b1730] text-white shadow-2xl shadow-slate-950/30 transition-transform duration-300 ease-in-out lg:translate-x-0"
+    class="fixed inset-y-0 left-0 z-[60] flex w-72 transform flex-col overflow-hidden bg-[#0b1730] text-white shadow-2xl shadow-slate-950/30 transition-transform duration-300 ease-in-out lg:translate-x-0"
     x-bind:class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
     aria-label="Navigasi utama SiKAT"
 >
@@ -126,7 +153,7 @@
         </button>
     </div>
 
-    <nav class="relative flex-1 px-4 py-6" aria-label="Menu aplikasi">
+    <nav class="sidebar-scroll relative flex-1 overflow-y-auto px-4 py-6" aria-label="Menu aplikasi">
         @foreach ($grupNavigasi as $namaGrup => $itemNavigasi)
             <div class="{{ $loop->first ? '' : 'mt-7' }}">
                 <p class="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
@@ -203,6 +230,12 @@
                                 <x-icon :name="$item['icon']" class="h-[18px] w-[18px] shrink-0 text-slate-300 transition-colors group-hover:text-white" />
                                 <span class="truncate">{{ $item['label'] }}</span>
 
+                                @if (!empty($item['badge']))
+                                    <span class="ml-auto inline-flex items-center justify-center rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-slate-900 shadow-sm animate-pulse">
+                                        {{ $item['badge'] }}
+                                    </span>
+                                @endif
+
                                 @if ($isExternal)
                                     <x-icon
                                         name="external-link"
@@ -240,46 +273,19 @@
                 Laporan Word dan pengaturan template telah aktif untuk administrator.
             </p>
         </div>
+        
     </nav>
 
-    <div class="relative shrink-0 border-t border-white/[0.07] px-4 py-4">
-        <div class="mb-3 flex items-center gap-3 rounded-xl bg-white/[0.04] p-3">
-            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 text-xs font-bold text-white ring-1 ring-white/10">
-                {{ $pengguna->initials() }}
-            </span>
-            <span class="min-w-0">
-                <span class="block truncate text-xs font-semibold text-white">{{ $pengguna->name }}</span>
-                <span class="mt-0.5 block text-[10px] font-medium text-slate-400">{{ $pengguna->role->label() }}</span>
-            </span>
-        </div>
-
-        <div class="space-y-1">
-            <a
-                href="{{ route('profile.edit') }}"
-                x-on:click="sidebarOpen = false"
-                @class([
-                    'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
-                    'bg-white/[0.08] text-white' => request()->routeIs('profile.edit'),
-                    'text-slate-300 hover:bg-white/[0.06] hover:text-white' => ! request()->routeIs('profile.edit'),
-                ])
-                @if (request()->routeIs('profile.edit')) aria-current="page" @endif
+    <div class="relative shrink-0 border-t border-white/[0.07] bg-[#0b1730] px-4 py-3">
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button
+                type="submit"
+                class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-red-500/15 hover:text-red-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400/40"
             >
-                <x-icon name="user" class="h-[18px] w-[18px]" />
-                <span>Profil Saya</span>
-            </a>
-
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button
-                    type="submit"
-                    class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-red-500/10 hover:text-red-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400/40"
-                >
-                    <x-icon name="logout" class="h-[18px] w-[18px]" />
-                    <span>Keluar</span>
-                </button>
-            </form>
-        </div>
-
-        <p class="mt-3 px-3 text-[10px] text-slate-600">SiKAT v1.0 &middot; BPS Cirebon</p>
+                <x-icon name="logout" class="h-[18px] w-[18px]" />
+                <span>Keluar</span>
+            </button>
+        </form>
     </div>
 </aside>

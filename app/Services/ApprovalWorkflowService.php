@@ -9,6 +9,7 @@ use App\Models\ApprovalFlowStep;
 use App\Models\ApprovalHistory;
 use App\Models\Sppd;
 use App\Models\User;
+use App\Notifications\SppdPengajuanNotification;
 use App\Notifications\SppdStatusNotification;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,25 @@ use Illuminate\Validation\ValidationException;
 class ApprovalWorkflowService
 {
     public function __construct(private readonly AuditLogger $auditLogger) {}
+
+    /**
+     * Langsung menyetujui dokumen yang dibuat oleh Administrator tanpa melalui pengajuan bertahap.
+     */
+    public function setujuiLangsungOlehAdmin(
+        string $modul,
+        Model $reference,
+        User $actor,
+        ?string $catatan = null
+    ): ApprovalHistory {
+        return $this->catat(
+            $modul,
+            $reference,
+            ApprovalStatus::Disetujui,
+            $actor,
+            $catatan ?? 'Disetujui langsung oleh Administrator.',
+            'setujui_langsung'
+        );
+    }
 
     /**
      * Submit a document into its active approval flow.
@@ -30,7 +50,7 @@ class ApprovalWorkflowService
     ): ApprovalHistory {
         $status = $this->getStatusSaatIni($modul, $reference);
 
-        if (! in_array($status, [ApprovalStatus::Draft, ApprovalStatus::Revisi, ApprovalStatus::Ditolak], true)) {
+        if (! in_array($status, [ApprovalStatus::Draft, ApprovalStatus::Revisi, ApprovalStatus::Ditolak, ApprovalStatus::Diajukan], true)) {
             $this->gagal('Dokumen tidak dapat diajukan dari status '.$status->label().'.');
         }
 
@@ -85,6 +105,10 @@ class ApprovalWorkflowService
     ): ApprovalHistory {
         $status = $this->getStatusSaatIni($modul, $reference);
 
+        if ($actor->isAdmin() || $actor->isSuperAdmin()) {
+            return $this->catat($modul, $reference, ApprovalStatus::Disetujui, $actor, $catatan ?? 'Disetujui oleh Administrator.', 'setujui');
+        }
+
         if (! in_array($status, [ApprovalStatus::Diajukan, ApprovalStatus::Diperiksa], true)) {
             $this->gagal('Dokumen tidak dapat disetujui dari status '.$status->label().'.');
         }
@@ -97,7 +121,7 @@ class ApprovalWorkflowService
 
         $this->pastikanBolehBertindak($reference, $step, $actor);
 
-        $statusBaru = $this->langkahTerakhir($modul, $reference, $step)
+        $statusBaru = ($actor->isAdmin() || $actor->isSuperAdmin() || $this->langkahTerakhir($modul, $reference, $step))
             ? ApprovalStatus::Disetujui
             : ApprovalStatus::Diperiksa;
 
@@ -171,7 +195,16 @@ class ApprovalWorkflowService
             ->latest('id')
             ->first();
 
-        return $history?->status ?? ApprovalStatus::Draft;
+        if ($history?->status instanceof ApprovalStatus) {
+            return $history->status;
+        }
+
+        $attrStatus = $reference->getAttribute('status');
+        if ($attrStatus instanceof ApprovalStatus) {
+            return $attrStatus;
+        }
+
+        return ApprovalStatus::tryFrom((string) $attrStatus) ?? ApprovalStatus::Draft;
     }
 
     /**
@@ -211,6 +244,12 @@ class ApprovalWorkflowService
      */
     public function langkahSaatIni(string $modul, Model $reference): ?ApprovalFlowStep
     {
+        $status = $this->getStatusSaatIni($modul, $reference);
+
+        if (in_array($status, [ApprovalStatus::Disetujui, ApprovalStatus::Selesai, ApprovalStatus::Ditolak], true)) {
+            return null;
+        }
+
         $flow = $this->flowAktif($modul);
         $steps = $flow->steps->values();
         $selesai = $this->jumlahLangkahSelesai($modul, $reference, $steps);
@@ -293,13 +332,17 @@ class ApprovalWorkflowService
      */
     private function pastikanBolehBertindak(Model $reference, ApprovalFlowStep $step, User $actor): void
     {
+        if ($actor->isAdmin() || $actor->isSuperAdmin()) {
+            return;
+        }
+
         $pemilikId = $this->pemilikId($reference);
 
         if ($pemilikId !== null && $pemilikId === $actor->getKey()) {
             $this->gagal('Anda tidak dapat menyetujui dokumen milik sendiri.');
         }
 
-        if ($actor->role !== $step->role_penyetuju && ! $actor->isSuperAdmin()) {
+        if ($actor->role !== $step->role_penyetuju) {
             $this->gagal('Role Anda tidak sesuai dengan tahap persetujuan saat ini.');
         }
     }
@@ -376,8 +419,23 @@ class ApprovalWorkflowService
             $actor->getKey()
         );
 
-        if ($reference instanceof Sppd && $reference->user) {
-            $reference->user->notify(new SppdStatusNotification($reference, $status->value, $history->catatan));
+        if ($reference instanceof Sppd) {
+            // Notifikasi ke pegawai pemilik SPPD (jika status berubah bukan oleh dirinya sendiri saat pengajuan)
+            if ($reference->user && ($status !== ApprovalStatus::Diajukan || $actor->id !== $reference->user_id)) {
+                $reference->user->notify(new SppdStatusNotification($reference, $status->value, $history->catatan));
+            }
+
+            // Notifikasi ke seluruh Administrator jika ada pengajuan SPPD baru atau pengajuan ulang
+            if ($status === ApprovalStatus::Diajukan) {
+                $admins = User::query()
+                    ->aktif()
+                    ->where('role', Role::Admin->value)
+                    ->get();
+
+                foreach ($admins as $admin) {
+                    $admin->notify(new SppdPengajuanNotification($reference, $actor, $history->catatan));
+                }
+            }
         }
 
         return $history;

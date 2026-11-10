@@ -137,4 +137,27 @@ class TimCrudTest extends TestCase
 
         $this->assertDatabaseMissing('tim', ['id' => $tim->id]);
     }
+
+    public function test_admin_dapat_menunjuk_kepala_tim(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $pegawai = User::factory()->create();
+
+        $response = $this->actingAs($admin)
+            ->post(route('admin.tim.store'), $this->payload([
+                'kode' => 'ipds-lead',
+                'kepala_tim_id' => $pegawai->id,
+            ]));
+
+        $response
+            ->assertRedirect(route('admin.tim.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('tim', [
+            'kode' => 'ipds-lead',
+            'kepala_tim_id' => $pegawai->id,
+        ]);
+
+        $this->assertTrue($pegawai->fresh()->isKepalaTim());
+    }
 }

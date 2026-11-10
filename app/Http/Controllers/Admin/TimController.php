@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTimRequest;
 use App\Http\Requests\UpdateTimRequest;
 use App\Models\Tim;
+use App\Models\User;
 use App\Services\MasterDataUsageService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -21,6 +24,7 @@ class TimController extends Controller
         $search = trim((string) $request->query('cari', ''));
 
         $tim = Tim::query()
+            ->with(['kepalaTim'])
             ->withCount([
                 'users' => fn ($query) => $query->withTrashed(),
                 'kegiatan' => fn ($query) => $query->withTrashed(),
@@ -46,7 +50,9 @@ class TimController extends Controller
      */
     public function create(): View
     {
-        return view('admin.tim.create');
+        return view('admin.tim.create', [
+            'pegawaiOptions' => $this->pegawaiOptions(),
+        ]);
     }
 
     /**
@@ -68,6 +74,7 @@ class TimController extends Controller
     {
         return view('admin.tim.edit', [
             'tim' => $tim,
+            'pegawaiOptions' => $this->pegawaiOptions(),
         ]);
     }
 
@@ -99,5 +106,19 @@ class TimController extends Controller
         return redirect()
             ->route('admin.tim.index')
             ->with('success', 'Data tim berhasil dihapus.');
+    }
+
+    /**
+     * Daftar pegawai aktif untuk pilihan Kepala Tim.
+     *
+     * @return Collection<int, User>
+     */
+    private function pegawaiOptions(): Collection
+    {
+        return User::query()
+            ->aktif()
+            ->where('role', Role::Pegawai->value)
+            ->orderBy('name')
+            ->get(['id', 'name', 'nip', 'jabatan']);
     }
 }

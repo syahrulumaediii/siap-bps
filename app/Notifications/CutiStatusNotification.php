@@ -5,11 +5,10 @@ namespace App\Notifications;
 use App\Models\Cuti;
 use App\Notifications\Concerns\HasNotificationPreferences;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class CutiStatusNotification extends Notification implements ShouldQueue
+class CutiStatusNotification extends Notification
 {
     use HasNotificationPreferences, Queueable;
 
@@ -25,13 +24,14 @@ class CutiStatusNotification extends Notification implements ShouldQueue
 
     public function __construct(
         Cuti $cuti,
-        public readonly string $aksi, // 'dibuat', 'diubah', 'dihapus'
+        public readonly string $aksi, // 'dibuat', 'diubah', 'dihapus', 'disetujui', 'ditolak'
+        public readonly ?string $catatan = null,
     ) {
         $this->cutiId = $cuti->id;
         $this->jenisCuti = (string) $cuti->jenis_cuti;
         $this->tanggalMulai = $cuti->tanggal_mulai?->format('d/m/Y');
         $this->tanggalSelesai = $cuti->tanggal_selesai?->format('d/m/Y');
-        $this->keterangan = $cuti->keterangan;
+        $this->keterangan = $catatan ?: $cuti->keterangan;
     }
 
     /**

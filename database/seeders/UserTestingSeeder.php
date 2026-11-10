@@ -73,5 +73,13 @@ class UserTestingSeeder extends Seeder
             $user->deleted_at = null;
             $user->save();
         }
+
+        $firstTim = Tim::first();
+        if ($firstTim && ! $firstTim->kepala_tim_id) {
+            $kepala = User::query()->where('role', Role::Pegawai->value)->where('id', '!=', 50)->first();
+            if ($kepala) {
+                $firstTim->update(['kepala_tim_id' => $kepala->id]);
+            }
+        }
     }
 }

@@ -30,8 +30,7 @@ class StoreSppdRequest extends FormRequest
     {
         return [
             'agenda_id' => ['required', 'integer', 'exists:agenda,id', 'unique:sppd,agenda_id'],
-            'nomor_sppd' => ['nullable', 'string', 'max:100', 'unique:sppd,nomor_sppd'],
-            'nomor_surat_tugas' => ['nullable', 'string', 'max:100'],
+            'nomor_surat_tugas' => ['nullable', 'string', 'max:100', 'unique:sppd,nomor_surat_tugas'],
             'user_id' => ['required', 'integer', 'exists:users,id'],
             'pejabat_pemberi_tugas_id' => ['nullable', 'integer', 'exists:users,id'],
             'kota_asal' => ['required', 'string', 'max:150'],
@@ -59,7 +58,7 @@ class StoreSppdRequest extends FormRequest
     {
         return [
             'agenda_id.unique' => 'Agenda ini sudah memiliki SPPD. Satu agenda hanya dapat memiliki maksimal satu SPPD utama.',
-            'nomor_sppd.unique' => 'Nomor SPPD sudah terdaftar.',
+            'nomor_surat_tugas.unique' => 'Nomor Surat Tugas sudah terdaftar pada SPPD lain.',
             'tanggal_kembali.after_or_equal' => 'Tanggal kembali harus sama dengan atau setelah tanggal berangkat.',
         ];
     }

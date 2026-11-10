@@ -18,11 +18,16 @@ return new class extends Migration
             $table->date('tanggal_selesai');
             $table->string('jenis_cuti', 100);
             $table->text('keterangan')->nullable();
+            $table->string('status', 30)->default('disetujui');
+            $table->foreignId('disetujui_oleh')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('disetujui_pada')->nullable();
+            $table->text('catatan_penolakan')->nullable();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
 
             $table->index('tanggal_mulai');
             $table->index('tanggal_selesai');
+            $table->index('status');
         });
     }
 

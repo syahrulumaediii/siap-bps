@@ -29,7 +29,7 @@
                 x-cloak
                 x-show="sidebarOpen"
                 x-transition.opacity
-                class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm lg:hidden"
+                class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm lg:hidden"
                 x-on:click="sidebarOpen = false"
                 aria-hidden="true"
             ></div>

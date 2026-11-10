@@ -114,6 +114,7 @@
 
                 {{-- Tombol Aksi Langsung pada Banner --}}
                 <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <x-feature-guide-button module="dashboard" />
                     <a href="{{ route('admin.kalender.index') }}" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur transition hover:bg-white/20">
                         <x-icon name="calendar-days" class="h-4 w-4 text-blue-200" />
                         Kalender Agenda

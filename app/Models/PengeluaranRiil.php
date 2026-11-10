@@ -128,11 +128,16 @@ class PengeluaranRiil extends Model
 
     /**
      * Tentukan apakah pengeluaran masih dapat diubah / dihapus oleh pegawai.
-     * Data yang disetujui (diverifikasi) tidak boleh diubah pegawai tanpa dikembalikan ke status revisi.
+     * Data yang sudah disetujui (diverifikasi) tidak boleh diubah pegawai tanpa dikembalikan ke status revisi.
      */
     public function isBisaDieditOlehPegawai(): bool
     {
-        return in_array($this->status_verifikasi, [self::STATUS_DRAFT, self::STATUS_REVISI], true);
+        return in_array($this->status_verifikasi, [
+            self::STATUS_DRAFT,
+            self::STATUS_DIAJUKAN,
+            self::STATUS_REVISI,
+            self::STATUS_DITOLAK,
+        ], true);
     }
 
     /**

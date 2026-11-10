@@ -146,8 +146,8 @@ class Agenda extends Model
         }
 
         return $this->tanggal_mulai->translatedFormat('j F Y')
-            .' s.d. '
-            .$this->tanggal_selesai->translatedFormat('j F Y');
+            . ' s.d. '
+            . $this->tanggal_selesai->translatedFormat('j F Y');
     }
 
     /**
@@ -158,26 +158,6 @@ class Agenda extends Model
     public function sppd(): HasOne
     {
         return $this->hasOne(Sppd::class, 'agenda_id');
-    }
-
-    /**
-     * Berkas pertanggungjawaban SPJ terkait agenda ini.
-     *
-     * @return HasMany<Spj, $this>
-     */
-    public function spj(): HasMany
-    {
-        return $this->hasMany(Spj::class, 'agenda_id');
-    }
-
-    /**
-     * Surat masuk/keluar yang terkait dengan agenda ini.
-     *
-     * @return HasMany<Surat, $this>
-     */
-    public function surat(): HasMany
-    {
-        return $this->hasMany(Surat::class, 'agenda_id');
     }
 
     /**
@@ -225,5 +205,3 @@ class Agenda extends Model
         return $query->whereNotNull('laporan')->where('laporan', '!=', '');
     }
 }
-
-

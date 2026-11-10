@@ -52,6 +52,7 @@ class RekapService
                 ->whereDate('tanggal_selesai', '>=', $today->toDateString())
                 ->count(),
             'pegawai_cuti_hari_ini' => Cuti::query()
+                ->disetujui()
                 ->whereDate('tanggal_mulai', '<=', $today->toDateString())
                 ->whereDate('tanggal_selesai', '>=', $today->toDateString())
                 ->distinct()
@@ -88,6 +89,7 @@ class RekapService
     public function getCutiTerdekatAdmin(int $limit = 5): EloquentCollection
     {
         return Cuti::query()
+            ->disetujui()
             ->with('user')
             ->whereDate('tanggal_selesai', '>=', now()->toDateString())
             ->orderBy('tanggal_mulai')

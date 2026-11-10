@@ -57,8 +57,7 @@ class SppdApiController extends Controller
 
         if ($search !== '') {
             $query->where(function ($sub) use ($search): void {
-                $sub->where('nomor_sppd', 'like', "%{$search}%")
-                    ->orWhere('nomor_surat_tugas', 'like', "%{$search}%")
+                $sub->where('nomor_surat_tugas', 'like', "%{$search}%")
                     ->orWhere('kota_tujuan', 'like', "%{$search}%")
                     ->orWhere('maksud_perjalanan', 'like', "%{$search}%");
             });

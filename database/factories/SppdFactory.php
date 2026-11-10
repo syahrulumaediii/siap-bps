@@ -23,8 +23,7 @@ class SppdFactory extends Factory
     {
         return [
             'agenda_id' => Agenda::factory(),
-            'nomor_sppd' => fake()->unique()->numerify('###/SPPD/3209/2026'),
-            'nomor_surat_tugas' => fake()->bothify('ST/2026/####'),
+            'nomor_surat_tugas' => fake()->unique()->bothify('ST/2026/####'),
             'user_id' => function (array $attributes) {
                 return Agenda::find($attributes['agenda_id'])?->user_id ?? User::factory()->create()->id;
             },

@@ -30,3 +30,4 @@ class LaporanTemplateException extends RuntimeException
         return new self('Template laporan tidak valid. Pastikan file .docx dapat dibuka.');
     }
 }
+

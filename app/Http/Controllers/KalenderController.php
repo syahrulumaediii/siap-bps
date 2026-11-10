@@ -52,6 +52,7 @@ class KalenderController extends Controller
             ->whereDate('tanggal_selesai', '>=', $tanggalMulai->toDateString());
 
         $queryCuti = Cuti::query()
+            ->disetujui()
             ->with('user:id,name,nip')
             ->whereDate('tanggal_mulai', '<=', $tanggalTerakhir)
             ->whereDate('tanggal_selesai', '>=', $tanggalMulai->toDateString());

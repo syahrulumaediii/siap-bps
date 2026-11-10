@@ -184,7 +184,94 @@
                             </x-primary-button>
                         </form>
 
-                        <div class="mt-6 flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50/80 px-3.5 py-3">
+                        <div class="mt-6 border-t border-slate-100 pt-5">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                Shortcut Login Cepat (Database)
+                            </p>
+                            <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                <form method="POST" action="{{ route('login.quick') }}">
+                                    @csrf
+                                    <input type="hidden" name="role" value="admin">
+                                    <button
+                                        type="submit"
+                                        class="flex w-full flex-col items-center justify-center rounded-xl border border-brand-200 bg-brand-50/70 px-2 py-2.5 text-center transition hover:border-brand-400 hover:bg-brand-100/70"
+                                        title="{{ $shortcutUsers['admin']?->name ?? 'Admin' }} ({{ $shortcutUsers['admin']?->nip ?? '-' }})"
+                                    >
+                                        <span class="text-xs font-bold text-brand-800">Admin</span>
+                                        <span class="mt-0.5 max-w-full truncate text-[10px] text-brand-600">
+                                            {{ $shortcutUsers['admin']?->name ?? 'Tidak ada' }}
+                                        </span>
+                                    </button>
+                                </form>
+
+                                <form method="POST" action="{{ route('login.quick') }}">
+                                    @csrf
+                                    <input type="hidden" name="role" value="pegawai">
+                                    <button
+                                        type="submit"
+                                        class="flex w-full flex-col items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50/70 px-2 py-2.5 text-center transition hover:border-emerald-400 hover:bg-emerald-100/70"
+                                        title="{{ $shortcutUsers['pegawai']?->name ?? 'Pegawai' }} ({{ $shortcutUsers['pegawai']?->nip ?? '-' }})"
+                                    >
+                                        <span class="text-xs font-bold text-emerald-800">Pegawai</span>
+                                        <span class="mt-0.5 max-w-full truncate text-[10px] text-emerald-600">
+                                            {{ $shortcutUsers['pegawai']?->name ?? 'Tidak ada' }}
+                                        </span>
+                                    </button>
+                                </form>
+
+                                <form method="POST" action="{{ route('login.quick') }}">
+                                    @csrf
+                                    <input type="hidden" name="role" value="kepala_tim">
+                                    <button
+                                        type="submit"
+                                        class="flex w-full flex-col items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50/70 px-2 py-2.5 text-center transition hover:border-indigo-400 hover:bg-indigo-100/70"
+                                        title="{{ $shortcutUsers['kepala_tim']?->name ?? 'Kepala Tim' }} ({{ $shortcutUsers['kepala_tim']?->nip ?? '-' }})"
+                                    >
+                                        <span class="text-xs font-bold text-indigo-800">Kepala Tim</span>
+                                        <span class="mt-0.5 max-w-full truncate text-[10px] text-indigo-600">
+                                            {{ $shortcutUsers['kepala_tim']?->name ?? 'Belum ada' }}
+                                        </span>
+                                    </button>
+                                </form>
+
+                                <form method="POST" action="{{ route('login.quick') }}">
+                                    @csrf
+                                    <input type="hidden" name="role" value="pimpinan">
+                                    <button
+                                        type="submit"
+                                        class="flex w-full flex-col items-center justify-center rounded-xl border border-amber-200 bg-amber-50/70 px-2 py-2.5 text-center transition hover:border-amber-400 hover:bg-amber-100/70"
+                                        title="{{ $shortcutUsers['pimpinan']?->name ?? 'Pimpinan' }} ({{ $shortcutUsers['pimpinan']?->nip ?? '-' }})"
+                                    >
+                                        <span class="text-xs font-bold text-amber-800">Pimpinan</span>
+                                        <span class="mt-0.5 max-w-full truncate text-[10px] text-amber-700">
+                                            {{ $shortcutUsers['pimpinan']?->name ?? 'Tidak ada' }}
+                                        </span>
+                                    </button>
+                                </form>
+                            </div>
+
+                            @if (! empty($daftarPegawai) && $daftarPegawai->count() > 1)
+                                <form method="POST" action="{{ route('login.quick') }}" class="mt-2.5 flex gap-2">
+                                    @csrf
+                                    <select
+                                        name="user_id"
+                                        class="block w-full rounded-xl border-slate-200 py-1.5 text-xs text-slate-700 focus:border-brand-500 focus:ring-brand-500"
+                                    >
+                                        @foreach ($daftarPegawai as $p)
+                                            <option value="{{ $p->id }}">{{ $p->name }} ({{ $p->nip }})</option>
+                                        @endforeach
+                                    </select>
+                                    <button
+                                        type="submit"
+                                        class="shrink-0 rounded-xl border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200"
+                                    >
+                                        Masuk Pegawai
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
+
+                        <div class="mt-5 flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50/80 px-3.5 py-3">
                             <x-icon name="info" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
                             <p class="text-[11px] leading-5 text-slate-500">
                                 Lupa kata sandi? Hubungi Administrator SiKAT untuk melakukan reset kata sandi.

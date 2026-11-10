@@ -39,6 +39,23 @@ class SppdController extends Controller
         $bulan = (string) $request->query('bulan', '');
         $tahun = (string) $request->query('tahun', '');
 
+        $baseCountQuery = Sppd::query();
+        if (! $user->isAdmin() && ! $user->hasPermission('sppd.view-all') && ! $user->isPanelUser()) {
+            $baseCountQuery->where(function ($sub) use ($user) {
+                $sub->where('user_id', $user->id)
+                    ->orWhere('created_by', $user->id);
+            });
+        }
+
+        $totalSemua = (clone $baseCountQuery)->count();
+        $totalDiajukan = (clone $baseCountQuery)->where('status', ApprovalStatus::Diajukan)->count();
+        $totalDisetujui = (clone $baseCountQuery)->where('status', ApprovalStatus::Disetujui)->count();
+
+        $daftarStatus = array_values(array_filter(
+            ApprovalStatus::cases(),
+            fn (ApprovalStatus $item): bool => $item !== ApprovalStatus::Draft
+        ));
+
         $query = Sppd::query()
             ->with(['agenda.kegiatan', 'user', 'createdBy'])
             ->withSum('biaya', 'jumlah');
@@ -65,8 +82,7 @@ class SppdController extends Controller
 
         if ($search !== '') {
             $query->where(function ($sub) use ($search) {
-                $sub->where('nomor_sppd', 'like', "%{$search}%")
-                    ->orWhere('nomor_surat_tugas', 'like', "%{$search}%")
+                $sub->where('nomor_surat_tugas', 'like', "%{$search}%")
                     ->orWhere('kota_tujuan', 'like', "%{$search}%")
                     ->orWhere('maksud_perjalanan', 'like', "%{$search}%")
                     ->orWhereHas('user', function ($userQuery) use ($search) {
@@ -84,7 +100,10 @@ class SppdController extends Controller
             'search' => $search,
             'bulan' => $bulan,
             'tahun' => $tahun,
-            'daftarStatus' => ApprovalStatus::cases(),
+            'daftarStatus' => $daftarStatus,
+            'totalSemua' => $totalSemua,
+            'totalDiajukan' => $totalDiajukan,
+            'totalDisetujui' => $totalDisetujui,
         ]);
     }
 
@@ -147,15 +166,15 @@ class SppdController extends Controller
     /**
      * Store a newly created SPPD in storage.
      */
-    public function store(StoreSppdRequest $request): RedirectResponse
+    public function store(StoreSppdRequest $request, ApprovalWorkflowService $workflow): RedirectResponse
     {
         $validated = $request->validated();
         $user = $request->user();
+        $langsungDisetujui = $user->isAdmin() || $user->isSuperAdmin();
 
-        $sppd = DB::transaction(function () use ($validated, $user) {
+        $sppd = DB::transaction(function () use ($validated, $user, $langsungDisetujui, $workflow) {
             $sppd = Sppd::query()->create([
                 'agenda_id' => $validated['agenda_id'],
-                'nomor_sppd' => $validated['nomor_sppd'] ?? null,
                 'nomor_surat_tugas' => $validated['nomor_surat_tugas'] ?? null,
                 'user_id' => $validated['user_id'],
                 'pejabat_pemberi_tugas_id' => $validated['pejabat_pemberi_tugas_id'] ?? null,
@@ -166,7 +185,9 @@ class SppdController extends Controller
                 'alat_angkut' => $validated['alat_angkut'] ?? null,
                 'maksud_perjalanan' => $validated['maksud_perjalanan'],
                 'tingkat_biaya' => $validated['tingkat_biaya'] ?? null,
-                'status' => ApprovalStatus::Draft,
+                'status' => $langsungDisetujui ? ApprovalStatus::Disetujui : ApprovalStatus::Diajukan,
+                'submitted_at' => now(),
+                'approved_at' => $langsungDisetujui ? now() : null,
                 'created_by' => $user->id,
             ]);
 
@@ -186,12 +207,19 @@ class SppdController extends Controller
                 }
             }
 
+            if ($langsungDisetujui) {
+                $workflow->setujuiLangsungOlehAdmin('sppd', $sppd, $user);
+            } else {
+                // Otomatis ajukan untuk verifikasi administrator saat dibuat oleh pegawai
+                $workflow->submit('sppd', $sppd, $user, 'Pengajuan SPPD baru.');
+            }
+
             return $sppd;
         });
 
         return redirect()
             ->route('sppd.show', $sppd)
-            ->with('success', 'Data SPPD berhasil dibuat.');
+            ->with('success', $langsungDisetujui ? 'Data SPPD berhasil dibuat dan langsung disetujui.' : 'Data SPPD berhasil dibuat dan diajukan untuk verifikasi.');
     }
 
     /**
@@ -216,9 +244,11 @@ class SppdController extends Controller
         $riwayat = $workflow->getRiwayat('sppd', $sppd);
         $pengguna = request()->user();
 
-        $dapatBertindak = ($langkah !== null)
-            && ($pengguna->role === $langkah->role_penyetuju || $pengguna->isSuperAdmin())
-            && ($sppd->user_id !== $pengguna->id && $sppd->created_by !== $pengguna->id);
+        $dapatBertindak = ($langkah !== null) && (
+            $pengguna->isAdmin()
+            || $pengguna->isSuperAdmin()
+            || ($pengguna->role === $langkah->role_penyetuju && $sppd->user_id !== $pengguna->id && $sppd->created_by !== $pengguna->id)
+        );
 
         return view('sppd.show', [
             'sppd' => $sppd,
@@ -260,7 +290,6 @@ class SppdController extends Controller
 
         DB::transaction(function () use ($validated, $sppd) {
             $sppd->update([
-                'nomor_sppd' => $validated['nomor_sppd'] ?? null,
                 'nomor_surat_tugas' => $validated['nomor_surat_tugas'] ?? null,
                 'pejabat_pemberi_tugas_id' => $validated['pejabat_pemberi_tugas_id'] ?? null,
                 'kota_asal' => $validated['kota_asal'],
@@ -337,7 +366,8 @@ class SppdController extends Controller
         Gate::authorize('download', $sppd);
 
         $path = $wordService->generateSppdWord($sppd);
-        $namaFile = 'SPPD-'.Str::slug($sppd->nomor_sppd ?: 'agenda-'.$sppd->agenda_id).'-'.Str::slug($sppd->user?->name ?: 'pegawai').'.docx';
+        $nomor = $sppd->nomor_surat_tugas ?: $sppd->agenda?->no_surat_tugas;
+        $namaFile = 'SPPD-' . Str::slug($nomor ?: 'agenda-' . $sppd->agenda_id) . '-' . Str::slug($sppd->user?->name ?: 'pegawai') . '.docx';
 
         return response()->download($path, $namaFile, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -392,8 +422,7 @@ class SppdController extends Controller
 
         if ($search !== '') {
             $query->where(function ($sub) use ($search) {
-                $sub->where('nomor_sppd', 'like', "%{$search}%")
-                    ->orWhere('nomor_surat_tugas', 'like', "%{$search}%")
+                $sub->where('nomor_surat_tugas', 'like', "%{$search}%")
                     ->orWhere('kota_tujuan', 'like', "%{$search}%")
                     ->orWhere('maksud_perjalanan', 'like', "%{$search}%")
                     ->orWhereHas('user', function ($userQuery) use ($search) {
@@ -404,7 +433,7 @@ class SppdController extends Controller
         }
 
         $sppdCollection = $query->latest('id')->get();
-        $fileName = 'Daftar_SPPD_'.date('Ymd_His').'.xlsx';
+        $fileName = 'Daftar_SPPD_' . date('Ymd_His') . '.xlsx';
 
         return Excel::download(new SppdListExport($sppdCollection), $fileName);
     }

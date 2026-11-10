@@ -32,6 +32,32 @@
                                 <x-icon name="bell" class="h-4 w-4" />
                             </div>
                             <div class="space-y-1">
+                                @if (! empty($notification->data['label_reminder']))
+                                    <span class="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider {{ ($notification->data['jenis_reminder'] ?? '') === 'hari_ini' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800' }}">
+                                        {{ $notification->data['label_reminder'] }}
+                                    </span>
+                                @elseif (($notification->data['tipe'] ?? '') === 'pengajuan_cuti')
+                                    <span class="inline-flex items-center rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-800">
+                                        Pengajuan Cuti
+                                    </span>
+                                @elseif (($notification->data['tipe'] ?? '') === 'cuti_status')
+                                    @php($statusAksi = $notification->data['aksi'] ?? '')
+                                    <span class="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider {{ $statusAksi === 'disetujui' ? 'bg-emerald-100 text-emerald-800' : ($statusAksi === 'ditolak' ? 'bg-rose-100 text-rose-800' : 'bg-blue-100 text-blue-700') }}">
+                                        {{ $statusAksi === 'disetujui' ? 'Cuti Disetujui (ACC)' : ($statusAksi === 'ditolak' ? 'Cuti Ditolak' : 'Status Cuti') }}
+                                    </span>
+                                @elseif (($notification->data['tipe'] ?? '') === 'sppd_pengajuan')
+                                    <span class="inline-flex items-center rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-800">
+                                        Pengajuan SPPD
+                                    </span>
+                                @elseif (($notification->data['tipe'] ?? '') === 'sppd_status')
+                                    <span class="inline-flex items-center rounded-md bg-blue-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-blue-700">
+                                        Status SPPD
+                                    </span>
+                                @elseif (($notification->data['tipe'] ?? '') === 'agenda_changed')
+                                    <span class="inline-flex items-center rounded-md bg-indigo-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">
+                                        Agenda Kegiatan
+                                    </span>
+                                @endif
                                 <p class="text-xs font-semibold text-slate-900">
                                     {{ $notification->data['pesan'] ?? 'Pembaruan dokumen' }}
                                 </p>

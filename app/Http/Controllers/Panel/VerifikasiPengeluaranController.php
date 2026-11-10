@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Panel;
 
 use App\Http\Controllers\Controller;
 use App\Models\PengeluaranRiil;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -11,7 +12,7 @@ use Illuminate\View\View;
 class VerifikasiPengeluaranController extends Controller
 {
     /**
-     * Tampilkan antrean dan rekap verifikasi pengeluaran riil untuk verifikator & admin keuangan.
+     * Tampilkan antrean dan rekap verifikasi pengeluaran riil untuk Administrator & Pimpinan.
      */
     public function index(Request $request): View
     {
@@ -19,10 +20,13 @@ class VerifikasiPengeluaranController extends Controller
 
         $status = $request->query('status');
         $search = $request->query('search');
+        $pegawaiId = $request->query('pegawai_id');
+        $jenis = $request->query('jenis');
 
         $query = PengeluaranRiil::query()
-            ->with(['sppd.pegawai', 'sppd.agenda', 'bukti', 'pembuat', 'verifikator'])
-            ->latest('tanggal_pengeluaran');
+            ->with(['sppd.pegawai', 'sppd.agenda.kegiatan', 'bukti', 'pembuat', 'verifikator'])
+            ->latest('tanggal_pengeluaran')
+            ->latest('id');
 
         if (! empty($status) && in_array($status, [
             PengeluaranRiil::STATUS_DRAFT,
@@ -34,13 +38,23 @@ class VerifikasiPengeluaranController extends Controller
             $query->where('status_verifikasi', $status);
         }
 
+        if (! empty($pegawaiId)) {
+            $query->whereHas('sppd', fn ($sq) => $sq->where('user_id', $pegawaiId));
+        }
+
+        if (! empty($jenis)) {
+            $query->where('jenis_pengeluaran', $jenis);
+        }
+
         if (! empty($search)) {
             $query->where(function ($q) use ($search): void {
                 $q->where('uraian', 'like', "%{$search}%")
                     ->orWhere('jenis_pengeluaran', 'like', "%{$search}%")
+                    ->orWhere('lokasi', 'like', "%{$search}%")
                     ->orWhereHas('sppd', function ($sq) use ($search): void {
-                        $sq->where('nomor_sppd', 'like', "%{$search}%")
+                        $sq->where('nomor_surat_tugas', 'like', "%{$search}%")
                             ->orWhere('maksud_perjalanan', 'like', "%{$search}%")
+                            ->orWhere('kota_tujuan', 'like', "%{$search}%")
                             ->orWhereHas('pegawai', fn ($pq) => $pq->where('name', 'like', "%{$search}%"));
                     });
             });
@@ -50,16 +64,28 @@ class VerifikasiPengeluaranController extends Controller
 
         $stats = [
             'total' => PengeluaranRiil::count(),
-            'diajukan' => PengeluaranRiil::where('status_verifikasi', PengeluaranRiil::STATUS_DIAJUKAN)->count(),
+            'diajukan' => PengeluaranRiil::whereIn('status_verifikasi', [
+                PengeluaranRiil::STATUS_DIAJUKAN,
+                PengeluaranRiil::STATUS_DRAFT,
+            ])->count(),
             'diverifikasi' => PengeluaranRiil::where('status_verifikasi', PengeluaranRiil::STATUS_DIVERIFIKASI)->count(),
             'revisi' => PengeluaranRiil::where('status_verifikasi', PengeluaranRiil::STATUS_REVISI)->count(),
+            'ditolak' => PengeluaranRiil::where('status_verifikasi', PengeluaranRiil::STATUS_DITOLAK)->count(),
             'total_nominal_diverifikasi' => PengeluaranRiil::where('status_verifikasi', PengeluaranRiil::STATUS_DIVERIFIKASI)->sum('nominal'),
         ];
+
+        $pegawaiList = User::query()
+            ->orderBy('name')
+            ->get(['id', 'name', 'nip']);
 
         return view('panel.pengeluaran.verifikasi', [
             'pengeluaranList' => $pengeluaranList,
             'statusAktif' => $status,
             'search' => $search,
+            'pegawaiId' => $pegawaiId,
+            'jenisAktif' => $jenis,
+            'jenisOptions' => PengeluaranRiil::JENIS_PENGELUARAN,
+            'pegawaiList' => $pegawaiList,
             'stats' => $stats,
         ]);
     }

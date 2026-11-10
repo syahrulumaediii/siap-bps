@@ -25,6 +25,7 @@ class PanelDashboardController extends Controller
                 ->whereDate('tanggal_selesai', '>=', $hariIni)
                 ->count(),
             'sedangCuti' => Cuti::query()
+                ->disetujui()
                 ->whereDate('tanggal_mulai', '<=', $hariIni)
                 ->whereDate('tanggal_selesai', '>=', $hariIni)
                 ->distinct()
@@ -34,7 +35,7 @@ class PanelDashboardController extends Controller
                     ApprovalStatus::Diajukan->value,
                     ApprovalStatus::Diperiksa->value,
                 ])
-                ->whereIn('modul', ['agenda', 'sppd', 'spj', 'surat'])
+                ->whereIn('modul', ['agenda', 'sppd'])
                 ->count(),
             'riwayatTerbaru' => ApprovalHistory::query()
                 ->with(['actedBy:id,name,nip,role'])

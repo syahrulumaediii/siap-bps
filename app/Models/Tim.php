@@ -7,9 +7,10 @@ use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['kode', 'nama', 'warna', 'keterangan'])]
+#[Fillable(['kode', 'nama', 'warna', 'keterangan', 'kepala_tim_id'])]
 class Tim extends Model
 {
     /** @use HasFactory<TimFactory> */
@@ -21,6 +22,16 @@ class Tim extends Model
      * @var string
      */
     protected $table = 'tim';
+
+    /**
+     * Pegawai yang ditunjuk sebagai kepala tim.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function kepalaTim(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'kepala_tim_id')->withTrashed();
+    }
 
     /**
      * Pegawai yang ditempatkan pada tim ini.
@@ -42,5 +53,3 @@ class Tim extends Model
         return $this->hasMany(Kegiatan::class);
     }
 }
-
-

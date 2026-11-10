@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Concerns;
 
 use App\Enums\Role;
 use App\Models\Agenda;
+use App\Models\Cuti;
 use App\Models\JenisKepentingan;
 use App\Models\Kecamatan;
 use App\Models\Kegiatan;
@@ -24,6 +25,61 @@ trait ManagesAgenda
      */
     protected function agendaFormOptions(bool $isAdmin, ?int $includeUserId = null): array
     {
+        $cutiQuery = Cuti::query()->disetujui()->with('user:id,name,nip');
+        if (! $isAdmin && auth()->check()) {
+            $cutiQuery->where('user_id', auth()->id());
+        }
+
+        $daftarCuti = $cutiQuery
+            ->orderBy('tanggal_mulai')
+            ->get(['id', 'user_id', 'tanggal_mulai', 'tanggal_selesai', 'jenis_cuti', 'keterangan'])
+            ->map(fn (Cuti $c): array => [
+                'id' => $c->id,
+                'user_id' => (string) $c->user_id,
+                'pegawai' => $c->user?->name ?? '—',
+                'nip' => $c->user?->nip ?? '—',
+                'mulai' => $c->tanggal_mulai->format('Y-m-d'),
+                'selesai' => $c->tanggal_selesai->format('Y-m-d'),
+                'mulai_label' => $c->tanggal_mulai->translatedFormat('d M Y'),
+                'selesai_label' => $c->tanggal_selesai->translatedFormat('d M Y'),
+                'jenis_cuti' => $c->jenis_cuti,
+                'keterangan' => $c->keterangan ?? '',
+            ])
+            ->values()
+            ->all();
+
+        $agendaQuery = Agenda::query()->with([
+            'kegiatan:id,nama,tim_id',
+            'kegiatan.tim:id,nama',
+            'kecamatan:id,nama',
+            'user:id,name,nip',
+        ]);
+        if (! $isAdmin && auth()->check()) {
+            $agendaQuery->where('user_id', auth()->id());
+        }
+
+        $daftarAgendaEksisting = $agendaQuery
+            ->orderBy('tanggal_mulai')
+            ->get(['id', 'user_id', 'kegiatan_id', 'kecamatan_id', 'tujuan_lain', 'tanggal_mulai', 'tanggal_selesai', 'no_surat_tugas', 'keterangan'])
+            ->map(fn (Agenda $a): array => [
+                'id' => $a->id,
+                'user_id' => (string) $a->user_id,
+                'pegawai' => $a->user?->name ?? '—',
+                'nip' => $a->user?->nip ?? '—',
+                'kegiatan_nama' => $a->kegiatan?->nama ?? 'Kegiatan Tanpa Nama',
+                'tim_nama' => $a->kegiatan?->tim?->nama ?? '—',
+                'lokasi' => $a->kecamatan?->nama ? 'Kecamatan '.$a->kecamatan->nama : ($a->tujuan_lain ?: 'Dalam Kabupaten / Kantor BPS'),
+                'mulai' => $a->tanggal_mulai->format('Y-m-d'),
+                'selesai' => $a->tanggal_selesai->format('Y-m-d'),
+                'mulai_label' => $a->tanggal_mulai->translatedFormat('d M Y'),
+                'selesai_label' => $a->tanggal_selesai->translatedFormat('d M Y'),
+                'rentang_label' => $a->tanggal_mulai->translatedFormat('d M Y') . ($a->tanggal_mulai->ne($a->tanggal_selesai) ? ' s.d. ' . $a->tanggal_selesai->translatedFormat('d M Y') : ''),
+                'no_surat_tugas' => $a->no_surat_tugas ?? '',
+                'keterangan' => $a->keterangan ?? '',
+            ])
+            ->values()
+            ->all();
+
         return [
             'isAdmin' => $isAdmin,
             'daftarKegiatan' => Kegiatan::query()
@@ -42,6 +98,8 @@ trait ManagesAgenda
             'pegawaiOptions' => $isAdmin
                 ? $this->pegawaiSelectOptions($includeUserId)
                 : [],
+            'daftarCuti' => $daftarCuti,
+            'daftarAgendaEksisting' => $daftarAgendaEksisting,
         ];
     }
 

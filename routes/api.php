@@ -7,9 +7,7 @@ use App\Http\Controllers\Api\V1\DashboardApiController;
 use App\Http\Controllers\Api\V1\DokumentasiApiController;
 use App\Http\Controllers\Api\V1\KalenderApiController;
 use App\Http\Controllers\Api\V1\NotificationApiController;
-use App\Http\Controllers\Api\V1\SpjApiController;
 use App\Http\Controllers\Api\V1\SppdApiController;
-use App\Http\Controllers\Api\V1\SuratDisposisiApiController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
@@ -58,20 +56,6 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('/sppd', [SppdApiController::class, 'index'])->name('sppd.index');
         Route::get('/sppd/{sppd}', [SppdApiController::class, 'show'])->whereNumber('sppd')->name('sppd.show');
         Route::post('/sppd/{sppd}/submit', [SppdApiController::class, 'submit'])->whereNumber('sppd')->name('sppd.submit');
-
-        // SPJ
-        Route::get('/spj', [SpjApiController::class, 'index'])->name('spj.index');
-        Route::get('/spj/{spj}', [SpjApiController::class, 'show'])->whereNumber('spj')->name('spj.show');
-        Route::post('/spj/{spj}/dokumen/{dokumen}', [SpjApiController::class, 'uploadDokumen'])
-            ->whereNumber(['spj', 'dokumen'])
-            ->name('spj.dokumen.upload');
-
-        // Surat & Disposisi
-        Route::get('/surat', [SuratDisposisiApiController::class, 'suratIndex'])->name('surat.index');
-        Route::get('/disposisi-saya', [SuratDisposisiApiController::class, 'disposisiSaya'])->name('disposisi.saya');
-        Route::patch('/disposisi/{disposisi}/status', [SuratDisposisiApiController::class, 'updateDisposisiStatus'])
-            ->whereNumber('disposisi')
-            ->name('disposisi.status');
 
         // Notifikasi
         Route::get('/notifikasi', [NotificationApiController::class, 'index'])->name('notifikasi.index');

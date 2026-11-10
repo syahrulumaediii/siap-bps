@@ -61,6 +61,7 @@
                             <tr class="border-b border-slate-100 bg-slate-50/70 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
                                 <th class="px-5 py-3.5">Kode</th>
                                 <th class="px-5 py-3.5">Nama Tim</th>
+                                <th class="px-5 py-3.5">Kepala Tim</th>
                                 <th class="px-5 py-3.5">Warna</th>
                                 <th class="px-5 py-3.5">Keterangan</th>
                                 <th class="px-5 py-3.5">Relasi</th>
@@ -81,6 +82,24 @@
                                                 <p class="mt-0.5 text-[11px] text-slate-400">Dibuat {{ $item->created_at->translatedFormat('d F Y') }}</p>
                                             </div>
                                         </div>
+                                    </td>
+                                    <td class="whitespace-nowrap px-5 py-4">
+                                        @if ($item->kepalaTim)
+                                            <div class="flex items-center gap-2.5">
+                                                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-brand-50 text-[10px] font-bold text-brand-700 ring-1 ring-brand-200/60">
+                                                    {{ $item->kepalaTim->initials() }}
+                                                </span>
+                                                <div class="min-w-0">
+                                                    <p class="text-xs font-semibold text-slate-800">{{ $item->kepalaTim->name }}</p>
+                                                    <p class="font-mono text-[10px] text-slate-400">NIP {{ $item->kepalaTim->nip }}</p>
+                                                </div>
+                                            </div>
+                                        @else
+                                            <span class="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-slate-200 px-2.5 py-1 text-[11px] text-slate-400">
+                                                <span class="h-1.5 w-1.5 rounded-full bg-slate-300"></span>
+                                                Belum ditentukan
+                                            </span>
+                                        @endif
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4">
                                         <div class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5">

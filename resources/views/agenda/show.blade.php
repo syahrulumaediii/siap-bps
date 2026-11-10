@@ -172,7 +172,7 @@
         </section>
 
         <div class="grid gap-6 xl:grid-cols-[1.35fr_0.65fr]">
-            <div class="space-y-6">
+            <div class="min-w-0 space-y-6">
                 <section class="sikat-card overflow-hidden">
                     <div class="sikat-card-header">
                         <div>
@@ -274,7 +274,7 @@
                 @include('agenda.partials.dokumentasi', ['agenda' => $agenda])
             </div>
 
-            <div class="space-y-6">
+            <div class="min-w-0 space-y-6">
                 <section class="sikat-card overflow-hidden">
                     <div class="sikat-card-header">
                         <div>

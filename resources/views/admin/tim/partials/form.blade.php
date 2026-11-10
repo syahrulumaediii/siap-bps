@@ -2,6 +2,17 @@
     $isEdit = $tim !== null;
     $warnaAwal = old('warna', $tim->warna ?? '#2563EB');
     $action = $isEdit ? route('admin.tim.update', $tim) : route('admin.tim.store');
+    $selectedKepalaTim = old('kepala_tim_id', $tim->kepala_tim_id ?? '');
+
+    $pegawaiSelectOptions = collect($pegawaiOptions ?? [])
+        ->map(fn ($p) => [
+            'value' => (string) $p->id,
+            'label' => $p->name,
+            'nip' => $p->nip,
+            'sublabel' => $p->nip . ($p->jabatan ? ' — ' . $p->jabatan : ''),
+            'search' => $p->name . ' ' . $p->nip . ' ' . ($p->jabatan ?? ''),
+        ])
+        ->all();
 @endphp
 
 <form method="POST" action="{{ $action }}" class="space-y-6">
@@ -12,11 +23,11 @@
 
     <x-form-errors />
 
-    <section class="sikat-card overflow-hidden">
+    <section class="sikat-card">
         <div class="sikat-card-header">
             <div>
                 <h2 class="sikat-section-title">Informasi Tim</h2>
-                <p class="mt-1 text-xs text-slate-500">Isi identitas dasar tim. Kolom bertanda <span class="text-red-500">*</span> wajib diisi.</p>
+                <p class="mt-1 text-xs text-slate-500">Isi identitas dasar tim dan tunjuk Kepala Tim. Kolom bertanda <span class="text-red-500">*</span> wajib diisi.</p>
             </div>
             <span class="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-600">
                 <x-icon name="layers" class="h-[18px] w-[18px]" />
@@ -36,6 +47,22 @@
                 <x-text-input id="nama" name="nama" type="text" :value="old('nama', $tim->nama ?? '')" class="mt-2" maxlength="100" placeholder="Contoh: Tim IPDS" required />
                 <p class="mt-1.5 text-[11px] text-slate-400">Nama resmi tim atau seksi.</p>
                 <x-input-error :messages="$errors->get('nama')" />
+            </div>
+
+            <div class="md:col-span-2">
+                <x-input-label for="kepala_tim_id" value="Kepala Tim (Pegawai Penanggung Jawab / ACC Cuti)" />
+                <x-searchable-select
+                    id="kepala_tim_id"
+                    name="kepala_tim_id"
+                    :options="$pegawaiSelectOptions"
+                    :selected="$selectedKepalaTim"
+                    placeholder="Pilih pegawai yang ditunjuk sebagai Kepala Tim (opsional)..."
+                    search-placeholder="Ketik nama atau NIP pegawai..."
+                    :nullable="true"
+                    class="mt-2"
+                />
+                <p class="mt-1.5 text-[11px] text-slate-400">Pegawai yang ditunjuk sebagai Kepala Tim akan memiliki dashboard &amp; sidebar khusus untuk meng-ACC pengajuan cuti anggota tim ini.</p>
+                <x-input-error :messages="$errors->get('kepala_tim_id')" />
             </div>
 
             <div class="md:col-span-2">

@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('nama', 100);
             $table->string('warna', 7);
             $table->text('keterangan')->nullable();
+            $table->foreignId('kepala_tim_id')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
     }

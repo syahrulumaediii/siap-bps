@@ -52,8 +52,14 @@ return [
         'client_secret' => env('DIGITAL_SIGNATURE_CLIENT_SECRET'),
     ],
 
+    'surat_tugas_sheet' => [
+        'id' => env('SURAT_TUGAS_SHEET_ID', '1mM-yNcBKD4B8t6cKwPjZdyqQafbsaViJxci9D5fPpyo'),
+        'gid' => env('SURAT_TUGAS_SHEET_GID', '1007967140'),
+        'cache_seconds' => env('SURAT_TUGAS_SHEET_CACHE', 120),
+    ],
+
     'tracking_spj' => [
-        'url' => env('TRACKING_SPJ_URL'),
+        'url' => env('TRACKING_SPJ_URL', 'https://pasti-spj-batam.vercel.app/'),
     ],
 
 ];

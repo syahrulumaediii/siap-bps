@@ -14,8 +14,7 @@ return new class extends Migration
         Schema::create('sppd', function (Blueprint $table) {
             $table->id();
             $table->foreignId('agenda_id')->unique()->constrained('agenda')->cascadeOnDelete();
-            $table->string('nomor_sppd', 100)->nullable()->unique();
-            $table->string('nomor_surat_tugas', 100)->nullable();
+            $table->string('nomor_surat_tugas', 100)->nullable()->unique();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('pejabat_pemberi_tugas_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('kota_asal', 150);
@@ -25,7 +24,7 @@ return new class extends Migration
             $table->string('alat_angkut', 100)->nullable();
             $table->text('maksud_perjalanan');
             $table->string('tingkat_biaya', 50)->nullable();
-            $table->string('status', 30)->default('draft');
+            $table->string('status', 30)->default('disetujui');
             $table->timestamp('submitted_at')->nullable();
             $table->timestamp('approved_at')->nullable();
             $table->foreignId('created_by')->constrained('users')->cascadeOnDelete();

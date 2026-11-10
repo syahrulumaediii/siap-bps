@@ -20,8 +20,6 @@ return new class extends Migration
             $table->boolean('agenda_enabled')->default(true);
             $table->boolean('cuti_enabled')->default(true);
             $table->boolean('sppd_enabled')->default(true);
-            $table->boolean('spj_enabled')->default(true);
-            $table->boolean('surat_enabled')->default(true);
             $table->timestamps();
         });
     }

@@ -48,6 +48,7 @@ class JadwalService
         [$mulai, $selesai] = $this->normalisasiTanggal($tanggalMulai, $tanggalSelesai);
 
         $cuti = Cuti::query()
+            ->disetujui()
             ->where('user_id', $userId)
             ->whereDate('tanggal_mulai', '<=', $selesai->toDateString())
             ->whereDate('tanggal_selesai', '>=', $mulai->toDateString())

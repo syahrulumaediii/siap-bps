@@ -138,21 +138,7 @@
                         <x-input-error :messages="$errors->get('pejabat_pemberi_tugas_id')" />
                     </div>
 
-                    <div>
-                        <x-input-label for="nomor_sppd" value="Nomor SPPD (Manual)" />
-                        <x-text-input
-                            id="nomor_sppd"
-                            name="nomor_sppd"
-                            type="text"
-                            class="mt-2 font-mono"
-                            placeholder="Contoh: 001/SPPD/3209/2026 (kosongkan jika draft)"
-                            :value="old('nomor_sppd')"
-                        />
-                        <p class="mt-1.5 text-[11px] text-slate-400">Nomor SPPD dapat diisi secara manual sesuai format buku registrasi kantor.</p>
-                        <x-input-error :messages="$errors->get('nomor_sppd')" />
-                    </div>
-
-                    <div>
+                    <div class="md:col-span-2">
                         <x-input-label for="nomor_surat_tugas" value="Nomor Surat Tugas" />
                         <x-text-input
                             id="nomor_surat_tugas"
@@ -162,6 +148,7 @@
                             placeholder="Nomor Surat Tugas terkait"
                             x-model="noSuratTugas"
                         />
+                        <p class="mt-1.5 text-[11px] text-slate-400">Otomatis terisi dari agenda kegiatan yang dipilih (atau isi sesuai Surat Tugas).</p>
                         <x-input-error :messages="$errors->get('nomor_surat_tugas')" />
                     </div>
                 </div>

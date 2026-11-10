@@ -144,7 +144,7 @@
                                 <th scope="col" class="min-w-[170px] whitespace-nowrap px-4 py-3.5">Nomor Surat Tugas</th>
                                 <th scope="col" class="min-w-[130px] whitespace-nowrap px-4 py-3.5 text-center">Status Laporan</th>
                                 <th scope="col" class="min-w-[110px] whitespace-nowrap px-4 py-3.5 text-center">Dokumentasi</th>
-                                <th scope="col" class="sticky right-0 z-20 min-w-[140px] whitespace-nowrap border-l border-slate-200/80 bg-slate-50 px-4 py-3.5 text-right">Aksi</th>
+                                <th scope="col" class="min-w-[140px] whitespace-nowrap px-4 py-3.5 text-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 bg-white">
@@ -232,8 +232,8 @@
                                         </span>
                                     </td>
 
-                                    {{-- Aksi (Sticky Column) --}}
-                                    <td class="sticky right-0 z-10 min-w-[140px] whitespace-nowrap border-l border-slate-100 bg-white px-4 py-4 shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.25)] transition-colors group-hover:bg-slate-50">
+                                    {{-- Aksi --}}
+                                    <td class="min-w-[140px] whitespace-nowrap px-4 py-4">
                                         <div class="flex items-center justify-end gap-1.5">
                                             <a href="{{ route('agenda.show', $item) }}" class="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700" title="Lihat detail agenda">
                                                 <x-icon name="eye" class="h-3.5 w-3.5" />
