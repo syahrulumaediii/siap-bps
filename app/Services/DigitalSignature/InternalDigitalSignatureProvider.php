@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 class InternalDigitalSignatureProvider implements DigitalSignatureProviderInterface
 {
     /**
-     * Tanda tangani payload dokumen menggunakan metode digital internal aplikasi SiKAT.
+     * Tanda tangani payload dokumen menggunakan metode digital internal aplikasi SIAP-BPS.
      *
      * @param  array<string, mixed>  $payload
      * @return array{
@@ -37,7 +37,7 @@ class InternalDigitalSignatureProvider implements DigitalSignatureProviderInterf
                 'provider' => 'internal',
                 'algorithm' => 'SHA-256',
                 'signed_timestamp' => now()->toISOString(),
-                'disclaimer' => 'Tanda tangan digital internal sistem SiKAT BPS Kabupaten Cirebon (belum tersertifikasi BSrE/Kominfo).',
+                'disclaimer' => 'Tanda tangan digital internal sistem SIAP-BPS Kabupaten Cirebon (belum tersertifikasi BSrE/Kominfo).',
             ],
         ];
     }

@@ -6,7 +6,7 @@
             eyebrow="Panel / Persetujuan"
         >
             <x-slot name="actions">
-                <a href="{{ route('panel.persetujuan.index') }}" class="sikat-btn-secondary">
+                <a href="{{ route('panel.persetujuan.index') }}" class="siap-btn-secondary">
                     <x-icon name="arrow-left" class="h-4 w-4" />
                     Kembali
                 </a>
@@ -15,10 +15,10 @@
 
         <div class="grid gap-6 xl:grid-cols-[1.25fr_0.75fr]">
             <div class="space-y-6">
-                <section class="sikat-card overflow-hidden">
-                    <div class="sikat-card-header">
+                <section class="siap-card overflow-hidden">
+                    <div class="siap-card-header">
                         <div>
-                            <h2 class="sikat-section-title">Dokumen</h2>
+                            <h2 class="siap-section-title">Dokumen</h2>
                             <p class="mt-1 text-xs text-slate-500">Ringkasan dokumen yang diajukan.</p>
                         </div>
                         <x-status-badge :status="$status" />
@@ -85,23 +85,18 @@
                                 <dd class="mt-1.5 text-sm font-medium text-slate-700">{{ $dokumen->alat_angkut ?: '—' }}</dd>
                             </div>
                             <div class="sm:col-span-2">
+                            <div>
                                 <dt class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Maksud Perjalanan</dt>
                                 <dd class="mt-1.5 whitespace-pre-line text-sm leading-6 text-slate-600">{{ $dokumen->maksud_perjalanan }}</dd>
-                            </div>
-                            <div class="sm:col-span-2">
-                                <a href="{{ route('sppd.show', $dokumen) }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:text-brand-700 hover:underline">
-                                    <x-icon name="arrow-right" class="h-3.5 w-3.5" />
-                                    Lihat rincian biaya dan dokumen SPPD lengkap
-                                </a>
                             </div>
                         @endif
                     </dl>
                 </section>
 
-                <section class="sikat-card overflow-hidden">
-                    <div class="sikat-card-header">
+                <section class="siap-card overflow-hidden">
+                    <div class="siap-card-header">
                         <div>
-                            <h2 class="sikat-section-title">Riwayat Persetujuan</h2>
+                            <h2 class="siap-section-title">Riwayat Persetujuan</h2>
                             <p class="mt-1 text-xs text-slate-500">Riwayat ini tidak dapat diubah oleh pengguna biasa.</p>
                         </div>
                     </div>
@@ -112,10 +107,10 @@
             </div>
 
             <aside class="space-y-6">
-                <section class="sikat-card overflow-hidden">
-                    <div class="sikat-card-header">
+                <section class="siap-card overflow-hidden">
+                    <div class="siap-card-header">
                         <div>
-                            <h2 class="sikat-section-title">Tindakan</h2>
+                            <h2 class="siap-section-title">Tindakan</h2>
                             <p class="mt-1 text-xs text-slate-500">
                                 @if ($langkah)
                                     Tahap saat ini: {{ $langkah->nama_tahap }} ({{ $langkah->role_penyetuju->label() }})
@@ -136,9 +131,9 @@
                                 title="Ajukan Persetujuan"
                                 message="Dokumen akan diajukan ke tahap verifikasi selanjutnya."
                                 trigger-label="Ajukan Persetujuan"
-                                trigger-class="sikat-btn-primary"
+                                trigger-class="siap-btn-primary"
                                 confirm-label="Ya, Ajukan"
-                                confirm-class="sikat-btn-primary"
+                                confirm-class="siap-btn-primary"
                                 icon="arrow-right"
                                 :require-note="false"
                                 note-label="Catatan Pengajuan"
@@ -154,9 +149,9 @@
                                     title="Verifikasi Dokumen"
                                     message="Pastikan kelengkapan dokumen sudah diperiksa dengan teliti."
                                     trigger-label="Verifikasi Dokumen"
-                                    trigger-class="sikat-btn-primary"
+                                    trigger-class="siap-btn-primary"
                                     confirm-label="Simpan Verifikasi"
-                                    confirm-class="sikat-btn-primary"
+                                    confirm-class="siap-btn-primary"
                                     icon="check"
                                     :require-note="false"
                                     note-label="Catatan Verifikasi"
@@ -170,9 +165,9 @@
                                 title="Setujui Dokumen"
                                 message="Apakah Anda yakin ingin menyetujui dokumen ini?"
                                 trigger-label="Setujui Dokumen"
-                                trigger-class="sikat-btn-primary"
+                                trigger-class="siap-btn-primary"
                                 confirm-label="Ya, Setujui"
-                                confirm-class="sikat-btn-primary"
+                                confirm-class="siap-btn-primary"
                                 icon="check"
                                 :require-note="false"
                                 note-label="Catatan Persetujuan"
@@ -185,9 +180,9 @@
                                 title="Kembalikan untuk Revisi"
                                 message="Dokumen akan dikembalikan kepada pegawai yang bersangkutan untuk diperbaiki."
                                 trigger-label="Kembalikan untuk Revisi"
-                                trigger-class="sikat-btn-secondary"
+                                trigger-class="siap-btn-secondary"
                                 confirm-label="Kembalikan Revisi"
-                                confirm-class="sikat-btn-secondary"
+                                confirm-class="siap-btn-secondary"
                                 icon="refresh-cw"
                                 :require-note="true"
                                 note-label="Catatan Revisi"
@@ -200,9 +195,9 @@
                                 title="Tolak Dokumen"
                                 message="Dokumen akan ditolak dan tidak dapat diproses lebih lanjut."
                                 trigger-label="Tolak Dokumen"
-                                trigger-class="sikat-btn-danger"
+                                trigger-class="siap-btn-danger"
                                 confirm-label="Ya, Tolak Dokumen"
-                                confirm-class="sikat-btn sikat-btn-danger"
+                                confirm-class="siap-btn siap-btn-danger"
                                 icon="close"
                                 :require-note="true"
                                 note-label="Alasan Penolakan"

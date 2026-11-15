@@ -42,13 +42,13 @@
                             @auth
                                 <a
                                     href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}"
-                                    class="sikat-btn-primary"
+                                    class="siap-btn-primary"
                                 >
                                     <x-icon name="arrow-left" class="h-4 w-4" />
                                     Kembali ke Dashboard
                                 </a>
                             @else
-                                <a href="{{ route('login') }}" class="sikat-btn-primary">
+                                <a href="{{ route('login') }}" class="siap-btn-primary">
                                     <x-icon name="arrow-left" class="h-4 w-4" />
                                     Kembali ke Halaman Masuk
                                 </a>
@@ -56,13 +56,13 @@
                         </div>
 
                         <p class="mt-6 text-[11px] leading-5 text-slate-400">
-                            Jika Anda merasa seharusnya memiliki akses, silakan hubungi Administrator SiKAT.
+                            Jika Anda merasa seharusnya memiliki akses, silakan hubungi Administrator SIAP-BPS.
                         </p>
                     </div>
                 </div>
 
                 <p class="mt-6 text-center text-[11px] text-slate-400">
-                    SiKAT &middot; BPS Kabupaten Cirebon
+                    SIAP-BPS &middot; BPS Kabupaten Cirebon
                 </p>
             </div>
         </div>

@@ -27,51 +27,51 @@
 }
 
 @layer components {
-    .sikat-card {
+    .siap-card {
         @apply rounded-2xl border border-slate-200/80 bg-white shadow-card;
     }
 
-    .sikat-card-header {
+    .siap-card-header {
         @apply flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6;
     }
 
-    .sikat-section-title {
+    .siap-section-title {
         @apply text-sm font-semibold text-slate-900;
     }
 
-    .sikat-muted {
+    .siap-muted {
         @apply text-sm leading-6 text-slate-500;
     }
 
-    .sikat-badge {
+    .siap-badge {
         @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold;
     }
 
-    .sikat-btn {
+    .siap-btn {
         @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-150 focus:outline-none focus-visible:ring-4 disabled:pointer-events-none disabled:opacity-60;
     }
 
-    .sikat-btn-primary {
-        @apply sikat-btn bg-brand-600 text-white shadow-sm shadow-brand-600/20 hover:bg-brand-700 focus-visible:ring-brand-500/20 active:bg-brand-800;
+    .siap-btn-primary {
+        @apply siap-btn bg-brand-600 text-white shadow-sm shadow-brand-600/20 hover:bg-brand-700 focus-visible:ring-brand-500/20 active:bg-brand-800;
     }
 
-    .sikat-btn-secondary {
-        @apply sikat-btn border border-slate-300 bg-white text-slate-700 shadow-sm hover:border-slate-400 hover:bg-slate-50 focus-visible:ring-slate-400/20;
+    .siap-btn-secondary {
+        @apply siap-btn border border-slate-300 bg-white text-slate-700 shadow-sm hover:border-slate-400 hover:bg-slate-50 focus-visible:ring-slate-400/20;
     }
 
-    .sikat-btn-danger {
-        @apply sikat-btn border border-rose-200 bg-rose-50 text-rose-700 shadow-sm hover:border-rose-300 hover:bg-rose-100 hover:text-rose-800 focus-visible:ring-rose-400/20;
+    .siap-btn-danger {
+        @apply siap-btn border border-rose-200 bg-rose-50 text-rose-700 shadow-sm hover:border-rose-300 hover:bg-rose-100 hover:text-rose-800 focus-visible:ring-rose-400/20;
     }
 
-    .sikat-btn-danger-solid {
-        @apply sikat-btn bg-rose-600 text-white shadow-sm shadow-rose-600/20 hover:bg-rose-700 focus-visible:ring-rose-500/20 active:bg-rose-800;
+    .siap-btn-danger-solid {
+        @apply siap-btn bg-rose-600 text-white shadow-sm shadow-rose-600/20 hover:bg-rose-700 focus-visible:ring-rose-500/20 active:bg-rose-800;
     }
 
-    .sikat-btn-success {
-        @apply sikat-btn bg-emerald-600 text-white shadow-sm shadow-emerald-600/20 hover:bg-emerald-700 focus-visible:ring-emerald-500/20 active:bg-emerald-800;
+    .siap-btn-success {
+        @apply siap-btn bg-emerald-600 text-white shadow-sm shadow-emerald-600/20 hover:bg-emerald-700 focus-visible:ring-emerald-500/20 active:bg-emerald-800;
     }
 
-    .sikat-field {
+    .siap-field {
         @apply block w-full rounded-xl border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10;
     }
 
@@ -186,13 +186,13 @@
         letter-spacing: 0.06em;
     }
 
-    .kalender-shell .fc .fc-daygrid-event.sikat-event-cuti {
+    .kalender-shell .fc .fc-daygrid-event.siap-event-cuti {
         background-color: #94a3b8 !important;
         border-color: #94a3b8 !important;
         color: #ffffff !important;
     }
 
-    .kalender-shell .fc .fc-daygrid-event.sikat-event-agenda {
+    .kalender-shell .fc .fc-daygrid-event.siap-event-agenda {
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
     }
 

@@ -6,11 +6,11 @@
             eyebrow="Kalender / Saya"
         >
             <x-slot name="actions">
-                <a href="{{ route('cuti-saya.index') }}" class="sikat-btn-secondary">
+                <a href="{{ route('cuti-saya.index') }}" class="siap-btn-secondary">
                     <x-icon name="calendar-off" class="h-4 w-4" />
                     Cuti Saya
                 </a>
-                <a href="{{ route('agenda.create') }}" class="sikat-btn-primary">
+                <a href="{{ route('agenda.create') }}" class="siap-btn-primary">
                     <x-icon name="plus" class="h-4 w-4" />
                     Tambah Agenda
                 </a>
@@ -39,13 +39,13 @@
             </div>
 
             <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
-                <section class="sikat-card min-w-0 overflow-hidden">
-                    <div class="sikat-card-header">
+                <section class="siap-card min-w-0 overflow-hidden">
+                    <div class="siap-card-header">
                         <div>
-                            <h2 class="sikat-section-title">Kalender Bulanan</h2>
+                            <h2 class="siap-section-title">Kalender Bulanan</h2>
                             <p class="mt-1 text-xs text-slate-500">Agenda dan cuti ditampilkan berdasarkan tanggal pelaksanaan.</p>
                         </div>
-                        <span class="sikat-badge bg-brand-50 text-brand-700 ring-1 ring-brand-100">
+                        <span class="siap-badge bg-brand-50 text-brand-700 ring-1 ring-brand-100">
                             <x-icon name="calendar-days" class="h-3.5 w-3.5" />
                             Asia/Jakarta
                         </span>
@@ -64,10 +64,10 @@
                 </section>
 
                 <aside class="space-y-4">
-                    <section class="sikat-card overflow-hidden">
-                        <div class="sikat-card-header">
+                    <section class="siap-card overflow-hidden">
+                        <div class="siap-card-header">
                             <div>
-                                <h2 class="sikat-section-title">Legenda</h2>
+                                <h2 class="siap-section-title">Legenda</h2>
                                 <p class="mt-1 text-xs text-slate-500">Makna warna pada kalender.</p>
                             </div>
                         </div>
@@ -90,10 +90,10 @@
                         </div>
                     </section>
 
-                    <section class="sikat-card overflow-hidden">
-                        <div class="sikat-card-header">
+                    <section class="siap-card overflow-hidden">
+                        <div class="siap-card-header">
                             <div>
-                                <h2 class="sikat-section-title">Petunjuk</h2>
+                                <h2 class="siap-section-title">Petunjuk</h2>
                                 <p class="mt-1 text-xs text-slate-500">Cara menggunakan kalender.</p>
                             </div>
                             <span class="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-600">

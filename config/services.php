@@ -62,4 +62,10 @@ return [
         'url' => env('TRACKING_SPJ_URL', 'https://pasti-spj-batam.vercel.app/'),
     ],
 
+    'arsip' => [
+        'url' => env('ARSIP_API_URL'),
+        'token' => env('ARSIP_API_TOKEN'),
+        'timeout' => (int) env('ARSIP_API_TIMEOUT', 5),
+    ],
+
 ];

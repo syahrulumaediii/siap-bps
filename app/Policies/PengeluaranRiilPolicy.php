@@ -3,22 +3,24 @@
 namespace App\Policies;
 
 use App\Enums\Role;
+use App\Models\Agenda;
 use App\Models\PengeluaranRiil;
-use App\Models\Sppd;
 use App\Models\User;
 
 class PengeluaranRiilPolicy
 {
     /**
-     * Tentukan apakah pengguna dapat melihat daftar pengeluaran riil suatu SPPD.
+     * Tentukan apakah pengguna dapat melihat daftar pengeluaran riil suatu Agenda/SPPD.
      */
-    public function viewAny(User $user, Sppd $sppd): bool
+    public function viewAny(User $user, object $target): bool
     {
         if ($user->isAdmin() || $user->isSuperAdmin() || $user->hasRole(Role::Pimpinan) || $user->hasPermission('pengeluaran.view-all')) {
             return true;
         }
 
-        return (int) $sppd->user_id === (int) $user->id && $user->hasPermission('pengeluaran.view-own');
+        $ownerId = $target->user_id ?? null;
+
+        return (int) $ownerId === (int) $user->id && $user->hasPermission('pengeluaran.view-own');
     }
 
     /**
@@ -26,13 +28,14 @@ class PengeluaranRiilPolicy
      */
     public function view(User $user, PengeluaranRiil $pengeluaran): bool
     {
-        return $this->viewAny($user, $pengeluaran->sppd);
+        $target = $pengeluaran->agenda;
+        return $target ? $this->viewAny($user, $target) : true;
     }
 
     /**
-     * Tentukan apakah pengguna dapat menambah pengeluaran riil untuk SPPD tertentu.
+     * Tentukan apakah pengguna dapat menambah pengeluaran riil untuk Agenda/SPPD tertentu.
      */
-    public function create(User $user, Sppd $sppd): bool
+    public function create(User $user, object $target): bool
     {
         if ($user->isAdmin() || $user->isSuperAdmin()) {
             return true;
@@ -42,7 +45,9 @@ class PengeluaranRiilPolicy
             return false;
         }
 
-        return (int) $sppd->user_id === (int) $user->id;
+        $ownerId = $target->user_id ?? null;
+
+        return (int) $ownerId === (int) $user->id;
     }
 
     /**
@@ -59,7 +64,9 @@ class PengeluaranRiilPolicy
             return false;
         }
 
-        return (int) $pengeluaran->sppd->user_id === (int) $user->id && $user->hasPermission('pengeluaran.update-own');
+        $ownerId = $pengeluaran->agenda?->user_id;
+
+        return (int) $ownerId === (int) $user->id && $user->hasPermission('pengeluaran.update-own');
     }
 
     /**
@@ -75,15 +82,13 @@ class PengeluaranRiilPolicy
             return false;
         }
 
-        return (int) $pengeluaran->sppd->user_id === (int) $user->id;
+        $ownerId = $pengeluaran->agenda?->user_id;
+
+        return (int) $ownerId === (int) $user->id;
     }
 
     /**
      * Tentukan apakah pengguna dapat memverifikasi, menyetujui, atau meminta revisi pengeluaran.
-     * Aturan:
-     * - Administrator & SuperAdmin memiliki akses penuh untuk memverifikasi semua pengeluaran.
-     * - Pimpinan (atau pemegang izin pengeluaran.verify / pengeluaran.approve) dapat memverifikasi pengeluaran pegawai.
-     * - Pegawai tidak dapat memverifikasi pengeluaran.
      */
     public function verify(User $user, PengeluaranRiil $pengeluaran): bool
     {
@@ -91,7 +96,9 @@ class PengeluaranRiilPolicy
             return true;
         }
 
-        if ($user->hasRole(Role::Pegawai) || (int) $pengeluaran->sppd->user_id === (int) $user->id) {
+        $ownerId = $pengeluaran->agenda?->user_id;
+
+        if ($user->hasRole(Role::Pegawai) || (int) $ownerId === (int) $user->id) {
             return false;
         }
 

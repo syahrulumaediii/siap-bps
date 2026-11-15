@@ -11,13 +11,13 @@
     $pertahankanTujuanFilter = $pertahankanTujuanFilter ?? false;
 @endphp
 
-<section class="sikat-card overflow-hidden">
-    <div class="sikat-card-header">
+<section class="siap-card overflow-hidden">
+    <div class="siap-card-header">
         <div>
-            <h2 class="sikat-section-title">Filter Rekap</h2>
+            <h2 class="siap-section-title">Filter Rekap</h2>
             <p class="mt-1 text-xs text-slate-500">Pilih periode dan data yang ingin ditampilkan.</p>
         </div>
-        <span class="sikat-badge bg-slate-100 text-slate-600">{{ $periode['label'] ?? '' }}</span>
+        <span class="siap-badge bg-slate-100 text-slate-600">{{ $periode['label'] ?? '' }}</span>
     </div>
 
     <form method="GET" action="{{ $action }}" class="p-4 sm:p-5">
@@ -67,14 +67,19 @@
             @if ($tampilkanKegiatan)
                 <div>
                     <x-input-label for="filter-kegiatan" value="Kegiatan" />
-                    <x-select-input id="filter-kegiatan" name="kegiatan_id" class="mt-2">
-                        <option value="">Semua kegiatan</option>
-                        @foreach ($opsiFilter['daftarKegiatan'] as $kegiatan)
-                            <option value="{{ $kegiatan->id }}" @selected((int) old('kegiatan_id', $filter['kegiatan_id'] ?? 0) === $kegiatan->id)>
-                                {{ $kegiatan->nama }} ({{ $kegiatan->tahun }})@if (! $kegiatan->is_active) — Nonaktif @endif
-                            </option>
-                        @endforeach
-                    </x-select-input>
+                    <x-searchable-select
+                        id="filter-kegiatan"
+                        name="kegiatan_id"
+                        class="mt-2"
+                        placeholder="Semua kegiatan"
+                        searchPlaceholder="Ketik nama kegiatan..."
+                        :nullable="true"
+                        :selected="old('kegiatan_id', $filter['kegiatan_id'] ?? '')"
+                        :options="collect($opsiFilter['daftarKegiatan'])->map(fn ($kegiatan) => [
+                            'value' => $kegiatan->id,
+                            'label' => $kegiatan->nama.' ('.$kegiatan->tahun.')'.(! $kegiatan->is_active ? ' — Nonaktif' : ''),
+                        ])->all()"
+                    />
                 </div>
             @endif
 
@@ -120,14 +125,10 @@
         @endif
 
         <div class="mt-4 flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
-            <a href="{{ $resetUrl }}" class="sikat-btn-secondary">
+            <a href="{{ $resetUrl }}" class="siap-btn-secondary">
                 <x-icon name="refresh-cw" class="h-4 w-4" />
                 Reset
             </a>
-            <button type="submit" class="sikat-btn-primary">
-                <x-icon name="filter" class="h-4 w-4" />
-                Terapkan Filter
-            </button>
         </div>
     </form>
 </section>

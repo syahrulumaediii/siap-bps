@@ -23,7 +23,7 @@ class NotificationResource extends JsonResource
             'id' => $this->id,
             'type' => class_basename((string) $this->type),
             'tipe' => $data['tipe'] ?? $data['type'] ?? 'notifikasi',
-            'pesan' => $data['pesan'] ?? $data['message'] ?? 'Pemberitahuan sistem SiKAT.',
+            'pesan' => $data['pesan'] ?? $data['message'] ?? 'Pemberitahuan sistem SIAP-BPS.',
             'url' => $data['url'] ?? null,
             'data' => $data,
             'is_read' => $this->read_at !== null,

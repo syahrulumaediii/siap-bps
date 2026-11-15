@@ -1,7 +1,7 @@
-# SiKAT — Sistem Informasi Kegiatan, Agenda, Perjalanan Dinas, Administrasi & SPJ Terpadu
+# SIAP-BPS — Sistem Informasi Agenda Pegawai
 **BPS Kabupaten Cirebon**
 
-SiKAT adalah platform terintegrasi berbasis **Laravel 13 (Web & REST API Sanctum)** dan **Flutter (Mobile Native Android)** untuk mengelola penjadwalan agenda kegiatan, pencegahan bentrok jadwal & cuti, perjalanan dinas (SPPD), kuitansi & pengeluaran riil, pelacakan (*tracking*) SPJ/SPG sampai pencairan, surat-menyurat & disposisi, pelaporan Word/PDF/Excel, notifikasi multi-kanal (Internal, Email, WhatsApp), serta tanda tangan digital internal.
+SIAP-BPS adalah platform terintegrasi berbasis **Laravel 13 (Web & REST API Sanctum)** dan **Flutter (Mobile Native Android)** untuk mengelola penjadwalan agenda kegiatan, pencegahan bentrok jadwal & cuti, perjalanan dinas (SPPD), kuitansi & pengeluaran riil, pelacakan (*tracking*) SPJ/SPG sampai pencairan, surat-menyurat & disposisi, pelaporan Word/PDF/Excel, notifikasi multi-kanal (Internal, Email, WhatsApp), serta tanda tangan digital internal.
 
 ---
 
@@ -19,7 +19,7 @@ SiKAT adalah platform terintegrasi berbasis **Laravel 13 (Web & REST API Sanctum
 10. **Ekspor Dokumen & Rekap ke PDF (`barryvdh/laravel-dompdf`) dan Excel (`maatwebsite/excel`)**
 11. **Notifikasi Otomatis Multi-Kanal (Database Internal, Email SMTP, WhatsApp Gateway)**
 12. **Tanda Tangan Digital Internal (Hash Integritas SHA-256, Kode Verifikasi Unik, Siap Integrasi Provider Resmi)**
-13. **REST API (`/api/v1/`) dengan Laravel Sanctum & Aplikasi Mobile Native Flutter (`sikat_mobile/`)**
+13. **REST API (`/api/v1/`) dengan Laravel Sanctum & Aplikasi Mobile Native Flutter (`siap_bps_mobile/`)**
 14. **Audit Log Terpusat & Keamanan Storage Privat**
 
 ---
@@ -40,8 +40,8 @@ Untuk menjalankan pengujian otomatis:
 # Backend Web & REST API
 php artisan test
 
-# Aplikasi Mobile Flutter (di dalam folder sikat_mobile/)
-cd sikat_mobile
+# Aplikasi Mobile Flutter (di dalam folder siap_bps_mobile/)
+cd siap_bps_mobile
 flutter analyze
 flutter test
 ```
@@ -51,7 +51,7 @@ flutter test
 ## Deployment ke cPanel (Import 1 File Database)
 
 1. Buat database MySQL baru beserta user database pada menu **MySQL Databases** di cPanel.
-2. Buka **phpMyAdmin**, pilih database yang baru dibuat, lalu klik tab **Import** dan unggah file `db_sikat.sql`.
+2. Buka **phpMyAdmin**, pilih database yang baru dibuat, lalu klik tab **Import** dan unggah file `db_siap_bps.sql`.
 3. Sesuaikan konfigurasi `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `APP_URL`, dan `APP_ENV=production` pada file `.env`.
 4. Jalankan optimasi aplikasi:
    ```bash

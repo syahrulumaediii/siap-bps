@@ -14,10 +14,10 @@
 
     <x-form-errors />
 
-    <section class="sikat-card overflow-hidden">
-        <div class="sikat-card-header">
+    <section class="siap-card overflow-hidden">
+        <div class="siap-card-header">
             <div>
-                <h2 class="sikat-section-title">Identitas Kegiatan</h2>
+                <h2 class="siap-section-title">Identitas Kegiatan</h2>
                 <p class="mt-1 text-xs text-slate-500">Informasi dasar kegiatan dan penanggung jawabnya.</p>
             </div>
             <span class="grid h-9 w-9 place-items-center rounded-xl bg-orange-50 text-orange-600">
@@ -77,10 +77,10 @@
         </div>
     </section>
 
-    <section class="sikat-card overflow-hidden">
-        <div class="sikat-card-header">
+    <section class="siap-card overflow-hidden">
+        <div class="siap-card-header">
             <div>
-                <h2 class="sikat-section-title">Periode dan Tampilan</h2>
+                <h2 class="siap-section-title">Periode dan Tampilan</h2>
                 <p class="mt-1 text-xs text-slate-500">Tanggal dan warna ini digunakan pada kalender kegiatan.</p>
             </div>
             <span class="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-600">
@@ -149,8 +149,8 @@
         </div>
 
         <div class="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/50 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
-            <a href="{{ route('admin.kegiatan.index') }}" class="sikat-btn-secondary">Batal</a>
-            <button type="submit" class="sikat-btn-primary">
+            <a href="{{ route('admin.kegiatan.index') }}" class="siap-btn-secondary">Batal</a>
+            <button type="submit" class="siap-btn-primary">
                 <x-icon name="check" class="h-4 w-4" />
                 {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Kegiatan' }}
             </button>

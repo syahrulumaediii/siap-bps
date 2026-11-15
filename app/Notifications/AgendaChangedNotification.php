@@ -59,7 +59,7 @@ class AgendaChangedNotification extends Notification
         $tanggalSelesai = $this->agenda->tanggal_selesai?->translatedFormat('d F Y');
 
         return (new MailMessage)
-            ->subject("[SiKAT BPS] Agenda Kegiatan {$this->aksi}: {$kegiatan}")
+            ->subject("[SIAP-BPS] Agenda Kegiatan {$this->aksi}: {$kegiatan}")
             ->greeting("Yth. {$notifiable->name},")
             ->line("Administrator telah **{$this->aksi}** jadwal agenda kegiatan untuk Anda.")
             ->line("**Kegiatan:** {$kegiatan}")
@@ -78,7 +78,7 @@ class AgendaChangedNotification extends Notification
         $url = route('agenda.show', $this->agenda);
         $tgl = $this->agenda->tanggal_mulai?->translatedFormat('d M Y');
 
-        $msg = "*SiKAT BPS Kabupaten Cirebon*\n";
+        $msg = "*SIAP-BPS Kabupaten Cirebon*\n";
         $msg .= "Yth. {$notifiable->name},\n\n";
         $msg .= "Agenda kegiatan *{$kegiatan}* telah {$this->aksi} untuk Anda.\n";
         $msg .= "Tanggal: {$tgl}\n";

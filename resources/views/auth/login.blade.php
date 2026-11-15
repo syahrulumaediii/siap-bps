@@ -91,7 +91,7 @@
                             Selamat datang kembali
                         </h2>
                         <p class="mt-2 text-sm leading-6 text-slate-500">
-                            Masuk menggunakan NIP (atau username akun uji) dan kata sandi akun SiKAT Anda.
+                            Masuk menggunakan NIP (atau username akun uji) dan kata sandi akun SIAP-BPS Anda.
                         </p>
                     </div>
 
@@ -179,7 +179,7 @@
                             </div>
 
                             <x-primary-button class="w-full py-3">
-                                Masuk ke SiKAT
+                                Masuk ke SIAP-BPS
                                 <x-icon name="arrow-right" class="h-4 w-4" />
                             </x-primary-button>
                         </form>
@@ -274,7 +274,7 @@
                         <div class="mt-5 flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50/80 px-3.5 py-3">
                             <x-icon name="info" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
                             <p class="text-[11px] leading-5 text-slate-500">
-                                Lupa kata sandi? Hubungi Administrator SiKAT untuk melakukan reset kata sandi.
+                                Lupa kata sandi? Hubungi Administrator SIAP-BPS untuk melakukan reset kata sandi.
                             </p>
                         </div>
                     </div>

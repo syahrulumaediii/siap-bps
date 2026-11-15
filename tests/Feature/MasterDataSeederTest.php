@@ -30,7 +30,7 @@ class MasterDataSeederTest extends TestCase
 
         $this->assertDatabaseHas('users', [
             'nip' => '000000000000000001',
-            'name' => 'Administrator SiKAT',
+            'name' => 'Administrator SIAP-BPS',
             'role' => 'admin',
         ]);
     }

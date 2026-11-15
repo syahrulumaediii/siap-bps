@@ -54,19 +54,19 @@
             eyebrow="Rekap / Per Pegawai"
         >
             <x-slot name="actions">
-                <a href="{{ $urlWord }}" class="sikat-btn-secondary">
+                <a href="{{ $urlWord }}" class="siap-btn-secondary">
                     <x-icon name="download" class="h-4 w-4" />
                     Unduh Word
                 </a>
-                <a href="{{ $urlPdf }}" class="sikat-btn-secondary text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100">
+                <a href="{{ $urlPdf }}" class="siap-btn-secondary text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100">
                     <x-icon name="download" class="h-4 w-4 text-rose-600" />
                     PDF
                 </a>
-                <a href="{{ $urlExcel }}" class="sikat-btn-secondary text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100">
+                <a href="{{ $urlExcel }}" class="siap-btn-secondary text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100">
                     <x-icon name="file-text" class="h-4 w-4 text-emerald-600" />
                     Excel
                 </a>
-                <span class="sikat-badge bg-brand-50 text-brand-700 ring-1 ring-brand-100">{{ $periode['label'] }}</span>
+                <span class="siap-badge bg-brand-50 text-brand-700 ring-1 ring-brand-100">{{ $periode['label'] }}</span>
             </x-slot>
         </x-page-header>
 
@@ -84,13 +84,13 @@
 
         @include('admin.rekap.partials.ringkasan', ['items' => $kartuRingkasan])
 
-        <section class="sikat-card overflow-hidden">
-            <div class="sikat-card-header">
+        <section class="siap-card overflow-hidden">
+            <div class="siap-card-header">
                 <div>
-                    <h2 class="sikat-section-title">Daftar Agenda Pegawai</h2>
+                    <h2 class="siap-section-title">Daftar Agenda Pegawai</h2>
                     <p class="mt-1 text-xs text-slate-500">{{ $ringkasan['total_agenda'] }} agenda pada {{ $periode['label'] }}.</p>
                 </div>
-                <span class="sikat-badge bg-slate-100 text-slate-600">{{ $periode['label'] }}</span>
+                <span class="siap-badge bg-slate-100 text-slate-600">{{ $periode['label'] }}</span>
             </div>
 
             @if ($daftarAgenda->isEmpty())
@@ -140,13 +140,13 @@
                                     <td class="max-w-[240px] px-4 py-4">
                                         <p class="text-xs font-semibold leading-5 text-slate-800">{{ $agenda->kegiatan->nama }}</p>
                                     </td>
-                                    <td class="whitespace-nowrap px-4 py-4"><span class="sikat-badge bg-brand-50 text-brand-700">{{ $agenda->jenisKepentingan->nama }}</span></td>
+                                    <td class="whitespace-nowrap px-4 py-4"><span class="siap-badge bg-brand-50 text-brand-700">{{ $agenda->jenisKepentingan->nama }}</span></td>
                                     <td class="max-w-[180px] px-4 py-4 text-xs leading-5 text-slate-600">{{ $agenda->tujuanLabel() }}</td>
                                     <td class="whitespace-nowrap px-4 py-4 font-mono text-[11px] text-slate-500">{{ $agenda->no_surat_tugas ?: '—' }}</td>
-                                    <td class="whitespace-nowrap px-4 py-4"><span class="sikat-badge bg-slate-100 text-slate-600">{{ $agenda->durasi_efektif }} hari</span></td>
+                                    <td class="whitespace-nowrap px-4 py-4"><span class="siap-badge bg-slate-100 text-slate-600">{{ $agenda->durasi_efektif }} hari</span></td>
                                     <td class="whitespace-nowrap px-4 py-4">
                                         <span @class([
-                                            'sikat-badge',
+                                            'siap-badge',
                                             'bg-emerald-50 text-emerald-700' => $agenda->sudahAdaLaporan(),
                                             'bg-amber-50 text-amber-700' => ! $agenda->sudahAdaLaporan(),
                                         ])>{{ $agenda->sudahAdaLaporan() ? 'Sudah Diisi' : 'Belum Diisi' }}</span>

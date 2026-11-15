@@ -3,7 +3,9 @@
 use App\Http\Controllers\Admin\AdminAgendaController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminKalenderController;
+use App\Http\Controllers\Admin\AdminKuitansiController;
 use App\Http\Controllers\Admin\AdminLaporanController;
+use App\Http\Controllers\Admin\AdminPengeluaranRiilController;
 use App\Http\Controllers\Admin\ApprovalFlowController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\CutiController;
@@ -33,8 +35,10 @@ use App\Http\Controllers\Panel\VerifikasiPengeluaranController;
 use App\Http\Controllers\PanelDashboardController;
 use App\Http\Controllers\PengeluaranRiilController;
 use App\Http\Controllers\PersetujuanCutiController;
+use App\Http\Controllers\Pimpinan\ApprovalHistoryController as PimpinanApprovalHistoryController;
+use App\Http\Controllers\Pimpinan\PimpinanDashboardController;
+use App\Http\Controllers\Pimpinan\VerifikasiPengeluaranController as PimpinanVerifikasiPengeluaranController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\SppdController;
 use App\Http\Controllers\TandaTanganDigitalController;
 use App\Http\Controllers\TimSayaController;
 use App\Http\Controllers\VerifikasiTandaTanganController;
@@ -63,62 +67,57 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('/api/surat-tugas-sheet', \App\Http\Controllers\SuratTugasSheetController::class)
         ->name('api.surat-tugas-sheet');
+    Route::get('/api/arsip-surat-tugas', \App\Http\Controllers\ArsipSuratTugasController::class)
+        ->name('api.arsip-surat-tugas');
 
     Route::resource('agenda', AgendaController::class);
 
-    Route::get('/sppd/export/excel', [SppdController::class, 'exportExcel'])
-        ->name('sppd.export.excel');
-    Route::resource('sppd', SppdController::class);
-    Route::post('/sppd/{sppd}/ajukan', [SppdController::class, 'ajukan'])
-        ->name('sppd.ajukan');
-    Route::get('/sppd/{sppd}/unduh-word', [SppdController::class, 'unduhWord'])
-        ->name('sppd.unduh-word');
-    Route::get('/sppd/{sppd}/unduh-pdf', [SppdController::class, 'unduhPdf'])
-        ->name('sppd.unduh-pdf');
+    // Pengeluaran Riil & Kuitansi berbasis Agenda Kegiatan
+    Route::prefix('agenda/{agenda}')->name('agenda.')->group(function (): void {
+        // Pengeluaran Riil
+        Route::get('/pengeluaran', [PengeluaranRiilController::class, 'index'])
+            ->name('pengeluaran.index');
+        Route::get('/pengeluaran/tambah', [PengeluaranRiilController::class, 'create'])
+            ->name('pengeluaran.create');
+        Route::post('/pengeluaran', [PengeluaranRiilController::class, 'store'])
+            ->name('pengeluaran.store');
+        Route::get('/pengeluaran/{pengeluaran}/edit', [PengeluaranRiilController::class, 'edit'])
+            ->name('pengeluaran.edit');
+        Route::put('/pengeluaran/{pengeluaran}', [PengeluaranRiilController::class, 'update'])
+            ->name('pengeluaran.update');
+        Route::delete('/pengeluaran/{pengeluaran}', [PengeluaranRiilController::class, 'destroy'])
+            ->name('pengeluaran.destroy');
+        Route::post('/pengeluaran/{pengeluaran}/verifikasi', [PengeluaranRiilController::class, 'verifikasi'])
+            ->name('pengeluaran.verifikasi');
+        Route::get('/pengeluaran/{pengeluaran}/bukti/{bukti}/unduh', [PengeluaranRiilController::class, 'downloadBukti'])
+            ->name('pengeluaran.bukti.download');
+        Route::delete('/pengeluaran/{pengeluaran}/bukti/{bukti}', [PengeluaranRiilController::class, 'destroyBukti'])
+            ->name('pengeluaran.bukti.destroy');
+        Route::get('/pengeluaran/unduh-word', [PengeluaranRiilController::class, 'unduhWord'])
+            ->name('pengeluaran.unduh-word');
+        Route::get('/pengeluaran/unduh-pdf', [PengeluaranRiilController::class, 'unduhPdf'])
+            ->name('pengeluaran.unduh-pdf');
+        Route::get('/pengeluaran/export-excel', [PengeluaranRiilController::class, 'exportExcel'])
+            ->name('pengeluaran.export-excel');
 
-    // Pengeluaran Riil & Berkas Pertanggungjawaban SPPD
-    Route::get('/sppd/{sppd}/pengeluaran', [PengeluaranRiilController::class, 'index'])
-        ->name('sppd.pengeluaran.index');
-    Route::get('/sppd/{sppd}/pengeluaran/tambah', [PengeluaranRiilController::class, 'create'])
-        ->name('sppd.pengeluaran.create');
-    Route::post('/sppd/{sppd}/pengeluaran', [PengeluaranRiilController::class, 'store'])
-        ->name('sppd.pengeluaran.store');
-    Route::get('/sppd/{sppd}/pengeluaran/{pengeluaran}/edit', [PengeluaranRiilController::class, 'edit'])
-        ->name('sppd.pengeluaran.edit');
-    Route::put('/sppd/{sppd}/pengeluaran/{pengeluaran}', [PengeluaranRiilController::class, 'update'])
-        ->name('sppd.pengeluaran.update');
-    Route::delete('/sppd/{sppd}/pengeluaran/{pengeluaran}', [PengeluaranRiilController::class, 'destroy'])
-        ->name('sppd.pengeluaran.destroy');
-    Route::post('/sppd/{sppd}/pengeluaran/{pengeluaran}/verifikasi', [PengeluaranRiilController::class, 'verifikasi'])
-        ->name('sppd.pengeluaran.verifikasi');
-    Route::get('/sppd/{sppd}/pengeluaran/{pengeluaran}/bukti/{bukti}/unduh', [PengeluaranRiilController::class, 'downloadBukti'])
-        ->name('sppd.pengeluaran.bukti.download');
-    Route::delete('/sppd/{sppd}/pengeluaran/{pengeluaran}/bukti/{bukti}', [PengeluaranRiilController::class, 'destroyBukti'])
-        ->name('sppd.pengeluaran.bukti.destroy');
-    Route::get('/sppd/{sppd}/pengeluaran/unduh-word', [PengeluaranRiilController::class, 'unduhWord'])
-        ->name('sppd.pengeluaran.unduh-word');
-    Route::get('/sppd/{sppd}/pengeluaran/unduh-pdf', [PengeluaranRiilController::class, 'unduhPdf'])
-        ->name('sppd.pengeluaran.unduh-pdf');
-    Route::get('/sppd/{sppd}/pengeluaran/export-excel', [PengeluaranRiilController::class, 'exportExcel'])
-        ->name('sppd.pengeluaran.export-excel');
-
-    // Kuitansi Pembayaran SPPD
-    Route::get('/sppd/{sppd}/kuitansi/tambah', [KuitansiController::class, 'create'])
-        ->name('sppd.kuitansi.create');
-    Route::post('/sppd/{sppd}/kuitansi', [KuitansiController::class, 'store'])
-        ->name('sppd.kuitansi.store');
-    Route::get('/sppd/{sppd}/kuitansi/{kuitansi}', [KuitansiController::class, 'show'])
-        ->name('sppd.kuitansi.show');
-    Route::get('/sppd/{sppd}/kuitansi/{kuitansi}/edit', [KuitansiController::class, 'edit'])
-        ->name('sppd.kuitansi.edit');
-    Route::put('/sppd/{sppd}/kuitansi/{kuitansi}', [KuitansiController::class, 'update'])
-        ->name('sppd.kuitansi.update');
-    Route::delete('/sppd/{sppd}/kuitansi/{kuitansi}', [KuitansiController::class, 'destroy'])
-        ->name('sppd.kuitansi.destroy');
-    Route::get('/sppd/{sppd}/kuitansi/{kuitansi}/unduh-word', [KuitansiController::class, 'unduhWord'])
-        ->name('sppd.kuitansi.unduh-word');
-    Route::get('/sppd/{sppd}/kuitansi/{kuitansi}/unduh-pdf', [KuitansiController::class, 'unduhPdf'])
-        ->name('sppd.kuitansi.unduh-pdf');
+        // Kuitansi Pembayaran
+        Route::get('/kuitansi/tambah', [KuitansiController::class, 'create'])
+            ->name('kuitansi.create');
+        Route::post('/kuitansi', [KuitansiController::class, 'store'])
+            ->name('kuitansi.store');
+        Route::get('/kuitansi/{kuitansi}', [KuitansiController::class, 'show'])
+            ->name('kuitansi.show');
+        Route::get('/kuitansi/{kuitansi}/edit', [KuitansiController::class, 'edit'])
+            ->name('kuitansi.edit');
+        Route::put('/kuitansi/{kuitansi}', [KuitansiController::class, 'update'])
+            ->name('kuitansi.update');
+        Route::delete('/kuitansi/{kuitansi}', [KuitansiController::class, 'destroy'])
+            ->name('kuitansi.destroy');
+        Route::get('/kuitansi/{kuitansi}/unduh-word', [KuitansiController::class, 'unduhWord'])
+            ->name('kuitansi.unduh-word');
+        Route::get('/kuitansi/{kuitansi}/unduh-pdf', [KuitansiController::class, 'unduhPdf'])
+            ->name('kuitansi.unduh-pdf');
+    });
 
     // Notifikasi Internal Aplikasi
     Route::get('/notifikasi', [NotificationController::class, 'index'])
@@ -169,7 +168,7 @@ Route::middleware('auth')->group(function (): void {
 
     // Tanda Tangan Digital Dokumen
     Route::post('/tanda-tangan/{type}/{id}', [TandaTanganDigitalController::class, 'sign'])
-        ->whereIn('type', ['sppd', 'kuitansi'])
+        ->whereIn('type', ['kuitansi'])
         ->whereNumber('id')
         ->name('tanda-tangan.sign');
 });
@@ -178,7 +177,7 @@ Route::middleware('auth')->group(function (): void {
 Route::get('/verifikasi/tanda-tangan/{verification_code}', [VerifikasiTandaTanganController::class, 'show'])
     ->name('tanda-tangan.verifikasi');
 
-Route::middleware(['auth', 'role:admin,admin_umum'])
+Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function (): void {
@@ -287,6 +286,53 @@ Route::middleware(['auth', 'role:admin,admin_umum'])
         Route::resource('/cuti', CutiController::class)->except(['show']);
         Route::resource('/agenda', AdminAgendaController::class);
 
+        // Pengeluaran Riil & Kuitansi Khusus Admin
+        Route::prefix('agenda/{agenda}')->name('agenda.')->group(function (): void {
+            // Pengeluaran Riil
+            Route::get('/pengeluaran', [AdminPengeluaranRiilController::class, 'index'])
+                ->name('pengeluaran.index');
+            Route::get('/pengeluaran/tambah', [AdminPengeluaranRiilController::class, 'create'])
+                ->name('pengeluaran.create');
+            Route::post('/pengeluaran', [AdminPengeluaranRiilController::class, 'store'])
+                ->name('pengeluaran.store');
+            Route::get('/pengeluaran/{pengeluaran}/edit', [AdminPengeluaranRiilController::class, 'edit'])
+                ->name('pengeluaran.edit');
+            Route::put('/pengeluaran/{pengeluaran}', [AdminPengeluaranRiilController::class, 'update'])
+                ->name('pengeluaran.update');
+            Route::delete('/pengeluaran/{pengeluaran}', [AdminPengeluaranRiilController::class, 'destroy'])
+                ->name('pengeluaran.destroy');
+            Route::post('/pengeluaran/{pengeluaran}/verifikasi', [AdminPengeluaranRiilController::class, 'verifikasi'])
+                ->name('pengeluaran.verifikasi');
+            Route::get('/pengeluaran/{pengeluaran}/bukti/{bukti}/unduh', [AdminPengeluaranRiilController::class, 'downloadBukti'])
+                ->name('pengeluaran.bukti.download');
+            Route::delete('/pengeluaran/{pengeluaran}/bukti/{bukti}', [AdminPengeluaranRiilController::class, 'destroyBukti'])
+                ->name('pengeluaran.bukti.destroy');
+            Route::get('/pengeluaran/unduh-word', [AdminPengeluaranRiilController::class, 'unduhWord'])
+                ->name('pengeluaran.unduh-word');
+            Route::get('/pengeluaran/unduh-pdf', [AdminPengeluaranRiilController::class, 'unduhPdf'])
+                ->name('pengeluaran.unduh-pdf');
+            Route::get('/pengeluaran/export-excel', [AdminPengeluaranRiilController::class, 'exportExcel'])
+                ->name('pengeluaran.export-excel');
+
+            // Kuitansi Pembayaran
+            Route::get('/kuitansi/tambah', [AdminKuitansiController::class, 'create'])
+                ->name('kuitansi.create');
+            Route::post('/kuitansi', [AdminKuitansiController::class, 'store'])
+                ->name('kuitansi.store');
+            Route::get('/kuitansi/{kuitansi}', [AdminKuitansiController::class, 'show'])
+                ->name('kuitansi.show');
+            Route::get('/kuitansi/{kuitansi}/edit', [AdminKuitansiController::class, 'edit'])
+                ->name('kuitansi.edit');
+            Route::put('/kuitansi/{kuitansi}', [AdminKuitansiController::class, 'update'])
+                ->name('kuitansi.update');
+            Route::delete('/kuitansi/{kuitansi}', [AdminKuitansiController::class, 'destroy'])
+                ->name('kuitansi.destroy');
+            Route::get('/kuitansi/{kuitansi}/unduh-word', [AdminKuitansiController::class, 'unduhWord'])
+                ->name('kuitansi.unduh-word');
+            Route::get('/kuitansi/{kuitansi}/unduh-pdf', [AdminKuitansiController::class, 'unduhPdf'])
+                ->name('kuitansi.unduh-pdf');
+        });
+
         Route::get('/agenda/{agenda}/laporan-kegiatan', [AdminLaporanController::class, 'laporanKegiatan'])
             ->name('agenda.laporan-kegiatan');
         Route::get('/agenda/{agenda}/laporan-translok', [AdminLaporanController::class, 'laporanTranslok'])
@@ -303,6 +349,48 @@ Route::middleware(['auth', 'role:admin,admin_umum'])
     });
 
 Route::middleware(['auth', 'role:admin,pimpinan'])
+    ->prefix('pimpinan')
+    ->name('pimpinan.')
+    ->group(function (): void {
+        Route::get('/dashboard', PimpinanDashboardController::class)->name('dashboard');
+
+        Route::middleware('permission:approval.view')->group(function (): void {
+            Route::get('/persetujuan', [PimpinanApprovalHistoryController::class, 'index'])
+                ->name('persetujuan.index');
+            Route::get('/persetujuan/{modul}/{reference}', [PimpinanApprovalHistoryController::class, 'show'])
+                ->whereIn('modul', ['agenda'])
+                ->whereNumber('reference')
+                ->name('persetujuan.show');
+            Route::post('/persetujuan/{modul}/{reference}/ajukan', [PimpinanApprovalHistoryController::class, 'ajukan'])
+                ->whereIn('modul', ['agenda'])
+                ->whereNumber('reference')
+                ->name('persetujuan.ajukan');
+            Route::post('/persetujuan/{modul}/{reference}/verifikasi', [PimpinanApprovalHistoryController::class, 'verifikasi'])
+                ->whereIn('modul', ['agenda'])
+                ->whereNumber('reference')
+                ->name('persetujuan.verifikasi');
+            Route::post('/persetujuan/{modul}/{reference}/setujui', [PimpinanApprovalHistoryController::class, 'setujui'])
+                ->whereIn('modul', ['agenda'])
+                ->whereNumber('reference')
+                ->name('persetujuan.setujui');
+            Route::post('/persetujuan/{modul}/{reference}/tolak', [PimpinanApprovalHistoryController::class, 'tolak'])
+                ->whereIn('modul', ['agenda'])
+                ->whereNumber('reference')
+                ->name('persetujuan.tolak');
+            Route::post('/persetujuan/{modul}/{reference}/revisi', [PimpinanApprovalHistoryController::class, 'revisi'])
+                ->whereIn('modul', ['agenda'])
+                ->whereNumber('reference')
+                ->name('persetujuan.revisi');
+        });
+
+        Route::middleware('permission:pengeluaran.verify')->group(function (): void {
+            Route::get('/verifikasi-pengeluaran', [PimpinanVerifikasiPengeluaranController::class, 'index'])
+                ->name('pengeluaran.verifikasi');
+        });
+    });
+
+// Alias & backward compatibility untuk route 'panel.*'
+Route::middleware(['auth', 'role:admin,pimpinan'])
     ->prefix('panel')
     ->name('panel.')
     ->group(function (): void {
@@ -312,27 +400,27 @@ Route::middleware(['auth', 'role:admin,pimpinan'])
             Route::get('/persetujuan', [ApprovalHistoryController::class, 'index'])
                 ->name('persetujuan.index');
             Route::get('/persetujuan/{modul}/{reference}', [ApprovalHistoryController::class, 'show'])
-                ->whereIn('modul', ['agenda', 'sppd'])
+                ->whereIn('modul', ['agenda'])
                 ->whereNumber('reference')
                 ->name('persetujuan.show');
             Route::post('/persetujuan/{modul}/{reference}/ajukan', [ApprovalHistoryController::class, 'ajukan'])
-                ->whereIn('modul', ['agenda', 'sppd'])
+                ->whereIn('modul', ['agenda'])
                 ->whereNumber('reference')
                 ->name('persetujuan.ajukan');
             Route::post('/persetujuan/{modul}/{reference}/verifikasi', [ApprovalHistoryController::class, 'verifikasi'])
-                ->whereIn('modul', ['agenda', 'sppd'])
+                ->whereIn('modul', ['agenda'])
                 ->whereNumber('reference')
                 ->name('persetujuan.verifikasi');
             Route::post('/persetujuan/{modul}/{reference}/setujui', [ApprovalHistoryController::class, 'setujui'])
-                ->whereIn('modul', ['agenda', 'sppd'])
+                ->whereIn('modul', ['agenda'])
                 ->whereNumber('reference')
                 ->name('persetujuan.setujui');
             Route::post('/persetujuan/{modul}/{reference}/tolak', [ApprovalHistoryController::class, 'tolak'])
-                ->whereIn('modul', ['agenda', 'sppd'])
+                ->whereIn('modul', ['agenda'])
                 ->whereNumber('reference')
                 ->name('persetujuan.tolak');
             Route::post('/persetujuan/{modul}/{reference}/revisi', [ApprovalHistoryController::class, 'revisi'])
-                ->whereIn('modul', ['agenda', 'sppd'])
+                ->whereIn('modul', ['agenda'])
                 ->whereNumber('reference')
                 ->name('persetujuan.revisi');
         });

@@ -45,7 +45,7 @@ class AuthApiController extends Controller
             ]);
         }
 
-        $deviceName = $credentials['device_name'] ?? 'sikat-mobile';
+        $deviceName = $credentials['device_name'] ?? 'siap-bps-mobile';
         $token = $user->createToken($deviceName)->plainTextToken;
 
         $this->auditLogger->catat(

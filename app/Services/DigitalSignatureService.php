@@ -6,7 +6,6 @@ use App\Contracts\DigitalSignatureProviderInterface;
 use App\Enums\ApprovalStatus;
 use App\Models\ApprovalHistory;
 use App\Models\Kuitansi;
-use App\Models\Sppd;
 use App\Models\TandaTanganDigital;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -29,24 +28,9 @@ class DigitalSignatureService
             return true;
         }
 
-        if ($document instanceof Sppd) {
-            // Pengguna harus memiliki permission sppd.sign
-            if (! $user->hasPermission('sppd.sign')) {
-                return false;
-            }
-
-            // Pegawai pelaksana tidak boleh menandatangani SPPD miliknya sendiri sebagai pejabat
-            if ($document->user_id === $user->id && ! $user->isPimpinan()) {
-                return false;
-            }
-
-            return true;
-        }
-
         if ($document instanceof Kuitansi) {
             return $user->hasPermission('kuitansi.sign')
-                || $user->hasPermission('pengeluaran.approve')
-                || $user->hasPermission('sppd.sign');
+                || $user->hasPermission('pengeluaran.approve');
         }
 
         return false;
@@ -57,12 +41,6 @@ class DigitalSignatureService
      */
     public function isSignable(Model $document): bool
     {
-        if ($document instanceof Sppd) {
-            $statusVal = $document->status instanceof ApprovalStatus ? $document->status->value : (string) $document->status;
-
-            return in_array($statusVal, [ApprovalStatus::Disetujui->value, 'disetujui', 'selesai'], true);
-        }
-
         if ($document instanceof Kuitansi) {
             return in_array($document->status, [
                 Kuitansi::STATUS_DISETUJUI,
@@ -80,31 +58,11 @@ class DigitalSignatureService
      */
     public function calculateDocumentPayload(Model $document): array
     {
-        if ($document instanceof Sppd) {
-            $statusVal = $document->status instanceof ApprovalStatus ? $document->status->value : (string) $document->status;
-
-            return [
-                'type' => 'sppd',
-                'id' => $document->id,
-                'nomor_sppd' => $document->nomor_sppd,
-                'nomor_surat_tugas' => $document->nomor_surat_tugas,
-                'user_id' => $document->user_id,
-                'pejabat_pemberi_tugas_id' => $document->pejabat_pemberi_tugas_id,
-                'kota_asal' => $document->kota_asal,
-                'kota_tujuan' => $document->kota_tujuan,
-                'tanggal_berangkat' => $document->tanggal_berangkat?->toDateString(),
-                'tanggal_kembali' => $document->tanggal_kembali?->toDateString(),
-                'maksud_perjalanan' => $document->maksud_perjalanan,
-                'total_biaya' => $document->totalBiaya(),
-                'status' => $statusVal,
-            ];
-        }
-
         if ($document instanceof Kuitansi) {
             return [
                 'type' => 'kuitansi',
                 'id' => $document->id,
-                'sppd_id' => $document->sppd_id,
+                'agenda_id' => $document->agenda_id,
                 'nomor_kuitansi' => $document->nomor_kuitansi,
                 'tanggal' => $document->tanggal?->toDateString(),
                 'penerima' => $document->penerima,
@@ -266,15 +224,11 @@ class DigitalSignatureService
      */
     public function getDocumentTitle(Model $document): string
     {
-        if ($document instanceof Sppd) {
-            return 'Surat Perintah Perjalanan Dinas (SPPD) - '.$document->maksud_perjalanan;
-        }
-
         if ($document instanceof Kuitansi) {
-            return 'Kuitansi Pembayaran SPPD - '.($document->penerima ?: 'Penerima');
+            return 'Kuitansi Pembayaran - '.($document->penerima ?: 'Penerima');
         }
 
-        return 'Dokumen SiKAT';
+        return 'Dokumen SIAP-BPS';
     }
 
     /**
@@ -282,10 +236,6 @@ class DigitalSignatureService
      */
     public function getDocumentNumber(Model $document): string
     {
-        if ($document instanceof Sppd) {
-            return $document->nomor_sppd ?: ($document->nomor_surat_tugas ?: 'Draft');
-        }
-
         if ($document instanceof Kuitansi) {
             return $document->nomor_kuitansi ?: 'Kuitansi #'.$document->id;
         }

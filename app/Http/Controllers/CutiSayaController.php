@@ -52,7 +52,7 @@ class CutiSayaController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('cuti-saya.index', [
+        return view('pegawai.cuti-saya.index', [
             'cuti' => $cuti,
             'bulan' => $bulan,
             'tahun' => $tahun,
@@ -70,7 +70,7 @@ class CutiSayaController extends Controller
         $tim = $user->tim;
         $kepalaTim = $tim?->kepalaTim;
 
-        return view('cuti-saya.create', [
+        return view('pegawai.cuti-saya.create', [
             'user' => $user,
             'tim' => $tim,
             'kepalaTim' => $kepalaTim,

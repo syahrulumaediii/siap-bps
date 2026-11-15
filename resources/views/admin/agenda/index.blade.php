@@ -18,14 +18,14 @@
             eyebrow="Manajemen Agenda"
         >
             <x-slot name="actions">
-                <a href="{{ route('admin.agenda.create') }}" class="sikat-btn-primary">
+                <a href="{{ route('admin.agenda.create') }}" class="siap-btn-primary">
                     <x-icon name="plus" class="h-4 w-4" />
                     <span>Tambah Agenda</span>
                 </a>
             </x-slot>
         </x-page-header>
 
-        <section class="sikat-card overflow-hidden" x-data="{ detail: null }" x-on:keydown.escape.window="detail = null">
+        <section class="siap-card overflow-hidden" x-data="{ detail: null }" x-on:keydown.escape.window="detail = null">
             {{-- Toolbar Pencarian & Penyaringan --}}
             <div class="border-b border-slate-100 bg-white p-4 sm:p-5">
                 <form method="GET" action="{{ route('admin.agenda.index') }}" class="space-y-3.5">
@@ -46,12 +46,8 @@
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <button type="submit" class="sikat-btn-primary shrink-0">
-                                <x-icon name="filter" class="h-4 w-4" />
-                                <span>Terapkan</span>
-                            </button>
                             @if ($hasActiveFilter)
-                                <a href="{{ route('admin.agenda.index') }}" class="sikat-btn-secondary shrink-0" title="Atur ulang filter">
+                                <a href="{{ route('admin.agenda.index') }}" class="siap-btn-secondary shrink-0" title="Atur ulang filter">
                                     <x-icon name="refresh-cw" class="h-4 w-4 text-slate-400" />
                                     <span>Reset</span>
                                 </a>
@@ -83,12 +79,19 @@
 
                         <div>
                             <x-input-label for="filter-kegiatan" value="Kegiatan" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500" />
-                            <x-select-input id="filter-kegiatan" name="kegiatan" class="mt-1.5 w-full text-xs">
-                                <option value="">Semua kegiatan</option>
-                                @foreach ($daftarKegiatanFilter as $kegiatanFilter)
-                                    <option value="{{ $kegiatanFilter->id }}" @selected($kegiatanId === $kegiatanFilter->id)>{{ $kegiatanFilter->nama }}</option>
-                                @endforeach
-                            </x-select-input>
+                            <x-searchable-select
+                                id="filter-kegiatan"
+                                name="kegiatan"
+                                class="mt-1.5"
+                                placeholder="Semua kegiatan"
+                                searchPlaceholder="Ketik nama kegiatan..."
+                                :nullable="true"
+                                :selected="$kegiatanId"
+                                :options="$daftarKegiatanFilter->map(fn ($kegiatanFilter) => [
+                                    'value' => $kegiatanFilter->id,
+                                    'label' => $kegiatanFilter->nama,
+                                ])->all()"
+                            />
                         </div>
 
                         <div>
@@ -153,12 +156,12 @@
                     icon="clipboard-list"
                 >
                     @if (! $hasActiveFilter)
-                        <a href="{{ route('admin.agenda.create') }}" class="sikat-btn-primary">
+                        <a href="{{ route('admin.agenda.create') }}" class="siap-btn-primary">
                             <x-icon name="plus" class="h-4 w-4" />
                             Tambah Agenda
                         </a>
                     @else
-                        <a href="{{ route('admin.agenda.index') }}" class="sikat-btn-secondary">
+                        <a href="{{ route('admin.agenda.index') }}" class="siap-btn-secondary">
                             <x-icon name="refresh-cw" class="h-4 w-4" />
                             Atur Ulang Filter
                         </a>
@@ -166,16 +169,16 @@
                 </x-empty-state>
             @else
                 <div class="overflow-x-auto">
-                    <table class="w-full min-w-[1040px] text-left">
+                    <table class="w-full min-w-[860px] text-left">
                         <thead>
-                            <tr class="border-b border-slate-100 bg-slate-50/60 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                                <th scope="col" class="w-12 py-3 pl-5 pr-2 text-center">#</th>
-                                <th scope="col" class="px-4 py-3">Pegawai</th>
-                                <th scope="col" class="px-4 py-3">Kegiatan</th>
-                                <th scope="col" class="px-4 py-3">Pelaksanaan</th>
-                                <th scope="col" class="px-4 py-3">Tujuan &amp; Surat Tugas</th>
-                                <th scope="col" class="px-4 py-3">Status</th>
-                                <th scope="col" class="w-[120px] py-3 pl-3 pr-5 text-right">Aksi</th>
+                            <tr class="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                <th scope="col" class="w-10 py-3 pl-4 pr-2 text-center">#</th>
+                                <th scope="col" class="px-3.5 py-3">Pegawai</th>
+                                <th scope="col" class="px-3.5 py-3">Kegiatan</th>
+                                <th scope="col" class="px-3.5 py-3">Pelaksanaan</th>
+                                <th scope="col" class="px-3.5 py-3">Tujuan &amp; Surat</th>
+                                <th scope="col" class="px-3.5 py-3">Status</th>
+                                <th scope="col" class="w-[104px] py-3 pl-2 pr-4 text-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 bg-white">
@@ -202,42 +205,30 @@
                                         'urlDetail' => route('admin.agenda.show', $item),
                                         'urlEdit' => route('admin.agenda.edit', $item),
                                     ];
+                                    $tglMulaiRingkas = $item->tanggal_mulai->translatedFormat('d M Y');
+                                    $tglSelesaiRingkas = $item->tanggal_selesai->translatedFormat('d M Y');
+                                    $tanggalRingkas = $item->tanggal_mulai->isSameDay($item->tanggal_selesai)
+                                        ? $tglMulaiRingkas
+                                        : $tglMulaiRingkas.' – '.$tglSelesaiRingkas;
                                 @endphp
-                                <tr class="group transition-colors hover:bg-slate-50">
+                                <tr class="group transition-colors hover:bg-slate-50/80">
                                     {{-- No --}}
-                                    <td class="py-4 pl-5 pr-2 text-center align-top text-xs font-medium tabular-nums text-slate-400">
+                                    <td class="py-3.5 pl-4 pr-2 text-center align-top text-xs font-medium tabular-nums text-slate-400">
                                         {{ $agenda->firstItem() + $loop->index }}
                                     </td>
 
-                                    {{-- Pegawai: nama, NIP, tim --}}
-                                    <td class="px-4 py-4 align-top">
-                                        <div class="flex items-start gap-3">
-                                            <span
-                                                class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white shadow-sm"
-                                                style="background-color: {{ $item->user->tim?->warna ?? '#94A3B8' }}"
-                                            >
-                                                {{ $item->user->initials() }}
-                                            </span>
-                                            <div class="min-w-0">
-                                                <p class="max-w-[220px] truncate text-sm font-semibold text-slate-800" title="{{ $item->user->name }}">
-                                                    {{ $item->user->name }}
-                                                </p>
-                                                <p class="mt-0.5 font-mono text-[11px] text-slate-400">{{ $item->user->nip }}</p>
-                                                @if ($item->user->tim)
-                                                    <p class="mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
-                                                        <span class="h-1.5 w-1.5 rounded-full" style="background-color: {{ $item->user->tim->warna }}"></span>
-                                                        {{ $item->user->tim->nama }}
-                                                    </p>
-                                                @endif
-                                            </div>
-                                        </div>
+                                    {{-- Pegawai (hanya nama) --}}
+                                    <td class="px-3.5 py-3.5 align-top">
+                                        <p class="max-w-[180px] text-sm font-semibold leading-snug text-slate-800" title="{{ $item->user->name }} ({{ $item->user->nip }})">
+                                            {{ $item->user->name }}
+                                        </p>
                                     </td>
 
                                     {{-- Kegiatan --}}
-                                    <td class="px-4 py-4 align-top">
+                                    <td class="min-w-[200px] px-3.5 py-3.5 align-top">
                                         <div class="flex items-start gap-2.5">
-                                            <span class="mt-1 h-8 w-1 shrink-0 rounded-full" style="background-color: {{ $item->kegiatan->warna }}"></span>
-                                            <div class="min-w-0 max-w-[260px]">
+                                            <span class="mt-1 h-7 w-1 shrink-0 rounded-full" style="background-color: {{ $item->kegiatan->warna }}"></span>
+                                            <div class="min-w-0">
                                                 <button
                                                     type="button"
                                                     class="line-clamp-2 text-left text-sm font-semibold leading-snug text-slate-900 transition hover:text-brand-600 focus:outline-none focus-visible:text-brand-600"
@@ -246,36 +237,35 @@
                                                     {{ $item->kegiatan->nama }}
                                                 </button>
                                                 <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-                                                    <span class="text-[11px] text-slate-400">{{ $item->kegiatan->tim->nama }}</span>
-                                                    <span class="text-slate-300">&middot;</span>
-                                                    <span class="inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                                                    <span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
                                                         {{ $item->jenisKepentingan->nama }}
                                                     </span>
+                                                    <span class="text-[11px] text-slate-400">{{ $item->kegiatan->tim->nama }}</span>
                                                 </div>
                                             </div>
                                         </div>
                                     </td>
 
                                     {{-- Pelaksanaan --}}
-                                    <td class="whitespace-nowrap px-4 py-4 align-top">
-                                        <p class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                                            <x-icon name="calendar" class="h-3.5 w-3.5 text-slate-400" />
-                                            {{ $item->tanggalLabel() }}
+                                    <td class="whitespace-nowrap px-3.5 py-3.5 align-top">
+                                        <p class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                                            <x-icon name="calendar" class="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                                            {{ $tanggalRingkas }}
                                         </p>
                                         <p class="mt-1 pl-5 text-[11px] text-slate-400">{{ $item->durasiHari() }} hari kerja</p>
                                     </td>
 
                                     {{-- Tujuan & Surat Tugas --}}
-                                    <td class="px-4 py-4 align-top">
-                                        <div class="max-w-[220px]">
-                                            <p class="flex items-start gap-1.5 text-xs text-slate-600">
+                                    <td class="px-3.5 py-3.5 align-top">
+                                        <div class="max-w-[180px]">
+                                            <p class="flex items-start gap-1.5 text-xs font-medium text-slate-700">
                                                 <x-icon name="map-pin" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
-                                                <span class="line-clamp-2 leading-relaxed">{{ $item->tujuanLabel() }}</span>
+                                                <span class="line-clamp-1" title="{{ $item->tujuanLabel() }}">{{ $item->tujuanLabel() }}</span>
                                             </p>
-                                            <p class="mt-1.5 flex items-center gap-1.5 text-[11px]">
+                                            <p class="mt-1 flex items-center gap-1.5 text-[11px]">
                                                 <x-icon name="file-text" class="h-3.5 w-3.5 shrink-0 text-slate-400" />
                                                 @if ($item->no_surat_tugas)
-                                                    <span class="truncate font-mono text-slate-600" title="{{ $item->no_surat_tugas }}">{{ $item->no_surat_tugas }}</span>
+                                                    <span class="truncate font-mono text-slate-500" title="{{ $item->no_surat_tugas }}">{{ $item->no_surat_tugas }}</span>
                                                 @else
                                                     <span class="italic text-slate-400">Belum ada nomor</span>
                                                 @endif
@@ -284,8 +274,8 @@
                                     </td>
 
                                     {{-- Status laporan & dokumentasi --}}
-                                    <td class="whitespace-nowrap px-4 py-4 align-top">
-                                        <div class="flex flex-col items-start gap-1.5">
+                                    <td class="whitespace-nowrap px-3.5 py-3.5 align-top">
+                                        <div class="flex flex-col items-start gap-1">
                                             @if ($item->sudahAdaLaporan())
                                                 <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/15">
                                                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
@@ -429,12 +419,12 @@
 
                                 {{-- Footer --}}
                                 <div class="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/60 px-6 py-4 sm:flex-row sm:justify-end">
-                                    <button type="button" class="sikat-btn-secondary" x-on:click="detail = null">Tutup</button>
-                                    <a x-bind:href="detail.urlEdit" class="sikat-btn-secondary">
+                                    <button type="button" class="siap-btn-secondary" x-on:click="detail = null">Tutup</button>
+                                    <a x-bind:href="detail.urlEdit" class="siap-btn-secondary">
                                         <x-icon name="pencil" class="h-4 w-4" />
                                         Ubah
                                     </a>
-                                    <a x-bind:href="detail.urlDetail" class="sikat-btn-primary">
+                                    <a x-bind:href="detail.urlDetail" class="siap-btn-primary">
                                         <x-icon name="eye" class="h-4 w-4" />
                                         Detail Lengkap
                                     </a>

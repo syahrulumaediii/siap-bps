@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <meta name="description" content="Masuk ke SiKAT, Sistem Informasi Kalender Aktivitas Terpadu BPS Kabupaten Cirebon.">
+        <meta name="description" content="Masuk ke SIAP-BPS, Sistem Informasi Agenda Pegawai BPS Kabupaten Cirebon.">
 
         <title>Masuk — {{ config('app.name') }}</title>
 

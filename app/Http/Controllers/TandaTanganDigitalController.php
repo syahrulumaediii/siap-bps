@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Kuitansi;
-use App\Models\Sppd;
 use App\Services\DigitalSignatureService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -53,7 +52,6 @@ class TandaTanganDigitalController extends Controller
     private function resolveDocument(string $type, int|string $id): Model
     {
         return match ($type) {
-            'sppd' => Sppd::query()->findOrFail($id),
             'kuitansi' => Kuitansi::query()->findOrFail($id),
             default => abort(404, 'Jenis dokumen tidak dikenali.'),
         };

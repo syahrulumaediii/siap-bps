@@ -7,10 +7,7 @@ use App\Enums\Role;
 use App\Models\ApprovalFlow;
 use App\Models\ApprovalFlowStep;
 use App\Models\ApprovalHistory;
-use App\Models\Sppd;
 use App\Models\User;
-use App\Notifications\SppdPengajuanNotification;
-use App\Notifications\SppdStatusNotification;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection as SupportCollection;
@@ -418,25 +415,6 @@ class ApprovalWorkflowService
             ],
             $actor->getKey()
         );
-
-        if ($reference instanceof Sppd) {
-            // Notifikasi ke pegawai pemilik SPPD (jika status berubah bukan oleh dirinya sendiri saat pengajuan)
-            if ($reference->user && ($status !== ApprovalStatus::Diajukan || $actor->id !== $reference->user_id)) {
-                $reference->user->notify(new SppdStatusNotification($reference, $status->value, $history->catatan));
-            }
-
-            // Notifikasi ke seluruh Administrator jika ada pengajuan SPPD baru atau pengajuan ulang
-            if ($status === ApprovalStatus::Diajukan) {
-                $admins = User::query()
-                    ->aktif()
-                    ->where('role', Role::Admin->value)
-                    ->get();
-
-                foreach ($admins as $admin) {
-                    $admin->notify(new SppdPengajuanNotification($reference, $actor, $history->catatan));
-                }
-            }
-        }
 
         return $history;
     }

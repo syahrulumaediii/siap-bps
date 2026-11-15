@@ -41,6 +41,11 @@ class RolePermissionSeeder extends Seeder
             );
         }
 
+        // Hapus permission lama yang sudah tidak ada di PermissionRegistry
+        Permission::query()
+            ->whereNotIn('name', PermissionRegistry::allNames())
+            ->delete();
+
         foreach (Role::cases() as $role) {
             $permissionIds = Permission::query()
                 ->whereIn('name', $role->defaultPermissions())
@@ -57,9 +62,9 @@ class RolePermissionSeeder extends Seeder
     private function deskripsi(Role $role): string
     {
         return match ($role) {
-            Role::Admin => 'Akses penuh sistem, master data, dan pengelolaan administrasi.',
-            Role::Pimpinan => 'Melihat dashboard pimpinan, memverifikasi, serta menyetujui dan menandatangani dokumen.',
-            Role::Pegawai => 'Mengelola agenda, pengajuan SPPD, SPJ, cuti, dan dokumen pribadi.',
+            Role::Admin => 'Akses penuh sistem, master data, cuti, rekap, template laporan, persetujuan, audit log, dan manajemen akses.',
+            Role::Pimpinan => 'Dashboard pimpinan, persetujuan agenda & cuti, verifikasi pengeluaran riil, serta tanda tangan digital dokumen.',
+            Role::Pegawai => 'Mengelola kalender & agenda, arsip surat tugas, cuti pribadi, pengeluaran riil & kuitansi, serta tim (jika Kepala Tim).',
         };
     }
 }

@@ -100,24 +100,24 @@
     $logoPath = public_path('images/logo-bps.png');
     $logoSrc = (!empty($logoBase64)) ? $logoBase64 : (file_exists($logoPath) ? 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath)) : '');
 
-    $pegawai = $sppd->pegawai;
+    $agenda = $agenda ?? $sppd?->agenda;
+    $pegawai = $agenda?->user ?? $sppd?->pegawai;
     $namaPegawai = $pegawai?->name ?? '-';
     $nipPegawai = $pegawai?->nip ?? '-';
     $jabatanPegawai = $pegawai?->jabatan ?: 'Statisi Ahli Muda';
 
-    $agenda = $sppd->agenda;
-    $nomorSurat = $agenda?->no_surat_tugas ?: ($sppd->nomor_sppd ?: '—');
+    $nomorSurat = $agenda?->no_surat_tugas ?: ($sppd?->nomor_sppd ?: '—');
     $tanggalSurat = $agenda?->tanggal_surat_tugas 
         ? \Carbon\Carbon::parse($agenda->tanggal_surat_tugas)->translatedFormat('d F Y')
-        : ($sppd->tanggal_berangkat?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y'));
+        : ($agenda?->tanggal_mulai?->translatedFormat('d F Y') ?? ($sppd?->tanggal_berangkat?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y')));
 
-    $tujuanLokasi = $agenda?->tujuanLabel() ?: ($sppd->kota_tujuan ?: 'Kecamatan Mundu');
-    $tanggalSelesai = $sppd->tanggal_kembali?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y');
+    $tujuanLokasi = $agenda?->tujuanLabel() ?: ($sppd?->kota_tujuan ?: 'Kecamatan Mundu');
+    $tanggalSelesai = $agenda?->tanggal_selesai?->translatedFormat('d F Y') ?? ($sppd?->tanggal_kembali?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y'));
 
-    $pengeluaranList = $sppd->pengeluaranRiil ? $sppd->pengeluaranRiil->sortBy('tanggal_pengeluaran') : collect();
+    $pengeluaranList = $agenda?->pengeluaranRiil ? $agenda->pengeluaranRiil->sortBy('tanggal_pengeluaran') : ($sppd?->pengeluaranRiil ? $sppd->pengeluaranRiil->sortBy('tanggal_pengeluaran') : collect());
     $totalNominal = (float) $pengeluaranList->sum('nominal');
     if ($totalNominal <= 0) {
-        $totalNominal = (float) ($sppd->biaya_transport ?: 125000);
+        $totalNominal = (float) ($sppd?->biaya_transport ?: 125000);
     }
 
     $namaPpk = $pengaturan?->nama_penandatangan ?: 'Karno, S.T, M.A.';

@@ -51,6 +51,28 @@ class Agenda extends Model
     }
 
     /**
+     * Booted method: otomatis buat pengeluaran riil & kuitansi saat agenda dibuat.
+     */
+    protected static function booted(): void
+    {
+        static::created(function (Agenda $agenda): void {
+            app(\App\Services\AgendaPengeluaranSyncService::class)->sinkronkan($agenda);
+        });
+    }
+
+    /**
+     * Pastikan data pengeluaran riil dan kuitansi otomatis tersinkronkan.
+     */
+    public function pastikanPengeluaranDanKuitansiTersinkron(): void
+    {
+        if ($this->pengeluaranRiil()->count() === 0) {
+            app(\App\Services\AgendaPengeluaranSyncService::class)->sinkronkan($this);
+            $this->unsetRelation('pengeluaranRiil');
+            $this->unsetRelation('kuitansi');
+        }
+    }
+
+    /**
      * Pegawai pemilik agenda.
      *
      * @return BelongsTo<User, $this>
@@ -151,13 +173,55 @@ class Agenda extends Model
     }
 
     /**
-     * SPPD utama untuk agenda perjalanan dinas ini.
-     *
-     * @return HasOne<Sppd, $this>
+     * Alias rentang tanggal untuk konsistensi API dokumen.
      */
-    public function sppd(): HasOne
+    public function rentangTanggal(): string
     {
-        return $this->hasOne(Sppd::class, 'agenda_id');
+        return $this->tanggalLabel();
+    }
+
+    /**
+     * Rincian pengeluaran riil untuk agenda kegiatan ini.
+     *
+     * @return HasMany<PengeluaranRiil, $this>
+     */
+    public function pengeluaranRiil(): HasMany
+    {
+        return $this->hasMany(PengeluaranRiil::class, 'agenda_id');
+    }
+
+    /**
+     * Kuitansi pembayaran untuk agenda kegiatan ini.
+     *
+     * @return HasMany<Kuitansi, $this>
+     */
+    public function kuitansi(): HasMany
+    {
+        return $this->hasMany(Kuitansi::class, 'agenda_id');
+    }
+
+    /**
+     * Kuitansi terakhir untuk agenda ini.
+     */
+    public function latestKuitansi(): ?Kuitansi
+    {
+        return $this->kuitansi()->latest('id')->first();
+    }
+
+    /**
+     * Total seluruh pengeluaran riil tercatat pada agenda ini.
+     */
+    public function totalPengeluaranRiil(): float
+    {
+        return (float) $this->pengeluaranRiil()->sum('nominal');
+    }
+
+    /**
+     * Format Rupiah total pengeluaran riil.
+     */
+    public function totalPengeluaranRiilFormatted(): string
+    {
+        return 'Rp ' . number_format($this->totalPengeluaranRiil(), 0, ',', '.');
     }
 
     /**

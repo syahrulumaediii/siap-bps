@@ -385,7 +385,6 @@ class PengeluaranRiilTest extends TestCase
             'agenda_id' => $agenda->id,
             'user_id' => $pegawai->id,
             'pejabat_pemberi_tugas_id' => $pejabat->id,
-            'nomor_sppd' => '088/SPPD/BPS/10/2026',
             'nomor_surat_tugas' => '088/ST/BPS/10/2026',
             'kota_tujuan' => 'Bandung',
             'maksud_perjalanan' => 'Koordinasi Sensus Pertanian',

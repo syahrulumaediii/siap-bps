@@ -1,5 +1,5 @@
-# SKRIP & PANDUAN LENGKAP PRESENTASI SISTEM INFORMASI SiKAT
-**Sistem Informasi Kalender Aktivitas Terpadu (SiKAT) — BPS Kabupaten Cirebon**  
+# SKRIP & PANDUAN LENGKAP PRESENTASI SISTEM INFORMASI SIAP-BPS
+**Sistem Informasi Agenda Pegawai (SIAP-BPS) — BPS Kabupaten Cirebon**  
 *Tagline: "Jadwal Tertata, Kegiatan Terpadu"*
 
 ---
@@ -10,7 +10,7 @@
 3. [Akun Demo & Persiapan Teknis](#3-akun-demo--persiapan-teknis)
 4. [Skrip Presentasi Per Bagian (Kata Demi Kata)](#4-skrip-presentasi-per-bagian-kata-demi-kata)
    - [Bagian 1: Pembukaan & Latar Belakang Masalah](#bagian-1-pembukaan--latar-belakang-masalah-2-menit)
-   - [Bagian 2: Solusi & Gambaran Umum SiKAT](#bagian-2-solusi--gambaran-umum-sikat-2-menit)
+   - [Bagian 2: Solusi & Gambaran Umum SIAP-BPS](#bagian-2-solusi--gambaran-umum-siap-2-menit)
    - [Bagian 3: Pembahasan Fitur Role Pegawai](#bagian-3-pembahasan-fitur-role-pegawai-6-menit)
    - [Bagian 4: Pembahasan Fitur Role Admin](#bagian-4-pembahasan-fitur-role-admin-5-menit)
    - [Bagian 5: Fitur Unggulan (Killer Features)](#bagian-5-fitur-unggulan-killer-features-3-menit)
@@ -22,13 +22,13 @@
 
 ## 1. RINGKASAN EKSEKUTIF & IDENTITAS PROYEK
 
-- **Nama Aplikasi**: SiKAT (Sistem Informasi Kalender Aktivitas Terpadu)
+- **Nama Aplikasi**: SIAP-BPS (Sistem Informasi Agenda Pegawai)
 - **Instansi Sasaran**: Badan Pusat Statistik (BPS) Kabupaten Cirebon
 - **Latar Belakang Utama**:
   1. *Jadwal Tumpang Tindih (Schedule Overlap)*: Pegawai sering kali ditugaskan ke lapangan pada hari yang sama dengan jadwal rapat penting, kegiatan survei lain, atau masa cuti pegawai.
   2. *Administrasi Perjalanan Dinas Terfragmentasi*: Dokumen SPPD, Laporan Hasil Perjalanan Dinas, Dokumentasi Foto, Daftar Pengeluaran Riil, hingga Kwitansi dibuat terpisah secara manual menggunakan pengolah kata/tabel konvensional, rentan inkonsistensi nomor surat, tanggal, dan format baku.
   3. *Kesulitan Pemantauan & Rekapitulasi Real-Time*: Pimpinan dan Bagian Umum kesulitan melihat peta sebaran penugasan pegawai antar tim secara transparan dan cepat.
-- **Tujuan Utama SiKAT**:
+- **Tujuan Utama SIAP-BPS**:
   Mengintegrasikan kalender operasional terpadu dengan sistem otomatisasi dokumen SPPD, pengeluaran riil, kwitansi dinas, cuti, dan tracking pertanggungjawaban (SPJ) dalam satu portal web terpadu dengan pencegahan bentrok otomatis.
 
 ---
@@ -37,8 +37,8 @@
 
 | Sesi | Topik Bahasan | Waktu |
 |---|---|---|
-| **01** | Salam Pembuka, Problem Statement & Urgensi SiKAT | 2 Menit |
-| **02** | Visi Solusi & Arsitektur SiKAT | 2 Menit |
+| **01** | Salam Pembuka, Problem Statement & Urgensi SIAP-BPS | 2 Menit |
+| **02** | Visi Solusi & Arsitektur SIAP-BPS | 2 Menit |
 | **03** | Deep-Dive: **Fitur Role Pegawai** (Ruang Kerja Mandiri) | 6 Menit |
 | **04** | Deep-Dive: **Fitur Role Admin** (Tata Kelola & Pengawasan) | 5 Menit |
 | **05** | Demo Fitur Unggulan (Anti-Bentrok, Translok 4 Hal, TTD Digital) | 3 Menit |
@@ -59,7 +59,7 @@ Sebelum presentasi dimulai, pastikan telah membuka dua tab browser atau dua wind
    - URL: `http://127.0.0.1:8000/login`
    - NIP / Username: `000000000000000001`
    - Password: `admin123`
-   - Nama Akun: **Administrator SiKAT** (Role: Admin)
+   - Nama Akun: **Administrator SIAP-BPS** (Role: Admin)
 
 ---
 
@@ -74,7 +74,7 @@ Sebelum presentasi dimulai, pastikan telah membuka dua tab browser atau dua wind
 > "Assalamu’alaikum Warahmatullahi Wabarakatuh,  
 > Selamat pagi/siang kepada Bapak/Ibu dosen penguji, pembimbing, serta rekan-rekan yang saya hormati.
 >
-> Pada kesempatan hari ini, perkenankan saya memaparkan sebuah solusi digital yang kami rancang khusus untuk Badan Pusat Statistik Kabupaten Cirebon, bernama **SiKAT — Sistem Informasi Kalender Aktivitas Terpadu**, dengan visi: *'Jadwal Tertata, Kegiatan Terpadu'*.
+> Pada kesempatan hari ini, perkenankan saya memaparkan sebuah solusi digital yang kami rancang khusus untuk Badan Pusat Statistik Kabupaten Cirebon, bernama **SIAP-BPS — Sistem Informasi Agenda Pegawai**, dengan visi: *'Jadwal Tertata, Kegiatan Terpadu'*.
 >
 > Mengapa sistem ini lahir?  
 > Di institusi sebesar BPS Kabupaten Cirebon, ritme kerja diwarnai oleh berbagai sensus, survei lapangan, pengawasan ke kecamatan, koordinasi lintas tim, hingga tugas kedinasan luar kantor yang berlangsung bersamaan setiap bulannya.
@@ -84,15 +84,15 @@ Sebelum presentasi dimulai, pastikan telah membuka dua tab browser atau dua wind
 > 2. **Beban Dokumen Pertanggungjawaban Manual**: Pasca perjalanan dinas, pegawai harus menyusun berkas berlapis-lapis: mulai dari Laporan Pelaksanaan, Lampiran Foto Geotag, Daftar Pengeluaran Riil, hingga Lembar Kwitansi Resmi. Format manual sering memicu inkonsistensi penomoran, salah hitung nominal, dan keterlambatan pengumpulan SPJ.
 > 3. **Visibilitas Manajemen yang Terfragmentasi**: Pimpinan dan pengelola kepegawaian tidak memiliki dashboard tunggal yang secara *real-time* memetakan: *'Hari ini siapa bertugas ke mana, dengan kendaraan apa, dan apakah beban kerja terdistribusi secara merata?'*
 >
-> Untuk menjawab tantangan inilah, kami membangun **SiKAT**."
+> Untuk menjawab tantangan inilah, kami membangun **SIAP-BPS**."
 
 ---
 
-### BAGIAN 2: SOLUSI & GAMBARAN UMUM SIKAT (2 Menit)
+### BAGIAN 2: SOLUSI & GAMBARAN UMUM SIAP-BPS (2 Menit)
 
-> **[Narasi Pembicara - Tunjukkan Slide Diagram / Logo SiKAT]**
+> **[Narasi Pembicara - Tunjukkan Slide Diagram / Logo SIAP-BPS]**
 >
-> "SiKAT bukan sekadar aplikasi kalender biasa, melainkan sebuah **ekosistem operasional terpadu** yang menjembatani perencanaan agenda harian dengan administrasi keuangan perjalanan dinas berbasis standar tata kelola BPS.
+> "SIAP-BPS bukan sekadar aplikasi kalender biasa, melainkan sebuah **ekosistem operasional terpadu** yang menjembatani perencanaan agenda harian dengan administrasi keuangan perjalanan dinas berbasis standar tata kelola BPS.
 >
 > Sistem ini memiliki dua peran pengguna utama yang saling terhubung:
 > 1. **Role Pegawai**: Dirancang fokus pada kemudahan personal pegawai dalam merencanakan kegiatan, melihat kalender terpadu, mencatat laporan lapangan, mengajukan SPPD, mencatat pengeluaran riil, mengunduh paket berkas otomatis, hingga pengajuan cuti.
@@ -115,7 +115,7 @@ Sebelum presentasi dimulai, pastikan telah membuka dua tab browser atau dua wind
 >    Pegawai dapat melihat kalender interaktif yang menyatukan agenda mandiri, agenda tim kerja, hingga jadwal cuti rekan kerja. Terdapat kode warna visual yang membedakan jenis kegiatan sehingga transparansi jadwal tercipta secara natural.
 >
 > 3. **Manajemen Agenda & Validasi Anti-Bentrok Pintar**  
->    Ketika pegawai membuat agenda baru, SiKAT menyematkan algoritma cerdas:
+>    Ketika pegawai membuat agenda baru, SIAP-BPS menyematkan algoritma cerdas:
 >    - Sistem langsung memverifikasi apakah tanggal yang dipilih bertubrukan dengan agenda pegawai yang sudah ada.
 >    - Sistem memblokir otomatis jika tanggal penugasan jatuh pada rentang cuti pegawai yang telah disetujui.
 >    Dengan demikian, tidak akan ada lagi istilah *double-booking* jadwal kerja.
@@ -129,7 +129,7 @@ Sebelum presentasi dimulai, pastikan telah membuka dua tab browser atau dua wind
 > 6. **Pengeluaran Riil & Berkas Kwitansi Otomatis**  
 >    Inilah salah satu fitur paling disukai pegawai:
 >    - Pegawai mencatat bukti riil pengeluaran di menu **Pengeluaran Riil & Kuitansi**, lengkap dengan upload bukti fisik (struk/tiket/nota).
->    - SiKAT secara instan menghasilkan lembar **Kwitansi Resmi BPS** dengan terbilang otomatis, rincian biaya yang akurat, serta 3 kolom tanda tangan resmi: Bendahara Pengeluaran, PPK, dan Yang Menerima.
+>    - SIAP-BPS secara instan menghasilkan lembar **Kwitansi Resmi BPS** dengan terbilang otomatis, rincian biaya yang akurat, serta 3 kolom tanda tangan resmi: Bendahara Pengeluaran, PPK, dan Yang Menerima.
 >    - Lembar kuitansi ini dapat diunduh dalam format Word (.docx) maupun PDF (.pdf) dengan tata letak baku BPS.
 >
 > 7. **Layanan Cuti Mandiri**  
@@ -168,7 +168,7 @@ Sebelum presentasi dimulai, pastikan telah membuka dua tab browser atau dua wind
 >    - Seluruh rekap dapat diekspor langsung ke **Excel**, **PDF**, maupun **Word** untuk keperluan audit dan pelaporan ke BPS Provinsi.
 >
 > 6. **Audit Trail & Keamanan Sistem**  
->    SiKAT mencatat *Audit Log* atas aksi-aksi penting pengguna (siapa yang membuat, mengubah, menyetujui, atau menghapus data) demi menjamin integritas dan akuntabilitas data organisasi."
+>    SIAP-BPS mencatat *Audit Log* atas aksi-aksi penting pengguna (siapa yang membuat, mengubah, menyetujui, atau menghapus data) demi menjamin integritas dan akuntabilitas data organisasi."
 
 ---
 
@@ -176,7 +176,7 @@ Sebelum presentasi dimulai, pastikan telah membuka dua tab browser atau dua wind
 
 > **[Narasi Pembicara - Tekankan Intonasi, Tunjukkan Bukti Fisik / Hasil Cetak]**
 >
-> "Bapak/Ibu sekalian, ada empat inovasi utama yang menjadi keunggulan pembeda (*competitive edge*) SiKAT:
+> "Bapak/Ibu sekalian, ada empat inovasi utama yang menjadi keunggulan pembeda (*competitive edge*) SIAP-BPS:
 >
 > 1. **Paket Laporan Translok Lengkap 4 Halaman (Word & PDF Siap Cetak)**  
 >    Hanya dengan menekan satu tombol **'Unduh Laporan Translok'**, sistem secara otomatis mengompilasi bundel 4 halaman resmi berstandar BPS:
@@ -201,12 +201,12 @@ Sebelum presentasi dimulai, pastikan telah membuka dua tab browser atau dua wind
 
 > **[Narasi Pembicara - Penutup Berbobot dan Mengundang Interaksi]**
 >
-> "Sebagai kesimpulan, **SiKAT** berhasil mendigitalkan tata kelola kegiatan dan perjalanan dinas di BPS Kabupaten Cirebon secara holistik:
+> "Sebagai kesimpulan, **SIAP-BPS** berhasil mendigitalkan tata kelola kegiatan dan perjalanan dinas di BPS Kabupaten Cirebon secara holistik:
 > - Mengubah proses manual yang terpisah-pisah menjadi alur kerja digital yang terpadu.
 > - Mengeliminasi potensi konflik penugasan dan tumpang tindih jadwal hingga *zero collision*.
 > - Menjamin kepatuhan format administrasi keuangan dinas sesuai tata naskah dinas BPS.
 >
-> Dengan SiKAT, pegawai bekerja lebih tenang dan fokus di lapangan, administrasi keuangan tertata rapi, serta pimpinan memiliki visibilitas penuh dalam pengambilan keputusan.
+> Dengan SIAP-BPS, pegawai bekerja lebih tenang dan fokus di lapangan, administrasi keuangan tertata rapi, serta pimpinan memiliki visibilitas penuh dalam pengambilan keputusan.
 >
 > Demikian paparan yang dapat saya sampaikan. Selanjutnya, saya menyambut baik kritik, saran, masukan, maupun pertanyaan dari Bapak/Ibu sekalian.
 >
@@ -256,17 +256,17 @@ Gunakan skenario ini saat memandu jalannya presentasi langsung di depan layar pr
 
 Berikut adalah pertanyaan yang paling sering diajukan penguji/audiens beserta jawaban terbaiknya:
 
-### Q1: Apa perbedaan mendasar SiKAT dengan Google Calendar atau aplikasi kalender umum?
+### Q1: Apa perbedaan mendasar SIAP-BPS dengan Google Calendar atau aplikasi kalender umum?
 > **Jawaban**:  
-> "Google Calendar hanya mencatat waktu tanpa konteks administrasi dinas. SiKAT menghubungkan jadwal secara langsung dengan **Surat Tugas, SPPD, Pagu Anggaran, Dokumentasi Geotag, Daftar Pengeluaran Riil, Kwitansi resmi BPS, dan Kuota Cuti**. Selain itu, SiKAT memiliki aturan validasi khusus instansi, alur persetujuan bertingkat (*approval workflow*), serta ekspor dokumen berstandar tata naskah dinas yang tidak dimiliki kalender umum."
+> "Google Calendar hanya mencatat waktu tanpa konteks administrasi dinas. SIAP-BPS menghubungkan jadwal secara langsung dengan **Surat Tugas, SPPD, Pagu Anggaran, Dokumentasi Geotag, Daftar Pengeluaran Riil, Kwitansi resmi BPS, dan Kuota Cuti**. Selain itu, SIAP-BPS memiliki aturan validasi khusus instansi, alur persetujuan bertingkat (*approval workflow*), serta ekspor dokumen berstandar tata naskah dinas yang tidak dimiliki kalender umum."
 
 ### Q2: Bagaimana jika terjadi perubahan pejabat (misal PPK atau Kepala BPS berganti)? Apakah harus mengubah kode program?
 > **Jawaban**:  
 > "Tidak perlu menyentuh kode sama sekali. Di role Admin telah tersedia menu **Pengaturan Laporan**. Admin cukup memperbarui nama pejabat, NIP, serta jabatan penandatangan, maka seluruh dokumen PDF dan Word yang diekspor otomatis menyesuaikan dengan data terbaru secara *real-time*."
 
-### Q3: Bagaimana mekanisme SiKAT mencegah kecurangan atau manipulasi kuitansi pengeluaran riil?
+### Q3: Bagaimana mekanisme SIAP-BPS mencegah kecurangan atau manipulasi kuitansi pengeluaran riil?
 > **Jawaban**:  
-> "Setiap bukti pengeluaran riil wajib melampirkan file nota/bukti fisik. Terdapat alur verifikasi oleh verifikator/bagian keuangan sebelum kuitansi disetujui. Selain itu, SiKAT mencatat jejak aktivitas (*Audit Log*) dan mendukung Tanda Tangan Digital dengan verifikasi QR Code publik untuk memastikan keabsahan dokumen."
+> "Setiap bukti pengeluaran riil wajib melampirkan file nota/bukti fisik. Terdapat alur verifikasi oleh verifikator/bagian keuangan sebelum kuitansi disetujui. Selain itu, SIAP-BPS mencatat jejak aktivitas (*Audit Log*) dan mendukung Tanda Tangan Digital dengan verifikasi QR Code publik untuk memastikan keabsahan dokumen."
 
 ### Q4: Apakah format cetak Word dan PDF sudah sesuai dengan format resmi BPS Kabupaten Cirebon?
 > **Jawaban**:  
@@ -274,5 +274,5 @@ Berikut adalah pertanyaan yang paling sering diajukan penguji/audiens beserta ja
 
 ---
 
-*Disusun secara khusus untuk memandu presentasi SiKAT BPS Kabupaten Cirebon.*
+*Disusun secara khusus untuk memandu presentasi SIAP-BPS Kabupaten Cirebon.*
 

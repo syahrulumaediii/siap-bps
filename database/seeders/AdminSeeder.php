@@ -30,7 +30,7 @@ class AdminSeeder extends Seeder
         $baru = ! $admin->exists;
 
         $admin->fill([
-            'name' => 'Administrator SiKAT',
+            'name' => 'Administrator SIAP-BPS',
             'jabatan' => 'Administrator Sistem',
             'golongan' => null,
             'status_kepegawaian' => 'PNS',

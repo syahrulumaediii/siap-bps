@@ -6,7 +6,7 @@
             eyebrow="Akses / Persetujuan / Ubah"
         >
             <x-slot name="actions">
-                <a href="{{ route('admin.persetujuan.flows.index') }}" class="sikat-btn-secondary">
+                <a href="{{ route('admin.persetujuan.flows.index') }}" class="siap-btn-secondary">
                     <x-icon name="arrow-left" class="h-4 w-4" />
                     Kembali
                 </a>
@@ -19,10 +19,10 @@
             @csrf
             @method('PUT')
 
-            <section class="sikat-card overflow-hidden">
-                <div class="sikat-card-header">
+            <section class="siap-card overflow-hidden">
+                <div class="siap-card-header">
                     <div>
-                        <h2 class="sikat-section-title">Informasi Alur</h2>
+                        <h2 class="siap-section-title">Informasi Alur</h2>
                         <p class="mt-1 text-xs text-slate-500">Modul {{ $flow->modul }}</p>
                     </div>
                 </div>
@@ -42,10 +42,10 @@
                 </div>
             </section>
 
-            <section class="sikat-card overflow-hidden">
-                <div class="sikat-card-header">
+            <section class="siap-card overflow-hidden">
+                <div class="siap-card-header">
                     <div>
-                        <h2 class="sikat-section-title">Tahapan Persetujuan</h2>
+                        <h2 class="siap-section-title">Tahapan Persetujuan</h2>
                         <p class="mt-1 text-xs text-slate-500">Urutan tahap mengikuti data yang tersimpan.</p>
                     </div>
                 </div>
@@ -91,7 +91,7 @@
                 </div>
 
                 <div class="flex justify-end border-t border-slate-100 p-5 sm:p-6">
-                    <button type="submit" class="sikat-btn-primary">
+                    <button type="submit" class="siap-btn-primary">
                         <x-icon name="check" class="h-4 w-4" />
                         Simpan Alur
                     </button>

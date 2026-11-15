@@ -56,8 +56,8 @@
 @section('content')
 @php
     $sppd = $kuitansi->sppd;
-    $agenda = $sppd?->agenda;
-    $pegawai = $sppd?->pegawai;
+    $agenda = $kuitansi->agenda ?? $sppd?->agenda;
+    $pegawai = $agenda?->user ?? $sppd?->pegawai;
 
     $nomorSuratTugas = $agenda?->no_surat_tugas ?: ($sppd?->nomor_surat_tugas ?: ($sppd?->nomor_sppd ?: '—'));
     $tanggalSuratTugas = $agenda?->tanggal_surat_tugas 

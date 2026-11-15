@@ -5,7 +5,7 @@
         eyebrow="Operasional / Template Laporan"
     >
         <x-slot name="actions">
-            <a href="{{ route('admin.pengaturan-laporan.edit') }}" class="sikat-btn-secondary">
+            <a href="{{ route('admin.pengaturan-laporan.edit') }}" class="siap-btn-secondary">
                 <x-icon name="shield-check" class="h-4 w-4" />
                 Pengaturan Laporan
             </a>
@@ -26,13 +26,13 @@
 
     <div class="mt-6 grid gap-6 xl:grid-cols-2">
         @foreach ([$templateKegiatan, $templateTranslok] as $template)
-            <section class="sikat-card overflow-hidden">
-                <div class="sikat-card-header">
+            <section class="siap-card overflow-hidden">
+                <div class="siap-card-header">
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="sikat-section-title">{{ $template['label'] }}</h2>
+                            <h2 class="siap-section-title">{{ $template['label'] }}</h2>
                             <span @class([
-                                'sikat-badge',
+                                'siap-badge',
                                 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100' => $template['tersedia'],
                                 'bg-amber-50 text-amber-700 ring-1 ring-amber-100' => ! $template['tersedia'],
                             ])>
@@ -63,7 +63,7 @@
                     </dl>
 
                     @if ($template['tersedia'])
-                        <a href="{{ $template['unduh_url'] }}" class="sikat-btn-secondary mt-4">
+                        <a href="{{ $template['unduh_url'] }}" class="siap-btn-secondary mt-4">
                             <x-icon name="download" class="h-4 w-4" />
                             Unduh Template Aktif
                         </a>
@@ -91,7 +91,7 @@
                         </div>
 
                         <div class="flex justify-end">
-                            <button type="submit" class="sikat-btn-primary">
+                            <button type="submit" class="siap-btn-primary">
                                 <x-icon name="upload" class="h-4 w-4" />
                                 Simpan Template
                             </button>

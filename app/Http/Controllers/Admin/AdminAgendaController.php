@@ -123,7 +123,7 @@ class AdminAgendaController extends Controller
     {
         Gate::authorize('create', Agenda::class);
 
-        return view('agenda.create', [
+        return view('admin.agenda.create', [
             ...$this->agendaFormOptions(true),
             ...$this->agendaFormPrefill($request, true),
         ]);
@@ -157,7 +157,7 @@ class AdminAgendaController extends Controller
 
         $this->muatRelasiAgenda($agenda);
 
-        return view('agenda.show', [
+        return view('admin.agenda.show', [
             'agenda' => $agenda,
             'isAdmin' => true,
         ]);
@@ -172,7 +172,7 @@ class AdminAgendaController extends Controller
 
         $agenda->loadMissing('dokumentasi');
 
-        return view('agenda.edit', [
+        return view('admin.agenda.edit', [
             ...$this->agendaFormOptions(true, (int) $agenda->user_id),
             'agenda' => $agenda,
         ]);
@@ -213,6 +213,8 @@ class AdminAgendaController extends Controller
      */
     private function muatRelasiAgenda(Agenda $agenda): void
     {
+        $agenda->pastikanPengeluaranDanKuitansiTersinkron();
+
         $agenda->loadMissing([
             'user.tim',
             'kegiatan.tim',
@@ -221,6 +223,8 @@ class AdminAgendaController extends Controller
             'kecamatan',
             'createdBy',
             'dokumentasi',
+            'pengeluaranRiil',
+            'kuitansi',
         ]);
     }
 

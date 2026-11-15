@@ -5,7 +5,7 @@
         eyebrow="{{ $isAdmin ? 'Manajemen Agenda / Ubah' : 'Agenda Saya / Ubah' }}"
     >
         <x-slot name="actions">
-            <a href="{{ route($isAdmin ? 'admin.agenda.show' : 'agenda.show', $agenda) }}" class="sikat-btn-secondary">
+            <a href="{{ route($isAdmin ? 'admin.agenda.show' : 'agenda.show', $agenda) }}" class="siap-btn-secondary">
                 <x-icon name="arrow-left" class="h-4 w-4" />
                 Kembali ke Detail
             </a>

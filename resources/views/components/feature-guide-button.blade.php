@@ -199,7 +199,7 @@
                     <button
                         type="button"
                         x-on:click="openGuide = false"
-                        class="sikat-btn-primary !py-2 !px-4 text-xs"
+                        class="siap-btn-primary !py-2 !px-4 text-xs"
                     >
                         Mengerti, Tutup
                     </button>

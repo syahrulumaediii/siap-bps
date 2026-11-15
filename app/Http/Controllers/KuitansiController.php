@@ -4,13 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreKuitansiRequest;
 use App\Http\Requests\UpdateKuitansiRequest;
+use App\Models\Agenda;
 use App\Models\Kuitansi;
-use App\Models\Sppd;
 use App\Services\AuditLogger;
 use App\Services\KuitansiWordService;
 use App\Services\PdfExportService;
 use App\Support\Terbilang;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -25,40 +26,73 @@ class KuitansiController extends Controller
     ) {}
 
     /**
-     * Tampilkan formulir pembuatan kuitansi pembayaran SPPD.
+     * Resolusi target konteks: Agenda.
+     *
+     * @return array{0: Agenda, 1: null}
      */
-    public function create(Sppd $sppd): View
+    private function resolveTarget(Request $request): array
     {
-        Gate::authorize('create', [Kuitansi::class, $sppd]);
+        $routeAgenda = $request->route('agenda');
+        if ($routeAgenda instanceof Agenda) {
+            return [$routeAgenda, null];
+        }
+        if (! empty($routeAgenda)) {
+            /** @var Agenda $agenda */
+            $agenda = Agenda::findOrFail($routeAgenda);
+            return [$agenda, null];
+        }
 
-        $sppd->loadMissing(['pegawai', 'biaya', 'pengeluaranRiil']);
+        abort(404, 'Agenda kegiatan tidak ditemukan.');
+    }
 
-        // Default nominal dari total pengeluaran riil jika ada, atau total biaya SPPD
-        $nominalDefault = $sppd->totalPengeluaranRiil() > 0
-            ? $sppd->totalPengeluaranRiil()
-            : $sppd->totalBiaya();
+    /**
+     * Redirect kembali ke halaman pengeluaran riil.
+     */
+    private function redirectToIndex(Request $request, ?Agenda $agenda, mixed $sppd, string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('agenda.pengeluaran.index', $agenda)
+            ->with('success', $message);
+    }
 
-        return view('kuitansi.create', [
-            'sppd' => $sppd,
+    /**
+     * Tampilkan formulir pembuatan kuitansi pembayaran.
+     */
+    public function create(Request $request): View
+    {
+        [$agenda, $sppd] = $this->resolveTarget($request);
+        Gate::authorize('create', [Kuitansi::class, $agenda]);
+
+        $agenda->loadMissing(['user', 'kegiatan', 'kecamatan', 'pengeluaranRiil']);
+        $nominalDefault = $agenda->totalPengeluaranRiil();
+        $penerimaDefault = $agenda->user?->name ?? '';
+        $keteranganDefault = 'Biaya Pelaksanaan ' . ($agenda->kegiatan?->nama ?? 'Kegiatan') . ' ke ' . $agenda->tujuanLabel();
+
+        return view('pegawai.kuitansi.create', [
+            'agenda' => $agenda,
+            'sppd' => null,
             'nominalDefault' => $nominalDefault,
-            'penerimaDefault' => $sppd->pegawai?->name ?? '',
-            'keteranganDefault' => 'Biaya Perjalanan Dinas '.$sppd->maksud_perjalanan.' ke '.$sppd->kota_tujuan,
+            'penerimaDefault' => $penerimaDefault,
+            'keteranganDefault' => $keteranganDefault,
         ]);
     }
 
     /**
      * Simpan data kuitansi pembayaran baru.
      */
-    public function store(StoreKuitansiRequest $request, Sppd $sppd): RedirectResponse
+    public function store(StoreKuitansiRequest $request): RedirectResponse
     {
-        Gate::authorize('create', [Kuitansi::class, $sppd]);
+        [$agenda, $sppd] = $this->resolveTarget($request);
+        $target = $agenda ?: $sppd;
+        Gate::authorize('create', [Kuitansi::class, $target]);
 
         $validated = $request->validated();
         $nominal = (float) $validated['nominal'];
         $terbilang = ! empty($validated['terbilang']) ? $validated['terbilang'] : Terbilang::make($nominal);
 
         /** @var Kuitansi $kuitansi */
-        $kuitansi = $sppd->kuitansi()->create([
+        $kuitansi = $target->kuitansi()->create([
+            'agenda_id' => $agenda?->id,
             'nomor_kuitansi' => $validated['nomor_kuitansi'] ?? null,
             'tanggal' => $validated['tanggal'],
             'penerima' => $validated['penerima'],
@@ -77,22 +111,21 @@ class KuitansiController extends Controller
             $kuitansi->toArray(),
         );
 
-        return redirect()
-            ->route('sppd.pengeluaran.index', $sppd)
-            ->with('success', 'Kuitansi pembayaran berhasil dibuat.');
+        return $this->redirectToIndex($request, $agenda, $sppd, 'Kuitansi pembayaran berhasil dibuat.');
     }
 
     /**
      * Tampilkan pratinjau detail kuitansi pembayaran.
      */
-    public function show(Sppd $sppd, Kuitansi $kuitansi): View
+    public function show(Request $request, $param, Kuitansi $kuitansi): View
     {
-        abort_unless((int) $kuitansi->sppd_id === (int) $sppd->id, 404);
+        [$agenda, $sppd] = $this->resolveTarget($request);
         Gate::authorize('view', $kuitansi);
 
-        $sppd->loadMissing(['pegawai', 'pejabatPemberiTugas']);
+        $kuitansi->loadMissing(['agenda.user', 'pembuat']);
 
-        return view('kuitansi.show', [
+        return view('pegawai.kuitansi.show', [
+            'agenda' => $agenda,
             'sppd' => $sppd,
             'kuitansi' => $kuitansi,
         ]);
@@ -101,12 +134,13 @@ class KuitansiController extends Controller
     /**
      * Tampilkan formulir edit kuitansi pembayaran.
      */
-    public function edit(Sppd $sppd, Kuitansi $kuitansi): View
+    public function edit(Request $request, $param, Kuitansi $kuitansi): View
     {
-        abort_unless((int) $kuitansi->sppd_id === (int) $sppd->id, 404);
+        [$agenda, $sppd] = $this->resolveTarget($request);
         Gate::authorize('update', $kuitansi);
 
-        return view('kuitansi.edit', [
+        return view('pegawai.kuitansi.edit', [
+            'agenda' => $agenda,
             'sppd' => $sppd,
             'kuitansi' => $kuitansi,
         ]);
@@ -115,9 +149,9 @@ class KuitansiController extends Controller
     /**
      * Perbarui data kuitansi pembayaran.
      */
-    public function update(UpdateKuitansiRequest $request, Sppd $sppd, Kuitansi $kuitansi): RedirectResponse
+    public function update(UpdateKuitansiRequest $request, $param, Kuitansi $kuitansi): RedirectResponse
     {
-        abort_unless((int) $kuitansi->sppd_id === (int) $sppd->id, 404);
+        [$agenda, $sppd] = $this->resolveTarget($request);
         Gate::authorize('update', $kuitansi);
 
         $validated = $request->validated();
@@ -142,17 +176,15 @@ class KuitansiController extends Controller
             $kuitansi->fresh()->toArray(),
         );
 
-        return redirect()
-            ->route('sppd.pengeluaran.index', $sppd)
-            ->with('success', 'Kuitansi pembayaran berhasil diperbarui.');
+        return $this->redirectToIndex($request, $agenda, $sppd, 'Kuitansi pembayaran berhasil diperbarui.');
     }
 
     /**
      * Hapus kuitansi pembayaran.
      */
-    public function destroy(Sppd $sppd, Kuitansi $kuitansi): RedirectResponse
+    public function destroy(Request $request, $param, Kuitansi $kuitansi): RedirectResponse
     {
-        abort_unless((int) $kuitansi->sppd_id === (int) $sppd->id, 404);
+        [$agenda, $sppd] = $this->resolveTarget($request);
         Gate::authorize('delete', $kuitansi);
 
         $nilaiLama = $kuitansi->toArray();
@@ -166,21 +198,18 @@ class KuitansiController extends Controller
             null,
         );
 
-        return redirect()
-            ->route('sppd.pengeluaran.index', $sppd)
-            ->with('success', 'Kuitansi pembayaran berhasil dihapus.');
+        return $this->redirectToIndex($request, $agenda, $sppd, 'Kuitansi pembayaran berhasil dihapus.');
     }
 
     /**
      * Unduh berkas Word dokumen kuitansi resmi.
      */
-    public function unduhWord(Sppd $sppd, Kuitansi $kuitansi): BinaryFileResponse
+    public function unduhWord(Request $request, $param, Kuitansi $kuitansi): BinaryFileResponse
     {
-        abort_unless((int) $kuitansi->sppd_id === (int) $sppd->id, 404);
         Gate::authorize('view', $kuitansi);
 
-        $filePath = $this->wordService->generateKuitansi($kuitansi);
-        $fileName = 'Kuitansi_SPPD_'.Str::slug($kuitansi->nomor_kuitansi ?: (string) $kuitansi->id).'.docx';
+        $filePath = $this->wordService->generateWord($kuitansi);
+        $fileName = 'Kuitansi_' . Str::slug($kuitansi->nomor_kuitansi ?: (string) $kuitansi->id) . '.docx';
 
         $this->auditLogger->catat(
             'kuitansi',
@@ -196,9 +225,8 @@ class KuitansiController extends Controller
     /**
      * Unduh berkas PDF dokumen kuitansi resmi.
      */
-    public function unduhPdf(Sppd $sppd, Kuitansi $kuitansi, PdfExportService $pdfService): Response
+    public function unduhPdf(Request $request, $param, Kuitansi $kuitansi, PdfExportService $pdfService): Response
     {
-        abort_unless((int) $kuitansi->sppd_id === (int) $sppd->id, 404);
         Gate::authorize('view', $kuitansi);
 
         $this->auditLogger->catat(

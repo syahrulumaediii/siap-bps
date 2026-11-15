@@ -6,7 +6,7 @@
             eyebrow="Akses / Audit"
         />
 
-        <section class="sikat-card overflow-hidden">
+        <section class="siap-card overflow-hidden">
             <div class="border-b border-slate-100 p-4 sm:p-5">
                 <form method="GET" action="{{ route('admin.audit.index') }}" class="grid gap-3 lg:grid-cols-6 lg:items-end">
                     <div>
@@ -45,9 +45,8 @@
                         <x-text-input id="sampai" name="sampai" type="date" class="mt-2" :value="$sampai" />
                     </div>
                     <div class="flex gap-2">
-                        <button type="submit" class="sikat-btn-primary flex-1 justify-center">Terapkan</button>
                         @if ($modul !== '' || $aksi !== '' || $userId > 0 || $dari !== null || $sampai !== null)
-                            <a href="{{ route('admin.audit.index') }}" class="sikat-btn-secondary">Reset</a>
+                            <a href="{{ route('admin.audit.index') }}" class="siap-btn-secondary">Reset</a>
                         @endif
                     </div>
                 </form>
@@ -75,7 +74,7 @@
                                     <td class="whitespace-nowrap px-5 py-3 text-xs text-slate-500">{{ $item->created_at?->translatedFormat('d M Y, H:i:s') }}</td>
                                     <td class="px-5 py-3 text-xs text-slate-700">{{ $item->user?->name ?? 'Sistem' }}<br><span class="text-[10px] text-slate-400">{{ $item->user?->nip }}</span></td>
                                     <td class="px-5 py-3 text-xs font-semibold text-slate-700">{{ $item->modul }}</td>
-                                    <td class="px-5 py-3"><span class="sikat-badge bg-slate-100 text-slate-600">{{ $item->aksi }}</span></td>
+                                    <td class="px-5 py-3"><span class="siap-badge bg-slate-100 text-slate-600">{{ $item->aksi }}</span></td>
                                     <td class="px-5 py-3 text-xs text-slate-500">
                                         {{ class_basename((string) $item->model_type) }}
                                         @if ($item->model_id)

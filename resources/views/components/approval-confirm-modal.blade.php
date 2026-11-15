@@ -4,9 +4,9 @@
     'title' => 'Konfirmasi Tindakan',
     'message' => 'Apakah Anda yakin ingin memproses tindakan persetujuan ini?',
     'triggerLabel' => 'Tindakan',
-    'triggerClass' => 'sikat-btn-primary',
+    'triggerClass' => 'siap-btn-primary',
     'confirmLabel' => 'Konfirmasi',
-    'confirmClass' => 'sikat-btn-primary',
+    'confirmClass' => 'siap-btn-primary',
     'icon' => 'check',
     'requireNote' => false,
     'noteLabel' => 'Catatan',
@@ -82,7 +82,7 @@
                     <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                         <button
                             type="button"
-                            class="sikat-btn-secondary"
+                            class="siap-btn-secondary"
                             x-on:click="open = false"
                         >Batal</button>
 

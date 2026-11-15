@@ -22,7 +22,7 @@ class AdminSeederTest extends TestCase
 
         $admin = User::query()->where('nip', AdminSeeder::NIP)->firstOrFail();
 
-        $this->assertSame('Administrator SiKAT', $admin->name);
+        $this->assertSame('Administrator SIAP-BPS', $admin->name);
         $this->assertSame(Role::Admin, $admin->role);
         $this->assertTrue($admin->is_active);
         $this->assertNotSame(AdminSeeder::PASSWORD, $admin->getRawOriginal('password'));

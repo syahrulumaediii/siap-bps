@@ -37,48 +37,48 @@
 
         {{-- Statistik Verifikasi (KPI Cards) --}}
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div class="sikat-card p-4">
+            <div class="siap-card p-4">
                 <div class="flex items-start justify-between gap-2">
                     <span class="grid h-9 w-9 place-items-center rounded-xl bg-slate-100 text-slate-600 ring-1 ring-slate-200">
                         <x-icon name="clipboard-list" class="h-4 w-4" />
                     </span>
-                    <span class="sikat-badge bg-slate-100 text-slate-600 text-[10px]">Total Item</span>
+                    <span class="siap-badge bg-slate-100 text-slate-600 text-[10px]">Total Item</span>
                 </div>
                 <p class="mt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Pengeluaran Dicatat</p>
                 <p class="mt-1 text-2xl font-extrabold text-slate-900">{{ number_format($stats['total']) }}</p>
                 <span class="mt-1 block text-[11px] text-slate-400">Seluruh item perjalanan dinas</span>
             </div>
 
-            <div class="sikat-card border-l-4 border-l-blue-500 p-4">
+            <div class="siap-card border-l-4 border-l-blue-500 p-4">
                 <div class="flex items-start justify-between gap-2">
                     <span class="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100">
                         <x-icon name="clock" class="h-4 w-4" />
                     </span>
-                    <span class="sikat-badge bg-blue-50 text-blue-700 text-[10px] font-semibold">Antrean</span>
+                    <span class="siap-badge bg-blue-50 text-blue-700 text-[10px] font-semibold">Antrean</span>
                 </div>
                 <p class="mt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Menunggu Verifikasi</p>
                 <p class="mt-1 text-2xl font-extrabold text-blue-700">{{ number_format($stats['diajukan']) }}</p>
                 <span class="mt-1 block text-[11px] font-medium text-blue-600">Perlu diperiksa oleh {{ $roleLabel }}</span>
             </div>
 
-            <div class="sikat-card border-l-4 border-l-amber-500 p-4">
+            <div class="siap-card border-l-4 border-l-amber-500 p-4">
                 <div class="flex items-start justify-between gap-2">
                     <span class="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100">
                         <x-icon name="refresh-cw" class="h-4 w-4" />
                     </span>
-                    <span class="sikat-badge bg-amber-50 text-amber-700 text-[10px] font-semibold">Perbaikan</span>
+                    <span class="siap-badge bg-amber-50 text-amber-700 text-[10px] font-semibold">Perbaikan</span>
                 </div>
                 <p class="mt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Perlu Revisi / Ditolak</p>
                 <p class="mt-1 text-2xl font-extrabold text-amber-700">{{ number_format($stats['revisi']) }} <span class="text-xs font-medium text-slate-400">/ {{ number_format($stats['ditolak'] ?? 0) }} ditolak</span></p>
                 <span class="mt-1 block text-[11px] font-medium text-amber-600">Menunggu tindak lanjut pegawai</span>
             </div>
 
-            <div class="sikat-card border-l-4 border-l-emerald-500 p-4">
+            <div class="siap-card border-l-4 border-l-emerald-500 p-4">
                 <div class="flex items-start justify-between gap-2">
                     <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">
                         <x-icon name="shield-check" class="h-4 w-4" />
                     </span>
-                    <span class="sikat-badge bg-emerald-50 text-emerald-700 text-[10px] font-semibold">{{ number_format($stats['diverifikasi']) }} Disetujui</span>
+                    <span class="siap-badge bg-emerald-50 text-emerald-700 text-[10px] font-semibold">{{ number_format($stats['diverifikasi']) }} Disetujui</span>
                 </div>
                 <p class="mt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Nominal Diverifikasi</p>
                 <p class="mt-1 text-2xl font-extrabold text-emerald-700">Rp {{ number_format($stats['total_nominal_diverifikasi'], 0, ',', '.') }}</p>
@@ -87,7 +87,7 @@
         </div>
 
         {{-- Filter & Pencarian --}}
-        <div class="sikat-card p-4 sm:p-5">
+        <div class="siap-card p-4 sm:p-5">
             <form action="{{ route('panel.pengeluaran.verifikasi') }}" method="GET" class="space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-1.5">
@@ -125,7 +125,7 @@
 
                     <div>
                         <label class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">Pegawai Pelaksana</label>
-                        <select name="pegawai_id" class="sikat-input w-full text-xs py-2" onchange="this.form.submit()">
+                        <select name="pegawai_id" class="siap-input w-full text-xs py-2" onchange="this.form.submit()">
                             <option value="">Semua Pegawai</option>
                             @foreach ($pegawaiList as $p)
                                 <option value="{{ $p->id }}" @selected((string) $pegawaiId === (string) $p->id)>{{ $p->name }}</option>
@@ -135,7 +135,7 @@
 
                     <div>
                         <label class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">Jenis Pengeluaran</label>
-                        <select name="jenis" class="sikat-input w-full text-xs py-2" onchange="this.form.submit()">
+                        <select name="jenis" class="siap-input w-full text-xs py-2" onchange="this.form.submit()">
                             <option value="">Semua Jenis</option>
                             @foreach ($jenisOptions as $j)
                                 <option value="{{ $j }}" @selected($jenisAktif === $j)>{{ $j }}</option>
@@ -151,12 +151,8 @@
                                 name="search"
                                 value="{{ $search }}"
                                 placeholder="Cari uraian, nomor surat tugas, tujuan, atau nama pegawai..."
-                                class="sikat-input w-full text-xs py-2"
+                                class="siap-input w-full text-xs py-2"
                             >
-                            <button type="submit" class="sikat-btn-primary text-xs py-2 px-4 shrink-0">
-                                <x-icon name="search" class="h-3.5 w-3.5" />
-                                <span>Cari</span>
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -164,7 +160,7 @@
         </div>
 
         {{-- Tabel Antrean Verifikasi --}}
-        <section class="sikat-card overflow-hidden">
+        <section class="siap-card overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200 text-left text-xs text-slate-600">
                     <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -180,16 +176,26 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100 bg-white">
                         @forelse ($pengeluaranList as $item)
+                            @php
+                                $itemAgenda = $item->agenda;
+                                $pelaksana = $itemAgenda?->user;
+                                $nomorSurat = $itemAgenda?->no_surat_tugas ?: 'Agenda #'.$itemAgenda?->id;
+                                $tujuan = $itemAgenda?->tujuanLabel() ?? '—';
+                                $docUrl = $itemAgenda ? route('agenda.show', $itemAgenda) : '#';
+                                $verifUrl = $itemAgenda ? route('agenda.pengeluaran.verifikasi', [$itemAgenda, $item]) : '#';
+                                $indexUrl = $itemAgenda ? route('agenda.pengeluaran.index', $itemAgenda) : '#';
+                                $buktiUrl = fn ($b) => $itemAgenda ? route('agenda.pengeluaran.bukti.download', [$itemAgenda, $item, $b]) : '#';
+                            @endphp
                             <tr class="transition hover:bg-slate-50/75">
                                 <td class="whitespace-nowrap py-4 pl-6 pr-3 font-semibold text-slate-800">
                                     {{ $item->tanggal_pengeluaran->translatedFormat('d M Y') }}
                                 </td>
                                 <td class="px-3 py-4">
-                                    <a href="{{ route('sppd.show', $item->sppd) }}" class="font-mono font-bold text-brand-700 hover:underline">
-                                        {{ $item->sppd->nomor_surat_tugas ?: 'SPPD #'.$item->sppd->id }}
+                                    <a href="{{ $docUrl }}" class="font-mono font-bold text-brand-700 hover:underline">
+                                        {{ $nomorSurat }}
                                     </a>
-                                    <div class="mt-0.5 text-xs font-semibold text-slate-900">{{ $item->sppd->pegawai?->name ?? '—' }}</div>
-                                    <div class="text-[11px] text-slate-400">Tujuan: {{ $item->sppd->kota_tujuan }}</div>
+                                    <div class="mt-0.5 text-xs font-semibold text-slate-900">{{ $pelaksana?->name ?? '—' }}</div>
+                                    <div class="text-[11px] text-slate-400">Tujuan: {{ $tujuan }}</div>
                                 </td>
                                 <td class="px-3 py-4">
                                     <span class="inline-flex rounded-lg bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
@@ -209,7 +215,7 @@
                                     @if ($item->bukti->isNotEmpty())
                                         <div class="flex flex-col gap-1">
                                             @foreach ($item->bukti as $b)
-                                                <a href="{{ route('sppd.pengeluaran.bukti.download', [$item->sppd, $item, $b]) }}"
+                                                <a href="{{ $buktiUrl($b) }}"
                                                    class="inline-flex items-center gap-1.5 text-[11px] font-medium text-brand-600 hover:text-brand-800 hover:underline">
                                                     <x-icon name="{{ $b->isPdf() ? 'file-text' : 'image' }}" class="h-3.5 w-3.5 shrink-0" />
                                                     <span class="max-w-[130px] truncate">{{ $b->nama_file }}</span>
@@ -244,7 +250,7 @@
                                         @can('verify', $item)
                                             {{-- 1-Click Setujui Langsung jika belum diverifikasi --}}
                                             @if ($item->status_verifikasi !== 'diverifikasi')
-                                                <form action="{{ route('sppd.pengeluaran.verifikasi', [$item->sppd, $item]) }}" method="POST" class="inline">
+                                                <form action="{{ $verifUrl }}" method="POST" class="inline">
                                                     @csrf
                                                     <input type="hidden" name="status_verifikasi" value="diverifikasi">
                                                     <button
@@ -285,16 +291,16 @@
                                                                 <div class="min-w-0 flex-1">
                                                                     <h3 class="text-base font-bold text-slate-950">Keputusan Verifikasi Pengeluaran</h3>
                                                                     <p class="mt-0.5 text-xs text-slate-500">
-                                                                        {{ $item->sppd->pegawai?->name ?? 'Pegawai' }} &bull; {{ $item->uraian }} ({{ $item->nominalFormatted() }})
+                                                                        {{ $pelaksana?->name ?? 'Pegawai' }} &bull; {{ $item->uraian }} ({{ $item->nominalFormatted() }})
                                                                     </p>
                                                                 </div>
                                                             </div>
 
-                                                            <form action="{{ route('sppd.pengeluaran.verifikasi', [$item->sppd, $item]) }}" method="POST" class="mt-4 space-y-4">
+                                                            <form action="{{ $verifUrl }}" method="POST" class="mt-4 space-y-4">
                                                                 @csrf
                                                                 <div>
                                                                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700">Keputusan Verifikasi</label>
-                                                                    <select name="status_verifikasi" required class="sikat-input mt-1.5 w-full text-xs">
+                                                                    <select name="status_verifikasi" required class="siap-input mt-1.5 w-full text-xs">
                                                                         <option value="diverifikasi" @selected($item->status_verifikasi === 'diverifikasi')>✓ Setujui (Diverifikasi)</option>
                                                                         <option value="revisi" @selected($item->status_verifikasi === 'revisi')>↻ Minta Revisi Pegawai</option>
                                                                         <option value="ditolak" @selected($item->status_verifikasi === 'ditolak')>✕ Tolak Pengeluaran</option>
@@ -308,14 +314,14 @@
                                                                     <textarea
                                                                         name="catatan_verifikator"
                                                                         rows="3"
-                                                                        class="sikat-input mt-1.5 w-full text-xs"
+                                                                        class="siap-input mt-1.5 w-full text-xs"
                                                                         placeholder="Tuliskan catatan verifikasi, alasan revisi, atau penolakan..."
                                                                     >{{ $item->catatan_verifikator }}</textarea>
                                                                 </div>
 
                                                                 <div class="flex justify-end gap-2 pt-2">
-                                                                    <button type="button" @click="openModal = false" class="sikat-btn-secondary text-xs">Batal</button>
-                                                                    <button type="submit" class="sikat-btn-primary text-xs">
+                                                                    <button type="button" @click="openModal = false" class="siap-btn-secondary text-xs">Batal</button>
+                                                                    <button type="submit" class="siap-btn-primary text-xs">
                                                                         <x-icon name="check" class="h-3.5 w-3.5" />
                                                                         <span>Simpan Keputusan</span>
                                                                     </button>
@@ -328,9 +334,9 @@
                                         @endcan
 
                                         <a
-                                            href="{{ route('sppd.pengeluaran.index', $item->sppd) }}"
+                                            href="{{ $indexUrl }}"
                                             class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
-                                            title="Buka Daftar Pengeluaran SPPD"
+                                            title="Buka Daftar Pengeluaran"
                                         >
                                             <span>Detail</span>
                                             <x-icon name="arrow-right" class="h-3 w-3" />

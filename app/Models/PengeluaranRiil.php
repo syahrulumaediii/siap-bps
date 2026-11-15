@@ -51,7 +51,7 @@ class PengeluaranRiil extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'sppd_id',
+        'agenda_id',
         'tanggal_pengeluaran',
         'jenis_pengeluaran',
         'uraian',
@@ -79,13 +79,13 @@ class PengeluaranRiil extends Model
     }
 
     /**
-     * Relasi ke SPPD.
+     * Relasi ke Agenda kegiatan.
      *
-     * @return BelongsTo<Sppd, $this>
+     * @return BelongsTo<Agenda, $this>
      */
-    public function sppd(): BelongsTo
+    public function agenda(): BelongsTo
     {
-        return $this->belongsTo(Sppd::class, 'sppd_id');
+        return $this->belongsTo(Agenda::class, 'agenda_id');
     }
 
     /**

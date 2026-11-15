@@ -205,7 +205,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <a
                                 :href="agendaCreateUrl"
-                                class="sikat-btn-primary py-2 px-3 text-xs"
+                                class="siap-btn-primary py-2 px-3 text-xs"
                             >
                                 <x-icon name="plus" class="h-3.5 w-3.5" />
                                 <span>Tambah Agenda</span>
@@ -214,7 +214,7 @@
                             <template x-if="isAdmin && cutiCreateUrl">
                                 <a
                                     :href="cutiCreateUrl"
-                                    class="sikat-btn-secondary py-2 px-3 text-xs"
+                                    class="siap-btn-secondary py-2 px-3 text-xs"
                                 >
                                     <x-icon name="calendar-off" class="h-3.5 w-3.5" />
                                     <span>Tambah Cuti</span>
@@ -224,7 +224,7 @@
 
                         <button
                             type="button"
-                            class="sikat-btn-secondary py-2 px-3 text-xs"
+                            class="siap-btn-secondary py-2 px-3 text-xs"
                             x-on:click="tutup()"
                         >
                             Tutup
@@ -305,7 +305,7 @@
                     <div class="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 sm:px-6">
                         <button
                             type="button"
-                            class="sikat-btn-secondary py-2 px-3 text-xs"
+                            class="siap-btn-secondary py-2 px-3 text-xs"
                             x-on:click="kembaliKeDaftar()"
                         >
                             <x-icon name="arrow-left" class="h-3.5 w-3.5" />
@@ -316,7 +316,7 @@
                             <template x-if="selectedItem?.detail_url">
                                 <a
                                     :href="selectedItem.detail_url"
-                                    class="sikat-btn-primary py-2 px-3.5 text-xs"
+                                    class="siap-btn-primary py-2 px-3.5 text-xs"
                                 >
                                     <span>Buka Halaman Agenda</span>
                                     <x-icon name="arrow-right" class="h-3.5 w-3.5" />
@@ -391,7 +391,7 @@
                     <div class="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 sm:px-6">
                         <button
                             type="button"
-                            class="sikat-btn-secondary py-2 px-3 text-xs"
+                            class="siap-btn-secondary py-2 px-3 text-xs"
                             x-on:click="totalEvents > 0 ? kembaliKeDaftar() : tutup()"
                         >
                             <x-icon name="arrow-left" class="h-3.5 w-3.5" />
@@ -401,7 +401,7 @@
                         <template x-if="selectedItem?.edit_url">
                             <a
                                 :href="selectedItem.edit_url"
-                                class="sikat-btn-primary py-2 px-3.5 text-xs"
+                                class="siap-btn-primary py-2 px-3.5 text-xs"
                             >
                                 <x-icon name="pencil" class="h-3.5 w-3.5" />
                                 <span>Ubah Cuti</span>

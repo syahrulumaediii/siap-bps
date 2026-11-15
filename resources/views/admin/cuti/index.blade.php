@@ -6,14 +6,14 @@
             eyebrow="Data Cuti"
         >
             <x-slot name="actions">
-                <a href="{{ route('admin.cuti.create') }}" class="sikat-btn-primary">
+                <a href="{{ route('admin.cuti.create') }}" class="siap-btn-primary">
                     <x-icon name="plus" class="h-4 w-4" />
                     Tambah Cuti
                 </a>
             </x-slot>
         </x-page-header>
 
-        <section class="sikat-card overflow-hidden">
+        <section class="siap-card overflow-hidden">
             <div class="border-b border-slate-100 p-4 sm:p-5">
                 <form method="GET" action="{{ route('admin.cuti.index') }}" class="flex flex-col gap-3 2xl:flex-row 2xl:items-end">
                     <div class="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -55,12 +55,8 @@
                     </div>
 
                     <div class="flex shrink-0 gap-2">
-                        <button type="submit" class="sikat-btn-primary">
-                            <x-icon name="filter" class="h-4 w-4" />
-                            Terapkan
-                        </button>
                         @if ($search !== '' || $jenisCuti !== '' || $bulan > 0 || $tahun > 0)
-                            <a href="{{ route('admin.cuti.index') }}" class="sikat-btn-secondary" title="Atur ulang filter">
+                            <a href="{{ route('admin.cuti.index') }}" class="siap-btn-secondary" title="Atur ulang filter">
                                 <x-icon name="refresh-cw" class="h-4 w-4" />
                                 Reset
                             </a>
@@ -76,12 +72,12 @@
                     icon="calendar-off"
                 >
                     @if ($search === '' && $jenisCuti === '' && $bulan === 0 && $tahun === 0)
-                        <a href="{{ route('admin.cuti.create') }}" class="sikat-btn-primary">
+                        <a href="{{ route('admin.cuti.create') }}" class="siap-btn-primary">
                             <x-icon name="plus" class="h-4 w-4" />
                             Tambah Cuti
                         </a>
                     @else
-                        <a href="{{ route('admin.cuti.index') }}" class="sikat-btn-secondary">Atur Ulang Filter</a>
+                        <a href="{{ route('admin.cuti.index') }}" class="siap-btn-secondary">Atur Ulang Filter</a>
                     @endif
                 </x-empty-state>
             @else
@@ -105,22 +101,17 @@
                             @foreach ($cuti as $item)
                                 <tr class="transition hover:bg-slate-50/60">
                                     <td class="whitespace-nowrap px-4 py-4 text-xs text-slate-400">{{ $cuti->firstItem() + $loop->index }}</td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex min-w-[190px] items-center gap-2.5">
-                                            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-[10px] font-bold text-slate-600">
-                                                {{ $item->user->initials() }}
-                                            </span>
-                                            <span class="max-w-[180px] truncate text-xs font-semibold text-slate-800">{{ $item->user->name }}</span>
-                                        </div>
+                                    <td class="px-4 py-3.5">
+                                        <span class="block max-w-[190px] truncate text-xs font-semibold text-slate-800" title="{{ $item->user->name }}">{{ $item->user->name }}</span>
                                     </td>
-                                    <td class="whitespace-nowrap px-4 py-4 font-mono text-[11px] text-slate-600">{{ $item->user->nip }}</td>
-                                    <td class="whitespace-nowrap px-4 py-4">
-                                        <span class="sikat-badge bg-brand-50 text-brand-700">{{ $item->jenis_cuti }}</span>
+                                    <td class="whitespace-nowrap px-4 py-3.5 font-mono text-[11px] text-slate-600">{{ $item->user->nip }}</td>
+                                    <td class="whitespace-nowrap px-4 py-3.5">
+                                        <span class="siap-badge bg-brand-50 text-brand-700">{{ $item->jenis_cuti }}</span>
                                     </td>
-                                    <td class="whitespace-nowrap px-4 py-4 text-xs font-medium text-slate-700">{{ $item->tanggal_mulai->translatedFormat('d F Y') }}</td>
-                                    <td class="whitespace-nowrap px-4 py-4 text-xs font-medium text-slate-700">{{ $item->tanggal_selesai->translatedFormat('d F Y') }}</td>
+                                    <td class="whitespace-nowrap px-4 py-3.5 text-xs font-medium text-slate-700">{{ $item->tanggal_mulai->translatedFormat('d M Y') }}</td>
+                                    <td class="whitespace-nowrap px-4 py-3.5 text-xs font-medium text-slate-700">{{ $item->tanggal_selesai->translatedFormat('d M Y') }}</td>
                                     <td class="whitespace-nowrap px-4 py-4">
-                                        <span class="sikat-badge bg-slate-100 text-slate-600">{{ $item->durasiHari() }} hari</span>
+                                        <span class="siap-badge bg-slate-100 text-slate-600">{{ $item->durasiHari() }} hari</span>
                                     </td>
                                     <td class="max-w-[230px] px-4 py-4 text-xs leading-5 text-slate-500" title="{{ $item->keterangan }}">
                                         <span class="line-clamp-2">{{ $item->keterangan ?: '—' }}</span>

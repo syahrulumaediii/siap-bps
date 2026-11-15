@@ -20,8 +20,8 @@ class DashboardController extends Controller
             return redirect()->route('admin.dashboard');
         }
 
-        if ($request->user()->isPanelUser()) {
-            return redirect()->route('panel.dashboard');
+        if ($request->user()->isPimpinan() || $request->user()->isPanelUser()) {
+            return redirect()->route('pimpinan.dashboard');
         }
 
         $user = $request->user();
@@ -59,7 +59,7 @@ class DashboardController extends Controller
                 ->get()
             : collect();
 
-        return view('dashboard.index', [
+        return view('pegawai.dashboard.index', [
             'user' => $user,
             'today' => now(),
             'greeting' => $this->greeting(),

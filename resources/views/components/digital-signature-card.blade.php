@@ -12,12 +12,12 @@
     $isValid = $latestSignature ? $latestSignature->isValid() : false;
 @endphp
 
-<section class="sikat-card overflow-hidden" x-data="{ openSignModal: false }">
-    <div class="sikat-card-header flex items-center justify-between flex-wrap gap-3">
+<section class="siap-card overflow-hidden" x-data="{ openSignModal: false }">
+    <div class="siap-card-header flex items-center justify-between flex-wrap gap-3">
         <div>
             <div class="flex items-center gap-2">
                 <x-icon name="check-circle" class="h-5 w-5 text-indigo-600" />
-                <h2 class="sikat-section-title">Tanda Tangan Digital Dokumen</h2>
+                <h2 class="siap-section-title">Tanda Tangan Digital Dokumen</h2>
             </div>
             <p class="mt-1 text-xs text-slate-500">Status otorisasi, penandatanganan elektronik, dan verifikasi keabsahan dokumen.</p>
         </div>
@@ -63,7 +63,7 @@
                             {{ $latestSignature->signed_at->translatedFormat('d F Y, H:i') }} WIB
                         </p>
                         <p class="text-[11px] text-slate-500 font-mono">
-                            Metode: {{ $latestSignature->metode === 'provider' ? 'Provider Resmi' : 'Internal SiKAT' }}
+                            Metode: {{ $latestSignature->metode === 'provider' ? 'Provider Resmi' : 'Internal SIAP-BPS' }}
                         </p>
                     </div>
                 </div>
@@ -104,7 +104,7 @@
                 <button
                     type="button"
                     @click="openSignModal = true"
-                    class="sikat-btn-primary bg-indigo-600 hover:bg-indigo-700"
+                    class="siap-btn-primary bg-indigo-600 hover:bg-indigo-700"
                 >
                     <x-icon name="pencil" class="h-4 w-4" />
                     Tandatangani Dokumen
@@ -165,7 +165,7 @@
                         <div class="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 flex items-start gap-2.5">
                             <x-icon name="alert-triangle" class="h-4 w-4 shrink-0 text-amber-700 mt-0.5" />
                             <div class="leading-relaxed">
-                                <strong>Pemberitahuan:</strong> Tanda tangan ini merupakan tanda tangan digital internal sistem aplikasi SiKAT BPS Kabupaten Cirebon dan belum merupakan tanda tangan tersertifikasi BSrE/Kominfo.
+                                <strong>Pemberitahuan:</strong> Tanda tangan ini merupakan tanda tangan digital internal sistem aplikasi SIAP-BPS Kabupaten Cirebon dan belum merupakan tanda tangan tersertifikasi BSrE/Kominfo.
                             </div>
                         </div>
 
@@ -176,7 +176,7 @@
                                     type="text"
                                     value="{{ $user->name }} (NIP: {{ $user->nip ?: '-' }})"
                                     readonly
-                                    class="sikat-input bg-slate-100 text-slate-600 cursor-not-allowed"
+                                    class="siap-input bg-slate-100 text-slate-600 cursor-not-allowed"
                                 />
                             </div>
 
@@ -187,7 +187,7 @@
                                     name="jabatan"
                                     value="{{ $user->jabatan ?: 'Pejabat Penandatangan BPS Kabupaten Cirebon' }}"
                                     required
-                                    class="sikat-input"
+                                    class="siap-input"
                                 />
                             </div>
 
@@ -197,7 +197,7 @@
                                     type="text"
                                     name="peran"
                                     value="{{ $user->role->label() }}"
-                                    class="sikat-input"
+                                    class="siap-input"
                                 />
                             </div>
 
@@ -206,7 +206,7 @@
                                 <textarea
                                     name="catatan"
                                     rows="2"
-                                    class="sikat-input"
+                                    class="siap-input"
                                     placeholder="Catatan pengesahan (opsional)..."
                                 ></textarea>
                             </div>
@@ -220,7 +220,7 @@
                                     name="password"
                                     required
                                     placeholder="Masukkan password akun untuk otorisasi tanda tangan..."
-                                    class="sikat-input"
+                                    class="siap-input"
                                     autocomplete="current-password"
                                 />
                                 <span class="text-[11px] text-slate-500 mt-1 block">
@@ -233,13 +233,13 @@
                             <button
                                 type="button"
                                 @click="openSignModal = false"
-                                class="sikat-btn-secondary"
+                                class="siap-btn-secondary"
                             >
                                 Batal
                             </button>
                             <button
                                 type="submit"
-                                class="sikat-btn-primary bg-indigo-600 hover:bg-indigo-700"
+                                class="siap-btn-primary bg-indigo-600 hover:bg-indigo-700"
                             >
                                 <x-icon name="check" class="h-4 w-4" />
                                 Konfirmasi & Tandatangani

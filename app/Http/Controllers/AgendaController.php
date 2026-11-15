@@ -67,7 +67,7 @@ class AgendaController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('agenda.index', [
+        return view('pegawai.agenda.index', [
             'agenda' => $agenda,
             'search' => $search,
             'bulan' => $bulan,
@@ -85,7 +85,7 @@ class AgendaController extends Controller
     {
         Gate::authorize('create', Agenda::class);
 
-        return view('agenda.create', [
+        return view('pegawai.agenda.create', [
             ...$this->agendaFormOptions(false),
             ...$this->agendaFormPrefill($request, false),
         ]);
@@ -116,7 +116,7 @@ class AgendaController extends Controller
 
         $this->muatRelasiAgenda($agenda);
 
-        return view('agenda.show', [
+        return view('pegawai.agenda.show', [
             'agenda' => $agenda,
             'isAdmin' => false,
         ]);
@@ -131,7 +131,7 @@ class AgendaController extends Controller
 
         $agenda->loadMissing('dokumentasi');
 
-        return view('agenda.edit', [
+        return view('pegawai.agenda.edit', [
             ...$this->agendaFormOptions(false),
             'agenda' => $agenda,
         ]);
@@ -171,6 +171,8 @@ class AgendaController extends Controller
      */
     private function muatRelasiAgenda(Agenda $agenda): void
     {
+        $agenda->pastikanPengeluaranDanKuitansiTersinkron();
+
         $agenda->loadMissing([
             'user.tim',
             'kegiatan.tim',
@@ -179,6 +181,8 @@ class AgendaController extends Controller
             'kecamatan',
             'createdBy',
             'dokumentasi',
+            'pengeluaranRiil',
+            'kuitansi',
         ]);
     }
 

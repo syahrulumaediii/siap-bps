@@ -50,19 +50,19 @@
             eyebrow="Rekap / Per Periode"
         >
             <x-slot name="actions">
-                <a href="{{ $urlWord }}" class="sikat-btn-secondary">
+                <a href="{{ $urlWord }}" class="siap-btn-secondary">
                     <x-icon name="download" class="h-4 w-4" />
                     Unduh Word
                 </a>
-                <a href="{{ $urlPdf }}" class="sikat-btn-secondary text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100">
+                <a href="{{ $urlPdf }}" class="siap-btn-secondary text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100">
                     <x-icon name="download" class="h-4 w-4 text-rose-600" />
                     PDF (Landscape)
                 </a>
-                <a href="{{ $urlExcel }}" class="sikat-btn-secondary text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100">
+                <a href="{{ $urlExcel }}" class="siap-btn-secondary text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100">
                     <x-icon name="file-text" class="h-4 w-4 text-emerald-600" />
                     Excel
                 </a>
-                <span class="sikat-badge bg-brand-50 text-brand-700 ring-1 ring-brand-100">{{ $periode['label'] }}</span>
+                <span class="siap-badge bg-brand-50 text-brand-700 ring-1 ring-brand-100">{{ $periode['label'] }}</span>
             </x-slot>
         </x-page-header>
 
@@ -79,10 +79,10 @@
 
         @include('admin.rekap.partials.ringkasan', ['items' => $kartuRingkasan])
 
-        <section class="sikat-card overflow-hidden">
-            <div class="sikat-card-header">
+        <section class="siap-card overflow-hidden">
+            <div class="siap-card-header">
                 <div>
-                    <h2 class="sikat-section-title">Matriks Jadwal {{ $periode['label'] }}</h2>
+                    <h2 class="siap-section-title">Matriks Jadwal {{ $periode['label'] }}</h2>
                     <p class="mt-1 text-xs text-slate-500">
                         Menampilkan seluruh pegawai aktif pada filter. Gulir horizontal untuk melihat seluruh tanggal.
                     </p>
@@ -165,10 +165,10 @@
                                         </td>
                                     @endforeach
                                     <td class="matriks-total px-3 py-3 text-center">
-                                        <span class="sikat-badge bg-emerald-50 text-emerald-700">{{ $row['total_hari_agenda'] }} hari</span>
+                                        <span class="siap-badge bg-emerald-50 text-emerald-700">{{ $row['total_hari_agenda'] }} hari</span>
                                     </td>
                                     <td class="matriks-total px-3 py-3 text-center">
-                                        <span class="sikat-badge bg-slate-100 text-slate-600">{{ $row['total_hari_cuti'] }} hari</span>
+                                        <span class="siap-badge bg-slate-100 text-slate-600">{{ $row['total_hari_cuti'] }} hari</span>
                                     </td>
                                 </tr>
                             @endforeach

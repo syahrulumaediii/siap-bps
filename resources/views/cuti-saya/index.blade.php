@@ -6,7 +6,7 @@
             eyebrow="Cuti Saya"
         >
             <x-slot name="actions">
-                <a href="{{ route('cuti-saya.create') }}" class="sikat-btn-primary">
+                <a href="{{ route('cuti-saya.create') }}" class="siap-btn-primary">
                     <x-icon name="plus" class="h-4 w-4" />
                     Ajukan Cuti
                 </a>
@@ -22,7 +22,7 @@
             </p>
         </div>
 
-        <section class="sikat-card overflow-hidden">
+        <section class="siap-card overflow-hidden">
             <div class="border-b border-slate-100 p-4 sm:p-5">
                 <form method="GET" action="{{ route('cuti-saya.index') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
                     <div class="grid flex-1 gap-3 sm:grid-cols-3">
@@ -54,12 +54,8 @@
                     </div>
 
                     <div class="flex gap-2">
-                        <button type="submit" class="sikat-btn-primary">
-                            <x-icon name="filter" class="h-4 w-4" />
-                            Terapkan
-                        </button>
                         @if ($bulan > 0 || $tahun > 0 || $status !== '')
-                            <a href="{{ route('cuti-saya.index') }}" class="sikat-btn-secondary" title="Atur ulang filter">
+                            <a href="{{ route('cuti-saya.index') }}" class="siap-btn-secondary" title="Atur ulang filter">
                                 <x-icon name="refresh-cw" class="h-4 w-4" />
                                 Reset
                             </a>
@@ -74,7 +70,7 @@
                     description="{{ $bulan > 0 || $tahun > 0 || $status !== '' ? 'Tidak ada permohonan cuti yang cocok dengan filter yang dipilih.' : 'Klik tombol Ajukan Cuti untuk mengirim permohonan cuti baru.' }}"
                     icon="calendar-off"
                 >
-                    <a href="{{ route('cuti-saya.create') }}" class="sikat-btn-primary mt-2">
+                    <a href="{{ route('cuti-saya.create') }}" class="siap-btn-primary mt-2">
                         <x-icon name="plus" class="h-4 w-4" />
                         Ajukan Cuti Sekarang
                     </a>
@@ -107,7 +103,7 @@
                                         {{ $item->tanggalLabel() }}
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4">
-                                        <span class="sikat-badge bg-brand-50 text-brand-700">{{ $item->durasiHari() }} hari</span>
+                                        <span class="siap-badge bg-brand-50 text-brand-700">{{ $item->durasiHari() }} hari</span>
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4">
                                         @if ($item->isMenunggu())

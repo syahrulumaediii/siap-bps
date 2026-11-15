@@ -73,14 +73,14 @@
                         </p>
                     </div>
                 </div>
-                <a href="{{ route('profile.edit') }}#kata-sandi" class="sikat-btn shrink-0 self-start border border-amber-300 bg-white px-4 py-2.5 text-amber-800 shadow-sm hover:bg-amber-100 focus-visible:ring-amber-400/30 sm:self-auto">
+                <a href="{{ route('profile.edit') }}#kata-sandi" class="siap-btn shrink-0 self-start border border-amber-300 bg-white px-4 py-2.5 text-amber-800 shadow-sm hover:bg-amber-100 focus-visible:ring-amber-400/30 sm:self-auto">
                     Ubah Kata Sandi Awal
                     <x-icon name="arrow-right" class="h-4 w-4" />
                 </a>
             </div>
         @endif
 
-        {{-- Header Utama Hero Kendali Admin SiKAT --}}
+        {{-- Header Utama Hero Kendali Admin SIAP-BPS --}}
         <section class="relative overflow-hidden rounded-3xl bg-[#0b1730] shadow-xl shadow-slate-950/10">
             <div class="hero-pattern absolute inset-0 opacity-30" aria-hidden="true"></div>
             <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brand-500/30 blur-3xl" aria-hidden="true"></div>
@@ -90,7 +90,7 @@
                 <div class="max-w-2xl">
                     <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-100">
                         <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                        Pusat Kendali SiKAT &middot; Admin
+                        Pusat Kendali SIAP-BPS &middot; Admin
                     </div>
 
                     <h1 class="mt-4 text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">
@@ -112,24 +112,13 @@
                     </div>
                 </div>
 
-                {{-- Tombol Aksi Langsung pada Banner --}}
-                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                    <x-feature-guide-button module="dashboard" />
-                    <a href="{{ route('admin.kalender.index') }}" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur transition hover:bg-white/20">
-                        <x-icon name="calendar-days" class="h-4 w-4 text-blue-200" />
-                        Kalender Agenda
-                    </a>
-                    <a href="{{ route('admin.agenda.create') }}" class="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-brand-500/30 transition hover:bg-brand-600">
-                        <x-icon name="plus" class="h-4 w-4" />
-                        Tambah Agenda
-                    </a>
-                </div>
+
             </div>
         </section>
 
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
             @foreach ($statistikOperasional as $item)
-                <a href="{{ route($item['route']) }}" class="sikat-card group p-4 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg">
+                <a href="{{ route($item['route']) }}" class="siap-card group p-4 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg">
                     <div class="flex items-start justify-between gap-2">
                         <span class="grid h-9 w-9 place-items-center rounded-xl ring-1 {{ $item['accent'] }}">
                             <x-icon :name="$item['icon']" class="h-4 w-4" />
@@ -157,21 +146,17 @@
                         @endforeach
                     </x-select-input>
                 </div>
-                <button type="submit" class="sikat-btn-secondary">
-                    <x-icon name="refresh-cw" class="h-4 w-4" />
-                    Tampilkan
-                </button>
             </form>
         </div>
 
         <div class="grid gap-6 xl:grid-cols-2">
-            <section class="sikat-card overflow-hidden">
-                <div class="sikat-card-header">
+            <section class="siap-card overflow-hidden">
+                <div class="siap-card-header">
                     <div>
-                        <h2 class="sikat-section-title">Agenda per Bulan</h2>
+                        <h2 class="siap-section-title">Agenda per Bulan</h2>
                         <p class="mt-1 text-xs text-slate-500">Januari sampai Desember selalu ditampilkan.</p>
                     </div>
-                    <span class="sikat-badge bg-slate-100 text-slate-600">{{ array_sum(array_column($grafikAgendaPerBulan, 'jumlah')) }} agenda</span>
+                    <span class="siap-badge bg-slate-100 text-slate-600">{{ array_sum(array_column($grafikAgendaPerBulan, 'jumlah')) }} agenda</span>
                 </div>
 
                 <div class="p-5 sm:p-6">
@@ -193,10 +178,10 @@
                 </div>
             </section>
 
-            <section class="sikat-card overflow-hidden">
-                <div class="sikat-card-header">
+            <section class="siap-card overflow-hidden">
+                <div class="siap-card-header">
                     <div>
-                        <h2 class="sikat-section-title">Agenda per Tim</h2>
+                        <h2 class="siap-section-title">Agenda per Tim</h2>
                         <p class="mt-1 text-xs text-slate-500">Berdasarkan tim dari kegiatan, termasuk tim tanpa agenda.</p>
                     </div>
                     <a href="{{ route('admin.tim.index') }}" class="text-[11px] font-semibold text-brand-600 hover:text-brand-700">Kelola tim</a>
@@ -232,10 +217,10 @@
         </div>
 
         <div class="grid gap-6 xl:grid-cols-2">
-            <section class="sikat-card overflow-hidden">
-                <div class="sikat-card-header">
+            <section class="siap-card overflow-hidden">
+                <div class="siap-card-header">
                     <div>
-                        <h2 class="sikat-section-title">5 agenda terdekat</h2>
+                        <h2 class="siap-section-title">5 agenda terdekat</h2>
                         <p class="mt-1 text-xs text-slate-500">Agenda aktif dan yang akan datang.</p>
                     </div>
                     <a href="{{ route('admin.agenda.index') }}" class="text-[11px] font-semibold text-brand-600 hover:text-brand-700">Lihat semua</a>
@@ -285,10 +270,10 @@
                 @endif
             </section>
 
-            <section class="sikat-card overflow-hidden">
-                <div class="sikat-card-header">
+            <section class="siap-card overflow-hidden">
+                <div class="siap-card-header">
                     <div>
-                        <h2 class="sikat-section-title">5 cuti terdekat</h2>
+                        <h2 class="siap-section-title">5 cuti terdekat</h2>
                         <p class="mt-1 text-xs text-slate-500">Cuti pegawai yang sedang atau akan berlangsung.</p>
                     </div>
                     <a href="{{ route('admin.cuti.index') }}" class="text-[11px] font-semibold text-brand-600 hover:text-brand-700">Lihat semua</a>
@@ -319,7 +304,7 @@
                                         <td class="px-5 py-3 text-xs font-semibold text-slate-800">{{ $item->user->name }}</td>
                                         <td class="whitespace-nowrap px-3 py-3 text-[11px] text-slate-600">{{ $item->jenis_cuti }}</td>
                                         <td class="whitespace-nowrap px-3 py-3 text-[11px] text-slate-500">{{ $item->tanggalLabel() }}</td>
-                                        <td class="whitespace-nowrap px-3 py-3"><span class="sikat-badge bg-slate-100 text-slate-600">{{ $item->durasiHari() }} hari</span></td>
+                                        <td class="whitespace-nowrap px-3 py-3"><span class="siap-badge bg-slate-100 text-slate-600">{{ $item->durasiHari() }} hari</span></td>
                                         <td class="px-5 py-3 text-right">
                                             <a href="{{ route('admin.cuti.edit', $item) }}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 hover:text-brand-700">
                                                 Edit
@@ -335,10 +320,10 @@
             </section>
         </div>
 
-        <section class="sikat-card overflow-hidden">
-            <div class="sikat-card-header">
+        <section class="siap-card overflow-hidden">
+            <div class="siap-card-header">
                 <div>
-                    <h2 class="sikat-section-title">5 agenda terbaru tanpa laporan</h2>
+                    <h2 class="siap-section-title">5 agenda terbaru tanpa laporan</h2>
                     <p class="mt-1 text-xs text-slate-500">Agenda yang perlu segera dilengkapi laporannya.</p>
                 </div>
                 <a href="{{ route('admin.agenda.index', ['status_laporan' => 'belum']) }}" class="text-[11px] font-semibold text-brand-600 hover:text-brand-700">Lihat semua</a>
@@ -392,7 +377,7 @@
 
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ($statistikMaster as $item)
-                <a href="{{ route($item['route']) }}" class="sikat-card group flex items-center gap-3 p-4 transition hover:border-brand-200">
+                <a href="{{ route($item['route']) }}" class="siap-card group flex items-center gap-3 p-4 transition hover:border-brand-200">
                     <span class="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-500">
                         <x-icon :name="$item['icon']" class="h-4 w-4" />
                     </span>
@@ -406,10 +391,10 @@
         </div>
 
         <div class="grid gap-6 xl:grid-cols-2">
-            <section class="sikat-card overflow-hidden">
-                <div class="sikat-card-header">
+            <section class="siap-card overflow-hidden">
+                <div class="siap-card-header">
                     <div>
-                        <h2 class="sikat-section-title">Pegawai terbaru</h2>
+                        <h2 class="siap-section-title">Pegawai terbaru</h2>
                         <p class="mt-1 text-xs text-slate-500">5 akun pegawai yang terakhir ditambahkan.</p>
                     </div>
                     <a href="{{ route('admin.pegawai.index') }}" class="text-[11px] font-semibold text-brand-600 hover:text-brand-700">Lihat semua</a>
@@ -433,10 +418,10 @@
                 </ul>
             </section>
 
-            <section class="sikat-card overflow-hidden">
-                <div class="sikat-card-header">
+            <section class="siap-card overflow-hidden">
+                <div class="siap-card-header">
                     <div>
-                        <h2 class="sikat-section-title">Kegiatan terbaru</h2>
+                        <h2 class="siap-section-title">Kegiatan terbaru</h2>
                         <p class="mt-1 text-xs text-slate-500">5 kegiatan yang terakhir ditambahkan.</p>
                     </div>
                     <a href="{{ route('admin.kegiatan.index') }}" class="text-[11px] font-semibold text-brand-600 hover:text-brand-700">Lihat semua</a>

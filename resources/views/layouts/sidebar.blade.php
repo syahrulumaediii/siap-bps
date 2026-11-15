@@ -1,9 +1,6 @@
 @php
     $pengguna = auth()->user();
     $adalahAdmin = $pengguna->isAdmin();
-    $sppdDiajukanCount = ($adalahAdmin || $pengguna->isSuperAdmin())
-        ? \App\Models\Sppd::query()->where('status', \App\Enums\ApprovalStatus::Diajukan)->count()
-        : 0;
     $cutiPendingCount = 0;
     if ($pengguna->isKepalaTim()) {
         $cutiPendingCount = \App\Models\Cuti::query()
@@ -26,7 +23,6 @@
                 ['label' => 'Dashboard', 'icon' => 'layout-dashboard', 'route' => 'admin.dashboard'],
                 ['label' => 'Kalender Agenda', 'icon' => 'calendar-days', 'route' => 'admin.kalender.index', 'active' => 'admin.kalender.*'],
                 ['label' => 'Manajemen Agenda', 'icon' => 'clipboard-list', 'route' => 'admin.agenda.index', 'active' => 'admin.agenda.*'],
-                ['label' => 'SPPD', 'icon' => 'file-text', 'route' => 'sppd.index', 'active' => 'sppd.*', 'badge' => $sppdDiajukanCount > 0 ? $sppdDiajukanCount : null],
                 ['label' => 'Data Cuti', 'icon' => 'calendar-off', 'route' => 'admin.cuti.index', 'active' => 'admin.cuti.*'],
                 [
                     'label' => 'Rekap',
@@ -50,22 +46,20 @@
                 ['label' => 'Jenis Kepentingan', 'icon' => 'tag', 'route' => 'admin.jenis-kepentingan.index', 'active' => 'admin.jenis-kepentingan.*'],
             ],
             'Operasional' => [
-                ['label' => 'Verifikasi Pengeluaran', 'icon' => 'currency-dollar', 'route' => 'panel.pengeluaran.verifikasi', 'active' => 'panel.pengeluaran.*'],
+                ['label' => 'Verifikasi Pengeluaran', 'icon' => 'currency-dollar', 'route' => 'pimpinan.pengeluaran.verifikasi', 'active' => 'pimpinan.pengeluaran.*'],
                 ['label' => 'Pengaturan Laporan', 'icon' => 'shield-check', 'route' => 'admin.pengaturan-laporan.edit', 'active' => 'admin.pengaturan-laporan.*'],
-                ['label' => 'Template Laporan', 'icon' => 'file-text', 'route' => 'admin.template-laporan.index', 'active' => 'admin.template-laporan.*'],
                 ['label' => 'Notifikasi', 'icon' => 'bell', 'route' => 'notifications.index', 'active' => 'notifications.*'],
                 ['label' => 'Info Panduan', 'icon' => 'info', 'route' => 'panduan.index', 'active' => 'panduan.*'],
             ],
         ]
-        : ($pengguna->isPanelUser()
+        : ($pengguna->isPimpinan() || $pengguna->isPanelUser()
             ? [
                 'Menu Utama' => array_values(array_filter([
-                    ['label' => 'Dashboard', 'icon' => 'layout-dashboard', 'route' => 'panel.dashboard'],
-                    ['label' => 'Persetujuan Agenda & SPPD', 'icon' => 'clipboard-list', 'route' => 'panel.persetujuan.index', 'active' => 'panel.persetujuan.*'],
+                    ['label' => 'Dashboard', 'icon' => 'layout-dashboard', 'route' => 'pimpinan.dashboard'],
+                    ['label' => 'Persetujuan Agenda', 'icon' => 'clipboard-list', 'route' => 'pimpinan.persetujuan.index', 'active' => 'pimpinan.persetujuan.*'],
                     ['label' => 'Persetujuan Cuti', 'icon' => 'calendar-off', 'route' => 'persetujuan-cuti.index', 'active' => 'persetujuan-cuti.*', 'badge' => $cutiPendingCount > 0 ? $cutiPendingCount : null],
-                    ['label' => 'Daftar SPPD', 'icon' => 'file-text', 'route' => 'sppd.index', 'active' => 'sppd.*'],
                     $pengguna->can('pengeluaran.verify')
-                        ? ['label' => 'Verifikasi Pengeluaran', 'icon' => 'currency-dollar', 'route' => 'panel.pengeluaran.verifikasi', 'active' => 'panel.pengeluaran.*']
+                        ? ['label' => 'Verifikasi Pengeluaran', 'icon' => 'currency-dollar', 'route' => 'pimpinan.pengeluaran.verifikasi', 'active' => 'pimpinan.pengeluaran.*']
                         : null,
                     ['label' => 'Notifikasi', 'icon' => 'bell', 'route' => 'notifications.index', 'active' => 'notifications.*'],
                     ['label' => 'Tracking SPJ', 'icon' => 'chart-bar', 'url' => $trackingSpjUrl, 'is_external' => true, 'target' => '_blank'],
@@ -93,7 +87,6 @@
                     'Menu Personal' => [
                         ['label' => 'Kalender Saya', 'icon' => 'calendar-days', 'route' => 'kalender.index', 'active' => 'kalender.*'],
                         ['label' => 'Agenda Saya', 'icon' => 'clipboard-list', 'route' => 'agenda.index', 'active' => 'agenda.*'],
-                        ['label' => 'SPPD Saya', 'icon' => 'file-text', 'route' => 'sppd.index', 'active' => 'sppd.*'],
                         ['label' => 'Cuti Saya', 'icon' => 'calendar-off', 'route' => 'cuti-saya.index', 'active' => 'cuti-saya.*'],
                         ['label' => 'Tracking SPJ', 'icon' => 'chart-bar', 'url' => $trackingSpjUrl, 'is_external' => true, 'target' => '_blank'],
                         ['label' => 'Notifikasi', 'icon' => 'bell', 'route' => 'notifications.index', 'active' => 'notifications.*'],
@@ -105,7 +98,6 @@
                         ['label' => 'Dashboard', 'icon' => 'layout-dashboard', 'route' => 'dashboard'],
                         ['label' => 'Kalender Saya', 'icon' => 'calendar-days', 'route' => 'kalender.index', 'active' => 'kalender.*'],
                         ['label' => 'Agenda Saya', 'icon' => 'clipboard-list', 'route' => 'agenda.index', 'active' => 'agenda.*'],
-                        ['label' => 'SPPD Saya', 'icon' => 'file-text', 'route' => 'sppd.index', 'active' => 'sppd.*'],
                         ['label' => 'Cuti Saya', 'icon' => 'calendar-off', 'route' => 'cuti-saya.index', 'active' => 'cuti-saya.*'],
                         ['label' => 'Tracking SPJ', 'icon' => 'chart-bar', 'url' => $trackingSpjUrl, 'is_external' => true, 'target' => '_blank'],
                         ['label' => 'Notifikasi', 'icon' => 'bell', 'route' => 'notifications.index', 'active' => 'notifications.*'],
@@ -136,7 +128,7 @@
     id="sidebar"
     class="fixed inset-y-0 left-0 z-[60] flex w-72 transform flex-col overflow-hidden bg-[#0b1730] text-white shadow-2xl shadow-slate-950/30 transition-transform duration-300 ease-in-out lg:translate-x-0"
     x-bind:class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-    aria-label="Navigasi utama SiKAT"
+    aria-label="Navigasi utama SIAP-BPS"
 >
     <div class="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-br from-brand-500/25 via-brand-700/10 to-transparent blur-2xl" aria-hidden="true"></div>
 
@@ -260,19 +252,6 @@
                 </div>
             </div>
         @endforeach
-
-        <div class="mt-7 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4">
-            <div class="flex items-center justify-between gap-3">
-                <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Progres aplikasi</span>
-                <span class="text-[10px] font-semibold text-blue-200">Tahap 6 / 7</span>
-            </div>
-            <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
-                <div class="h-full w-[85.71%] rounded-full bg-gradient-to-r from-brand-400 to-emerald-400"></div>
-            </div>
-            <p class="mt-2.5 text-[11px] leading-4 text-slate-400">
-                Laporan Word dan pengaturan template telah aktif untuk administrator.
-            </p>
-        </div>
         
     </nav>
 

@@ -67,7 +67,7 @@ class CutiStatusNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject("[SiKAT BPS] Data Cuti Pegawai Telah {$this->aksi}")
+            ->subject("[SIAP-BPS] Data Cuti Pegawai Telah {$this->aksi}")
             ->greeting("Yth. {$notifiable->name},")
             ->line("Informasi pengajuan/pencatatan cuti Anda telah **{$this->aksi}**.")
             ->line("**Jenis Cuti:** {$this->jenisCuti}")
@@ -84,7 +84,7 @@ class CutiStatusNotification extends Notification
     {
         $url = route('cuti-saya.index');
 
-        $msg = "*SiKAT BPS Kabupaten Cirebon*\n";
+        $msg = "*SIAP-BPS Kabupaten Cirebon*\n";
         $msg .= "Yth. {$notifiable->name},\n\n";
         $msg .= "Data cuti *{$this->jenisCuti}* Anda telah {$this->aksi}.\n";
         $msg .= "Periode: {$this->tanggalMulai} s.d. {$this->tanggalSelesai}\n";

@@ -73,7 +73,7 @@
                         <div class="sm:col-span-2">
                             <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Jenis Cuti</p>
                             <p class="mt-1">
-                                <span class="sikat-badge bg-slate-100 text-slate-700" x-text="cuti.jenis_cuti || '—'"></span>
+                                <span class="siap-badge bg-slate-100 text-slate-700" x-text="cuti.jenis_cuti || '—'"></span>
                             </p>
                         </div>
 
@@ -111,13 +111,13 @@
                 </div>
 
                 <div class="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-6">
-                    <button type="button" class="sikat-btn-secondary" x-on:click="tutup()">Tutup</button>
+                    <button type="button" class="siap-btn-secondary" x-on:click="tutup()">Tutup</button>
 
                     @if ($isAdmin)
                         <a
                             x-bind:href="cuti.edit_url"
                             x-show="cuti.edit_url"
-                            class="sikat-btn-primary"
+                            class="siap-btn-primary"
                         >
                             <x-icon name="pencil" class="h-4 w-4" />
                             Ubah Cuti

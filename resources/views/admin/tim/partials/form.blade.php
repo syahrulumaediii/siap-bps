@@ -23,10 +23,10 @@
 
     <x-form-errors />
 
-    <section class="sikat-card">
-        <div class="sikat-card-header">
+    <section class="siap-card">
+        <div class="siap-card-header">
             <div>
-                <h2 class="sikat-section-title">Informasi Tim</h2>
+                <h2 class="siap-section-title">Informasi Tim</h2>
                 <p class="mt-1 text-xs text-slate-500">Isi identitas dasar tim dan tunjuk Kepala Tim. Kolom bertanda <span class="text-red-500">*</span> wajib diisi.</p>
             </div>
             <span class="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-600">
@@ -104,8 +104,8 @@
         </div>
 
         <div class="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/50 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
-            <a href="{{ route('admin.tim.index') }}" class="sikat-btn-secondary">Batal</a>
-            <button type="submit" class="sikat-btn-primary">
+            <a href="{{ route('admin.tim.index') }}" class="siap-btn-secondary">Batal</a>
+            <button type="submit" class="siap-btn-primary">
                 <x-icon name="check" class="h-4 w-4" />
                 {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Tim' }}
             </button>

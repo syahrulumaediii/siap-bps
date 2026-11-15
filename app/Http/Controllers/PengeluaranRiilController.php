@@ -6,16 +6,17 @@ use App\Exports\PengeluaranRiilExport;
 use App\Http\Requests\StorePengeluaranRiilRequest;
 use App\Http\Requests\UpdatePengeluaranRiilRequest;
 use App\Http\Requests\VerifikasiPengeluaranRequest;
+use App\Models\Agenda;
 use App\Models\BuktiPengeluaran;
+use App\Models\Kuitansi;
 use App\Models\PengeluaranRiil;
-use App\Models\Sppd;
 use App\Services\AuditLogger;
 use App\Services\PdfExportService;
 use App\Services\PengeluaranRiilWordService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -27,7 +28,6 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
-
 class PengeluaranRiilController extends Controller
 {
     public function __construct(
@@ -36,37 +36,81 @@ class PengeluaranRiilController extends Controller
     ) {}
 
     /**
-     * Tampilkan daftar pengeluaran riil dan kuitansi pada SPPD.
+     * Resolusi target konteks: Agenda.
+     *
+     * @return array{0: Agenda, 1: null}
      */
-    public function index(Sppd $sppd): View
+    private function resolveTarget(Request $request): array
     {
-        Gate::authorize('viewAny', [PengeluaranRiil::class, $sppd]);
+        $routeAgenda = $request->route('agenda');
+        if ($routeAgenda instanceof Agenda) {
+            return [$routeAgenda, null];
+        }
+        if (! empty($routeAgenda)) {
+            /** @var Agenda $agenda */
+            $agenda = Agenda::findOrFail($routeAgenda);
+            return [$agenda, null];
+        }
 
-        $sppd->loadMissing([
-            'pegawai',
-            'agenda',
-            'biaya',
-            'pengeluaranRiil.bukti',
-            'pengeluaranRiil.pembuat',
-            'pengeluaranRiil.verifikator',
-            'kuitansi.pembuat',
+        abort(404, 'Agenda kegiatan tidak ditemukan.');
+    }
+
+    /**
+     * Redirect kembali ke halaman daftar pengeluaran riil.
+     */
+    private function redirectToIndex(Request $request, ?Agenda $agenda, mixed $sppd, string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('agenda.pengeluaran.index', $agenda)
+            ->with('success', $message);
+    }
+
+    /**
+     * Tampilkan daftar pengeluaran riil dan kuitansi pada Agenda.
+     */
+    public function index(Request $request): View
+    {
+        [$agenda, $sppd] = $this->resolveTarget($request);
+        Gate::authorize('viewAny', [PengeluaranRiil::class, $agenda]);
+
+        $agenda->pastikanPengeluaranDanKuitansiTersinkron();
+        $agenda->loadMissing([
+            'user',
+            'kegiatan',
+            'kecamatan',
         ]);
 
-        return view('pengeluaran.index', [
-            'sppd' => $sppd,
-            'pengeluaranRiil' => $sppd->pengeluaranRiil->sortBy('tanggal_pengeluaran'),
-            'kuitansiList' => $sppd->kuitansi->sortByDesc('tanggal'),
+        $pengeluaranRiil = PengeluaranRiil::query()
+            ->with(['bukti', 'pembuat', 'verifikator'])
+            ->where('agenda_id', $agenda->id)
+            ->get()
+            ->sortBy('tanggal_pengeluaran');
+
+        $kuitansiList = Kuitansi::query()
+            ->with(['pembuat'])
+            ->where('agenda_id', $agenda->id)
+            ->get()
+            ->sortByDesc('tanggal');
+
+        return view('pegawai.pengeluaran.index', [
+            'agenda' => $agenda,
+            'sppd' => null,
+            'pengeluaranRiil' => $pengeluaranRiil,
+            'kuitansiList' => $kuitansiList,
         ]);
     }
 
     /**
      * Tampilkan formulir penambahan pengeluaran riil baru.
      */
-    public function create(Sppd $sppd): View
+    public function create(Request $request): View
     {
-        Gate::authorize('create', [PengeluaranRiil::class, $sppd]);
+        [$agenda, $sppd] = $this->resolveTarget($request);
+        $target = $agenda ?: $sppd;
+        Gate::authorize('create', [PengeluaranRiil::class, $target]);
 
-        return view('pengeluaran.create', [
+        return view('pegawai.pengeluaran.create', [
+            'agenda' => $agenda,
             'sppd' => $sppd,
             'jenisPengeluaranOptions' => PengeluaranRiil::JENIS_PENGELUARAN,
         ]);
@@ -75,9 +119,11 @@ class PengeluaranRiilController extends Controller
     /**
      * Simpan data pengeluaran riil baru beserta bukti file privat.
      */
-    public function store(StorePengeluaranRiilRequest $request, Sppd $sppd): RedirectResponse
+    public function store(StorePengeluaranRiilRequest $request): RedirectResponse
     {
-        Gate::authorize('create', [PengeluaranRiil::class, $sppd]);
+        [$agenda, $sppd] = $this->resolveTarget($request);
+        $target = $agenda ?: $sppd;
+        Gate::authorize('create', [PengeluaranRiil::class, $target]);
 
         $validated = $request->validated();
         $files = array_values($request->file('bukti', []));
@@ -87,9 +133,10 @@ class PengeluaranRiilController extends Controller
         $isAdmin = $user->isAdmin() || $user->isSuperAdmin();
 
         try {
-            DB::transaction(function () use ($sppd, $validated, $files, $isAdmin, &$storedPaths): void {
+            DB::transaction(function () use ($agenda, $sppd, $target, $validated, $files, $isAdmin, &$storedPaths): void {
                 /** @var PengeluaranRiil $pengeluaran */
-                $pengeluaran = $sppd->pengeluaranRiil()->create([
+                $pengeluaran = $target->pengeluaranRiil()->create([
+                    'agenda_id' => $agenda?->id,
                     'tanggal_pengeluaran' => $validated['tanggal_pengeluaran'],
                     'jenis_pengeluaran' => $validated['jenis_pengeluaran'],
                     'uraian' => $validated['uraian'],
@@ -97,11 +144,13 @@ class PengeluaranRiilController extends Controller
                     'lokasi' => $validated['lokasi'] ?? null,
                     'status_verifikasi' => $isAdmin
                         ? PengeluaranRiil::STATUS_DIVERIFIKASI
-                        : PengeluaranRiil::STATUS_DIAJUKAN,
+                        : PengeluaranRiil::STATUS_DRAFT,
                     'verified_by' => $isAdmin ? Auth::id() : null,
                     'verified_at' => $isAdmin ? now() : null,
                     'created_by' => Auth::id(),
                 ]);
+
+                $folderSub = $agenda ? 'agenda_' . $agenda->id : 'sppd_' . ($sppd?->id ?? '1');
 
                 foreach ($files as $file) {
                     $mime = $file->getMimeType() ?? 'application/octet-stream';
@@ -114,7 +163,7 @@ class PengeluaranRiilController extends Controller
 
                     $namaSimpan = (string) Str::uuid() . '.' . $ekstensi;
                     $path = $file->storeAs(
-                        'bukti_pengeluaran/' . $sppd->id,
+                        'bukti_pengeluaran/' . $folderSub,
                         $namaSimpan,
                         'dokumentasi'
                     );
@@ -149,22 +198,25 @@ class PengeluaranRiilController extends Controller
             throw $e;
         }
 
-        return redirect()
-            ->route('sppd.pengeluaran.index', $sppd)
-            ->with('success', 'Pengeluaran riil berhasil dicatat.');
+        if ($agenda) {
+            app(\App\Services\AgendaPengeluaranSyncService::class)->sinkronkanNominalKuitansi($agenda);
+        }
+
+        return $this->redirectToIndex($request, $agenda, $sppd, 'Pengeluaran riil berhasil dicatat.');
     }
 
     /**
      * Tampilkan formulir edit pengeluaran riil.
      */
-    public function edit(Sppd $sppd, PengeluaranRiil $pengeluaran): View
+    public function edit(Request $request, $param, PengeluaranRiil $pengeluaran): View
     {
-        abort_unless((int) $pengeluaran->sppd_id === (int) $sppd->id, 404);
+        [$agenda, $sppd] = $this->resolveTarget($request);
         Gate::authorize('update', $pengeluaran);
 
         $pengeluaran->loadMissing('bukti');
 
-        return view('pengeluaran.edit', [
+        return view('pegawai.pengeluaran.edit', [
+            'agenda' => $agenda,
             'sppd' => $sppd,
             'pengeluaran' => $pengeluaran,
             'jenisPengeluaranOptions' => PengeluaranRiil::JENIS_PENGELUARAN,
@@ -174,9 +226,9 @@ class PengeluaranRiilController extends Controller
     /**
      * Perbarui data pengeluaran riil dan tambahkan file bukti baru jika ada.
      */
-    public function update(UpdatePengeluaranRiilRequest $request, Sppd $sppd, PengeluaranRiil $pengeluaran): RedirectResponse
+    public function update(UpdatePengeluaranRiilRequest $request, $param, PengeluaranRiil $pengeluaran): RedirectResponse
     {
-        abort_unless((int) $pengeluaran->sppd_id === (int) $sppd->id, 404);
+        [$agenda, $sppd] = $this->resolveTarget($request);
         Gate::authorize('update', $pengeluaran);
 
         $validated = $request->validated();
@@ -188,7 +240,7 @@ class PengeluaranRiilController extends Controller
         $isAdmin = $user->isAdmin() || $user->isSuperAdmin();
 
         try {
-            DB::transaction(function () use ($pengeluaran, $sppd, $validated, $files, $nilaiLama, $isAdmin, &$storedPaths): void {
+            DB::transaction(function () use ($pengeluaran, $agenda, $sppd, $validated, $files, $nilaiLama, $isAdmin, &$storedPaths): void {
                 $statusVerifikasi = $pengeluaran->status_verifikasi;
                 if (! $isAdmin && in_array($pengeluaran->status_verifikasi, [
                     PengeluaranRiil::STATUS_DRAFT,
@@ -209,6 +261,8 @@ class PengeluaranRiilController extends Controller
                     'status_verifikasi' => $statusVerifikasi,
                 ]);
 
+                $folderSub = $agenda ? 'agenda_' . $agenda->id : 'sppd_' . ($sppd?->id ?? '1');
+
                 foreach ($files as $file) {
                     $mime = $file->getMimeType() ?? 'application/octet-stream';
                     $ekstensi = match ($mime) {
@@ -220,7 +274,7 @@ class PengeluaranRiilController extends Controller
 
                     $namaSimpan = (string) Str::uuid() . '.' . $ekstensi;
                     $path = $file->storeAs(
-                        'bukti_pengeluaran/' . $sppd->id,
+                        'bukti_pengeluaran/' . $folderSub,
                         $namaSimpan,
                         'dokumentasi'
                     );
@@ -255,17 +309,19 @@ class PengeluaranRiilController extends Controller
             throw $e;
         }
 
-        return redirect()
-            ->route('sppd.pengeluaran.index', $sppd)
-            ->with('success', 'Pengeluaran riil berhasil diperbarui.');
+        if ($agenda) {
+            app(\App\Services\AgendaPengeluaranSyncService::class)->sinkronkanNominalKuitansi($agenda);
+        }
+
+        return $this->redirectToIndex($request, $agenda, $sppd, 'Pengeluaran riil berhasil diperbarui.');
     }
 
     /**
      * Hapus pengeluaran riil beserta bukti fisiknya.
      */
-    public function destroy(Sppd $sppd, PengeluaranRiil $pengeluaran): RedirectResponse
+    public function destroy(Request $request, $param, PengeluaranRiil $pengeluaran): RedirectResponse
     {
-        abort_unless((int) $pengeluaran->sppd_id === (int) $sppd->id, 404);
+        [$agenda, $sppd] = $this->resolveTarget($request);
         Gate::authorize('delete', $pengeluaran);
 
         $nilaiLama = $pengeluaran->toArray();
@@ -284,17 +340,18 @@ class PengeluaranRiilController extends Controller
             null,
         );
 
-        return redirect()
-            ->route('sppd.pengeluaran.index', $sppd)
-            ->with('success', 'Pengeluaran riil berhasil dihapus.');
+        if ($agenda) {
+            app(\App\Services\AgendaPengeluaranSyncService::class)->sinkronkanNominalKuitansi($agenda);
+        }
+
+        return $this->redirectToIndex($request, $agenda, $sppd, 'Pengeluaran riil berhasil dihapus.');
     }
 
     /**
      * Verifikasi satu pengeluaran riil (setujui / revisi / tolak).
      */
-    public function verifikasi(VerifikasiPengeluaranRequest $request, Sppd $sppd, PengeluaranRiil $pengeluaran): RedirectResponse
+    public function verifikasi(VerifikasiPengeluaranRequest $request, $param, PengeluaranRiil $pengeluaran): RedirectResponse
     {
-        abort_unless((int) $pengeluaran->sppd_id === (int) $sppd->id, 404);
         Gate::authorize('verify', $pengeluaran);
 
         $validated = $request->validated();
@@ -316,7 +373,7 @@ class PengeluaranRiilController extends Controller
 
         $this->auditLogger->catat(
             'pengeluaran',
-            $aksiAudit,
+            'verifikasi',
             $pengeluaran,
             $nilaiLama,
             $pengeluaran->fresh()->toArray(),
@@ -330,9 +387,8 @@ class PengeluaranRiilController extends Controller
     /**
      * Unduh file bukti fisik pengeluaran secara privat.
      */
-    public function downloadBukti(Sppd $sppd, PengeluaranRiil $pengeluaran, BuktiPengeluaran $bukti): StreamedResponse
+    public function downloadBukti(Request $request, $param, PengeluaranRiil $pengeluaran, BuktiPengeluaran $bukti): StreamedResponse
     {
-        abort_unless((int) $pengeluaran->sppd_id === (int) $sppd->id, 404);
         abort_unless((int) $bukti->pengeluaran_riil_id === (int) $pengeluaran->id, 404);
         Gate::authorize('view', $pengeluaran);
 
@@ -356,9 +412,8 @@ class PengeluaranRiilController extends Controller
     /**
      * Hapus satu berkas bukti fisik dari pengeluaran riil.
      */
-    public function destroyBukti(Sppd $sppd, PengeluaranRiil $pengeluaran, BuktiPengeluaran $bukti): RedirectResponse
+    public function destroyBukti(Request $request, $param, PengeluaranRiil $pengeluaran, BuktiPengeluaran $bukti): RedirectResponse
     {
-        abort_unless((int) $pengeluaran->sppd_id === (int) $sppd->id, 404);
         abort_unless((int) $bukti->pengeluaran_riil_id === (int) $pengeluaran->id, 404);
         Gate::authorize('update', $pengeluaran);
 
@@ -371,19 +426,21 @@ class PengeluaranRiilController extends Controller
     }
 
     /**
-     * Unduh dokumen Word Daftar Pengeluaran Riil untuk SPPD ini.
+     * Unduh dokumen Word Daftar Pengeluaran Riil.
      */
-    public function unduhWord(Sppd $sppd): BinaryFileResponse
+    public function unduhWord(Request $request): BinaryFileResponse
     {
-        Gate::authorize('viewAny', [PengeluaranRiil::class, $sppd]);
+        [$agenda, $sppd] = $this->resolveTarget($request);
+        $target = $agenda ?: $sppd;
+        Gate::authorize('viewAny', [PengeluaranRiil::class, $target]);
 
-        $filePath = $this->wordService->generateDaftarPengeluaran($sppd);
-        $fileName = 'Daftar_Pengeluaran_Riil_SPPD_' . Str::slug($sppd->nomor_sppd ?: (string) $sppd->id) . '.docx';
+        $filePath = $this->wordService->generateDaftarPengeluaran($target);
+        $fileName = 'Daftar_Pengeluaran_Riil_' . ($agenda ? 'Agenda_' . $agenda->id : 'SPPD_' . Str::slug($sppd->nomor_sppd ?: (string) $sppd->id)) . '.docx';
 
         $this->auditLogger->catat(
             'pengeluaran',
             'unduh dokumen',
-            $sppd,
+            $target,
             null,
             ['jenis' => 'daftar_pengeluaran_riil_word'],
         );
@@ -392,32 +449,36 @@ class PengeluaranRiilController extends Controller
     }
 
     /**
-     * Unduh berkas PDF Daftar Pengeluaran Riil untuk SPPD ini.
+     * Unduh berkas PDF Daftar Pengeluaran Riil.
      */
-    public function unduhPdf(Sppd $sppd, PdfExportService $pdfService): Response
+    public function unduhPdf(Request $request, PdfExportService $pdfService): Response
     {
-        Gate::authorize('viewAny', [PengeluaranRiil::class, $sppd]);
+        [$agenda, $sppd] = $this->resolveTarget($request);
+        $target = $agenda ?: $sppd;
+        Gate::authorize('viewAny', [PengeluaranRiil::class, $target]);
 
         $this->auditLogger->catat(
             'pengeluaran',
             'unduh dokumen',
-            $sppd,
+            $target,
             null,
             ['jenis' => 'daftar_pengeluaran_riil_pdf'],
         );
 
-        return $pdfService->pengeluaranRiil($sppd);
+        return $pdfService->pengeluaranRiil($target);
     }
 
     /**
-     * Ekspor daftar pengeluaran riil SPPD ke berkas Excel.
+     * Ekspor daftar pengeluaran riil ke berkas Excel.
      */
-    public function exportExcel(Sppd $sppd): BinaryFileResponse
+    public function exportExcel(Request $request): BinaryFileResponse
     {
-        Gate::authorize('viewAny', [PengeluaranRiil::class, $sppd]);
+        [$agenda, $sppd] = $this->resolveTarget($request);
+        $target = $agenda ?: $sppd;
+        Gate::authorize('viewAny', [PengeluaranRiil::class, $target]);
 
-        $pengeluaran = $sppd->pengeluaranRiil()->oldest('tanggal_pengeluaran')->get();
-        $fileName = 'Pengeluaran_Riil_SPPD_' . Str::slug($sppd->nomor_sppd ?: (string) $sppd->id) . '.xlsx';
+        $pengeluaran = $target->pengeluaranRiil()->oldest('tanggal_pengeluaran')->get();
+        $fileName = 'Pengeluaran_Riil_' . ($agenda ? 'Agenda_' . $agenda->id : 'SPPD_' . Str::slug($sppd->nomor_sppd ?: (string) $sppd->id)) . '.xlsx';
 
         return Excel::download(new PengeluaranRiilExport($pengeluaran), $fileName);
     }

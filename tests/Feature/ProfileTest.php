@@ -30,7 +30,7 @@ class ProfileTest extends TestCase
             ->assertSee('Statistisi Ahli Muda')
             ->assertSee('III/c')
             ->assertSee('Ubah kata sandi')
-            ->assertSee('Data kepegawaian hanya dapat diubah oleh Administrator SiKAT.');
+            ->assertSee('Data kepegawaian hanya dapat diubah oleh Administrator SIAP-BPS.');
     }
 
     public function test_halaman_profil_dapat_diakses_admin(): void

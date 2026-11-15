@@ -5,7 +5,7 @@
         eyebrow="Master Data / Pegawai / Edit"
     >
         <x-slot name="actions">
-            <a href="{{ route('admin.pegawai.index') }}" class="sikat-btn-secondary">
+            <a href="{{ route('admin.pegawai.index') }}" class="siap-btn-secondary">
                 <x-icon name="arrow-left" class="h-4 w-4" />
                 Kembali
             </a>

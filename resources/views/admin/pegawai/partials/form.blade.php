@@ -23,10 +23,10 @@
         </div>
     @endif
 
-    <section class="sikat-card overflow-hidden">
-        <div class="sikat-card-header">
+    <section class="siap-card overflow-hidden">
+        <div class="siap-card-header">
             <div>
-                <h2 class="sikat-section-title">Identitas Pegawai</h2>
+                <h2 class="siap-section-title">Identitas Pegawai</h2>
                 <p class="mt-1 text-xs text-slate-500">Data kepegawaian sesuai master BPS Kabupaten Cirebon.</p>
             </div>
             <span class="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-600">
@@ -90,10 +90,10 @@
         </div>
     </section>
 
-    <section class="sikat-card overflow-hidden">
-        <div class="sikat-card-header">
+    <section class="siap-card overflow-hidden">
+        <div class="siap-card-header">
             <div>
-                <h2 class="sikat-section-title">Akses dan Penempatan</h2>
+                <h2 class="siap-section-title">Akses dan Penempatan</h2>
                 <p class="mt-1 text-xs text-slate-500">Atur tim, role, dan status akun pengguna.</p>
             </div>
             <span class="grid h-9 w-9 place-items-center rounded-xl bg-violet-50 text-violet-600">
@@ -172,10 +172,10 @@
             </div>
         </div>
     @else
-        <section class="sikat-card overflow-hidden">
-            <div class="sikat-card-header">
+        <section class="siap-card overflow-hidden">
+            <div class="siap-card-header">
                 <div>
-                    <h2 class="sikat-section-title">Kata Sandi Baru <span class="font-normal text-slate-400">(Opsional)</span></h2>
+                    <h2 class="siap-section-title">Kata Sandi Baru <span class="font-normal text-slate-400">(Opsional)</span></h2>
                     <p class="mt-1 text-xs text-slate-500">Kosongkan kedua kolom jika kata sandi tidak ingin diubah.</p>
                 </div>
                 <span class="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-600">
@@ -199,8 +199,8 @@
     @endif
 
     <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <a href="{{ route('admin.pegawai.index') }}" class="sikat-btn-secondary">Batal</a>
-        <button type="submit" class="sikat-btn-primary">
+        <a href="{{ route('admin.pegawai.index') }}" class="siap-btn-secondary">Batal</a>
+        <button type="submit" class="siap-btn-primary">
             <x-icon name="check" class="h-4 w-4" />
             {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Pegawai' }}
         </button>

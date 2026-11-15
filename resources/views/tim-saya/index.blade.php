@@ -9,7 +9,7 @@
         @forelse ($timList as $tim)
             <div class="space-y-6">
                 {{-- Kartu Profil Tim --}}
-                <div class="sikat-card overflow-hidden">
+                <div class="siap-card overflow-hidden">
                     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 p-5 sm:p-6 bg-slate-50/50">
                         <div class="flex items-center gap-3">
                             <span class="h-10 w-2 shrink-0 rounded-full" style="background-color: {{ $tim->warna }}"></span>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Verifikasi Tanda Tangan Digital - SiKAT BPS Kabupaten Cirebon</title>
+    <title>Verifikasi Tanda Tangan Digital - SIAP-BPS Kabupaten Cirebon</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen py-10 px-4 sm:px-6 lg:px-8">
@@ -16,7 +16,7 @@
             <div>
                 <h1 class="text-sm font-bold tracking-widest text-slate-500 uppercase">Badan Pusat Statistik Kabupaten Cirebon</h1>
                 <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Sertifikat Verifikasi Tanda Tangan Digital</h2>
-                <p class="text-xs text-slate-500 mt-1">Sistem Informasi Kalender Aktivitas Terpadu (SiKAT)</p>
+                <p class="text-xs text-slate-500 mt-1">Sistem Informasi Agenda Pegawai (SIAP-BPS)</p>
             </div>
         </div>
 
@@ -44,12 +44,12 @@
                             @if ($signature->isProvider())
                                 Dokumen ini telah ditandatangani dan diverifikasi secara sah melalui provider tanda tangan elektronik tersertifikasi.
                             @else
-                                Dokumen ini telah ditandatangani dan diverifikasi secara sah melalui sistem internal SiKAT BPS Kabupaten Cirebon.
+                                Dokumen ini telah ditandatangani dan diverifikasi secara sah melalui sistem internal SIAP-BPS Kabupaten Cirebon.
                             @endif
                         </p>
                         @if (! $signature->isProvider())
                             <p class="text-[11px] text-slate-500 pt-1 border-t border-emerald-200/60 mt-2">
-                                <em>Catatan: Tanda tangan digital ini adalah tanda tangan internal sistem SiKAT BPS Kabupaten Cirebon dan belum merupakan tanda tangan tersertifikasi BSrE/Kominfo.</em>
+                                <em>Catatan: Tanda tangan digital ini adalah tanda tangan internal sistem SIAP-BPS Kabupaten Cirebon dan belum merupakan tanda tangan tersertifikasi BSrE/Kominfo.</em>
                             </p>
                         @endif
                     </div>
@@ -145,7 +145,7 @@
                 <div class="sm:col-span-2 pt-2 border-t border-slate-100">
                     <dt class="font-medium text-slate-500">Metode & Algoritma</dt>
                     <dd class="mt-1 text-slate-700">
-                        {{ $signature->metode === 'provider' ? 'Provider Tersertifikasi Resmi' : 'Internal SiKAT Digital Signature' }}
+                        {{ $signature->metode === 'provider' ? 'Provider Tersertifikasi Resmi' : 'Internal SIAP-BPS Digital Signature' }}
                         • Algoritma: {{ $metadata['algorithm'] ?? 'SHA-256' }}
                     </dd>
                 </div>
@@ -164,7 +164,7 @@
             <p>© {{ date('Y') }} Badan Pusat Statistik Kabupaten Cirebon. Dilindungi Hak Cipta.</p>
             <div>
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-indigo-600 font-semibold hover:underline">
-                    ← Kembali ke Aplikasi SiKAT
+                    ← Kembali ke Aplikasi SIAP-BPS
                 </a>
             </div>
         </div>

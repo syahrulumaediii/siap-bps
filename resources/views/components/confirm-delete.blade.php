@@ -74,7 +74,7 @@
                     <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                         <button
                             type="button"
-                            class="sikat-btn-secondary"
+                            class="siap-btn-secondary"
                             x-on:click="open = false"
                         >Batal</button>
 
@@ -84,7 +84,7 @@
                             <button
                                 type="submit"
                                 x-ref="confirmButton"
-                                class="sikat-btn w-full bg-red-600 text-white shadow-sm shadow-red-600/20 hover:bg-red-700 focus-visible:ring-red-500/20 sm:w-auto"
+                                class="siap-btn w-full bg-red-600 text-white shadow-sm shadow-red-600/20 hover:bg-red-700 focus-visible:ring-red-500/20 sm:w-auto"
                             >
                                 <x-icon name="trash" class="h-4 w-4" />
                                 Ya, Hapus

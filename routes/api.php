@@ -7,7 +7,6 @@ use App\Http\Controllers\Api\V1\DashboardApiController;
 use App\Http\Controllers\Api\V1\DokumentasiApiController;
 use App\Http\Controllers\Api\V1\KalenderApiController;
 use App\Http\Controllers\Api\V1\NotificationApiController;
-use App\Http\Controllers\Api\V1\SppdApiController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
@@ -51,11 +50,6 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::delete('/agenda/{agenda}/dokumentasi/{dokumentasi}', [DokumentasiApiController::class, 'destroy'])
             ->whereNumber(['agenda', 'dokumentasi'])
             ->name('agenda.dokumentasi.destroy');
-
-        // SPPD
-        Route::get('/sppd', [SppdApiController::class, 'index'])->name('sppd.index');
-        Route::get('/sppd/{sppd}', [SppdApiController::class, 'show'])->whereNumber('sppd')->name('sppd.show');
-        Route::post('/sppd/{sppd}/submit', [SppdApiController::class, 'submit'])->whereNumber('sppd')->name('sppd.submit');
 
         // Notifikasi
         Route::get('/notifikasi', [NotificationApiController::class, 'index'])->name('notifikasi.index');

@@ -55,6 +55,11 @@ class UserFactory extends Factory
         ]);
     }
 
+    public function verifikator(): static
+    {
+        return $this->admin();
+    }
+
     /**
      * Set a specific role for the user.
      */

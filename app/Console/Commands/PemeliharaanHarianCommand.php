@@ -14,7 +14,7 @@ class PemeliharaanHarianCommand extends Command
      *
      * @var string
      */
-    protected $signature = 'sikat:pemeliharaan-harian {--clean-notifications : Bersihkan juga notifikasi lama yang sudah dibaca sesuai retensi SOP}';
+    protected $signature = 'siap:pemeliharaan-harian {--clean-notifications : Bersihkan juga notifikasi lama yang sudah dibaca sesuai retensi SOP}';
 
     /**
      * The console command description.

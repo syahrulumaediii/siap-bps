@@ -40,6 +40,15 @@
         selected: @js($nilaiAwal),
         options: @js($opsi),
         eventName: @js($eventName),
+        init() {
+            const form = this.$el.closest('form');
+            if (form) {
+                form.addEventListener('reset', () => {
+                    this.selected = '';
+                    this.query = '';
+                });
+            }
+        },
         get filteredOptions() {
             const kataKunci = this.query.toLowerCase().trim();
             if (kataKunci === '') {
@@ -98,7 +107,7 @@
     <button
         id="{{ $idTombol }}"
         type="button"
-        class="sikat-field flex items-center justify-between gap-3 text-left"
+        class="siap-field flex items-center justify-between gap-3 text-left"
         x-bind:aria-expanded="open.toString()"
         aria-haspopup="listbox"
         x-on:click="buka()"
@@ -120,7 +129,7 @@
         x-transition:leave="transition ease-in duration-100"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
-        class="absolute left-0 right-0 z-40 mt-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10"
+        class="absolute left-0 z-40 mt-2 min-w-full w-max max-w-[min(28rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10"
     >
         <div class="border-b border-slate-100 p-2.5">
             <div class="relative">
@@ -129,7 +138,7 @@
                 </span>
                 <input
                     type="text"
-                    class="sikat-field py-2 pl-9 text-xs"
+                    class="siap-field py-2 pl-9 text-xs"
                     placeholder="{{ $searchPlaceholder }}"
                     x-ref="pencarian"
                     x-model="query"
@@ -157,7 +166,7 @@
                         x-bind:aria-selected="(selected === option.value).toString()"
                     >
                         <div class="min-w-0 flex-1">
-                            <div class="truncate" x-bind:class="selected === option.value ? 'font-semibold text-brand-700' : 'text-slate-800'" x-text="option.label"></div>
+                            <div class="whitespace-normal break-words leading-relaxed" x-bind:class="selected === option.value ? 'font-semibold text-brand-700' : 'text-slate-800'" x-text="option.label"></div>
                             <template x-if="option.sublabel || option.badge">
                                 <div class="mt-0.5 flex items-center gap-2 text-[11px] text-slate-400">
                                     <span x-show="option.badge" class="rounded bg-slate-100 px-1.5 py-0.5 font-medium text-slate-600" x-text="option.badge"></span>

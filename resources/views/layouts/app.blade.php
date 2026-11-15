@@ -4,9 +4,9 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <meta name="description" content="SiKAT — Sistem Informasi Kalender Aktivitas Terpadu BPS Kabupaten Cirebon.">
+        <meta name="description" content="SIAP-BPS — Sistem Informasi Agenda Pegawai BPS Kabupaten Cirebon.">
 
-        <title>{{ config('app.name') }} — Sistem Informasi Kalender Aktivitas Terpadu</title>
+        <title>{{ config('app.name') }} — Sistem Informasi Agenda Pegawai</title>
 
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -48,7 +48,7 @@
                 <footer class="border-t border-slate-200/70 px-4 py-5 sm:px-6 lg:px-8">
                     <div class="mx-auto flex max-w-[1600px] flex-col gap-1 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
                         <p>&copy; {{ now()->year }} BPS Kabupaten Cirebon. Seluruh hak cipta dilindungi.</p>
-                        <p>SiKAT v1.0 &middot; Zona waktu Asia/Jakarta</p>
+                        <p>SIAP-BPS v1.0 &middot; Zona waktu Asia/Jakarta</p>
                     </div>
                 </footer>
             </div>

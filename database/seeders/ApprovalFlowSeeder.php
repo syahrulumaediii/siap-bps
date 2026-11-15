@@ -20,13 +20,6 @@ class ApprovalFlowSeeder extends Seeder
                     ['urutan' => 1, 'role_penyetuju' => Role::Pimpinan, 'nama_tahap' => 'Persetujuan Pimpinan'],
                 ],
             ],
-            'sppd' => [
-                'nama' => 'Persetujuan SPPD',
-                'steps' => [
-                    ['urutan' => 1, 'role_penyetuju' => Role::Admin, 'nama_tahap' => 'Verifikasi Kelengkapan SPPD'],
-                    ['urutan' => 2, 'role_penyetuju' => Role::Pimpinan, 'nama_tahap' => 'Persetujuan Pimpinan'],
-                ],
-            ],
         ];
 
         foreach ($flows as $modul => $data) {

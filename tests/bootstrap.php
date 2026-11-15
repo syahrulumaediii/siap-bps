@@ -2,18 +2,18 @@
 
 /*
 |--------------------------------------------------------------------------
-| Bootstrap pengujian SiKAT
+| Bootstrap pengujian SIAP-BPS
 |--------------------------------------------------------------------------
 |
 | Variabel lingkungan ditetapkan sebelum Laravel memuat .env agar pengujian
 | tidak pernah menggunakan database kerja. Test memakai database MySQL
-| terpisah bernama "sikat_testing".
+| terpisah bernama "siap_bps_testing".
 |
 */
 
 $testEnvironment = [
     'APP_ENV' => 'testing',
-    'APP_NAME' => 'SiKAT',
+    'APP_NAME' => 'SIAP-BPS',
     'APP_KEY' => 'base64:2fl+Ktvkfl+Fuz4Qp/A75G2RTiWVA/ZoKZvp6fiiM10=',
     'APP_DEBUG' => 'true',
     'APP_URL' => 'http://localhost',
@@ -26,11 +26,11 @@ $testEnvironment = [
     'BROADCAST_CONNECTION' => 'null',
     'CACHE_STORE' => 'array',
     'DB_CONNECTION' => 'mysql',
-    'DB_HOST' => getenv('SIKAT_TEST_DB_HOST') ?: '127.0.0.1',
-    'DB_PORT' => getenv('SIKAT_TEST_DB_PORT') ?: '3306',
-    'DB_DATABASE' => getenv('SIKAT_TEST_DB_DATABASE') ?: 'sikat_testing',
-    'DB_USERNAME' => getenv('SIKAT_TEST_DB_USERNAME') ?: 'root',
-    'DB_PASSWORD' => getenv('SIKAT_TEST_DB_PASSWORD') ?: '',
+    'DB_HOST' => getenv('SIAP_BPS_TEST_DB_HOST') ?: '127.0.0.1',
+    'DB_PORT' => getenv('SIAP_BPS_TEST_DB_PORT') ?: '3306',
+    'DB_DATABASE' => getenv('SIAP_BPS_TEST_DB_DATABASE') ?: 'siap_bps_testing',
+    'DB_USERNAME' => getenv('SIAP_BPS_TEST_DB_USERNAME') ?: 'root',
+    'DB_PASSWORD' => getenv('SIAP_BPS_TEST_DB_PASSWORD') ?: '',
     'DB_URL' => '',
     'MAIL_MAILER' => 'array',
     'QUEUE_CONNECTION' => 'sync',

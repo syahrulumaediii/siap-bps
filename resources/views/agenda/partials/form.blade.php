@@ -77,10 +77,10 @@
 
     <x-form-errors />
 
-    <section class="sikat-card relative z-30">
-        <div class="sikat-card-header">
+    <section class="siap-card relative z-30">
+        <div class="siap-card-header">
             <div>
-                <h2 class="sikat-section-title">Pegawai</h2>
+                <h2 class="siap-section-title">Pegawai</h2>
                 <p class="mt-1 text-xs text-slate-500">Agenda selalu tercatat atas nama pegawai pelaksana.</p>
             </div>
             <span class="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-600">
@@ -124,7 +124,7 @@
                         <p class="text-sm font-semibold text-slate-900">{{ $pengguna->name }}</p>
                         <p class="mt-0.5 font-mono text-xs text-slate-500">{{ $pengguna->nip }}</p>
                     </div>
-                    <span class="sikat-badge bg-white text-slate-600 ring-1 ring-slate-200">Pemilik agenda</span>
+                    <span class="siap-badge bg-white text-slate-600 ring-1 ring-slate-200">Pemilik agenda</span>
                 </div>
                 <p class="mt-3 flex items-start gap-2 text-[11px] leading-5 text-slate-400">
                     <x-icon name="info" class="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -136,10 +136,10 @@
         </div>
     </section>
 
-    <section class="sikat-card relative z-20">
-        <div class="sikat-card-header">
+    <section class="siap-card relative z-20">
+        <div class="siap-card-header">
             <div>
-                <h2 class="sikat-section-title">Kegiatan dan Pelaksanaan</h2>
+                <h2 class="siap-section-title">Kegiatan dan Pelaksanaan</h2>
                 <p class="mt-1 text-xs text-slate-500">Pilih kegiatan aktif dan tentukan rentang tanggal pelaksanaan.</p>
             </div>
             <span class="grid h-9 w-9 place-items-center rounded-xl bg-orange-50 text-orange-600">
@@ -284,113 +284,14 @@
                 <x-input-error :messages="$errors->get('jenis_kepentingan_id')" />
             </div>
 
-            <div
-                x-data="{
-                    nomor: @js(old('no_surat_tugas', $agenda->no_surat_tugas ?? '')),
-                    tpl: 'B-/32090/KP./' + @js((string) now()->year),
-                    posisi() {
-                        const a = this.nomor.indexOf('/32090/KP.');
-                        return { a: a, b: a + '/32090/KP.'.length };
-                    },
-                    fokus(el) {
-                        if (this.nomor === '') {
-                            this.nomor = this.tpl;
-                            this.$nextTick(() => el.setSelectionRange(2, 2));
-                        }
-                    },
-                    tekan(e) {
-                        if (e.key !== '/' || this.posisi().a < 0) return;
-                        const el = e.target;
-                        const c = el.selectionStart;
-                        const p = this.posisi();
-                        let tujuan = null;
-                        if (c <= p.a) tujuan = p.b;
-                        else if (c >= p.b) {
-                            const j = this.nomor.indexOf('/', p.b);
-                            if (j >= 0) tujuan = j + 1;
-                        }
-                        if (tujuan !== null) {
-                            e.preventDefault();
-                            el.setSelectionRange(tujuan, tujuan);
-                        }
-                    },
-                    rapikan() {
-                        if (/^B-\/32090\/KP\.\/\d{4}$/.test(this.nomor)) this.nomor = '';
-                    },
-                    open: false,
-                    loading: false,
-                    error: '',
-                    q: '',
-                    items: [],
-                    loaded: false,
-                    async muat(refresh = false) {
-                        this.loading = true;
-                        this.error = '';
-                        try {
-                            const res = await fetch(@js(route('api.surat-tugas-sheet')) + (refresh ? '?refresh=1' : ''), { headers: { 'Accept': 'application/json' } });
-                            const json = await res.json();
-                            if (!res.ok) throw new Error(json.message || 'Gagal memuat.');
-                            this.items = json.data;
-                            this.loaded = true;
-                        } catch (e) {
-                            this.error = e.message;
-                        } finally {
-                            this.loading = false;
-                        }
-                    },
-                    toggle() {
-                        this.open = !this.open;
-                        if (this.open && !this.loaded) this.muat();
-                    },
-                    pilih(n) {
-                        this.nomor = n;
-                        this.open = false;
-                    },
-                    get hasil() {
-                        const k = this.q.toLowerCase();
-                        return this.items.filter(i => !k || (i.nomor + ' ' + i.nama + ' ' + i.uraian).toLowerCase().includes(k));
-                    },
-                }"
-                x-on:click.outside="open = false"
-                class="relative"
-            >
-                <x-input-label for="no_surat_tugas" value="Nomor Surat Tugas" />
-                <div class="mt-2 flex gap-2">
-                    <input id="no_surat_tugas" name="no_surat_tugas" type="text" x-model="nomor" x-on:focus="fokus($el)" x-on:keydown="tekan($event)" x-on:blur="rapikan()" maxlength="100" autocomplete="off" placeholder="Klik untuk isi B-…/32090/KP.…/2026, atau pilih dari sheet" class="block w-full rounded-xl border-slate-200 font-mono text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500" />
-                    <button type="button" class="sikat-btn-secondary shrink-0" x-on:click="toggle()">Pilih dari Sheet</button>
-                </div>
-                <p class="mt-1.5 text-[11px] text-slate-400">Ketik angka urut, tekan <kbd>/</kbd> untuk pindah ke kode klasifikasi, lalu isi kodenya.</p>
-
-                <div x-cloak x-show="open" x-transition.opacity class="absolute left-0 right-0 z-30 mt-2 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">
-                    <div class="flex items-center gap-2">
-                        <input type="text" x-model="q" placeholder="Cari nomor, nama, atau uraian..." class="block w-full rounded-lg border-slate-200 text-sm" />
-                        <button type="button" class="text-xs font-semibold text-brand-600 hover:underline" x-on:click="muat(true)">Muat ulang</button>
-                    </div>
-                    <p x-show="loading" class="mt-2 text-xs text-slate-500">Memuat dari Google Sheet...</p>
-                    <p x-show="error" x-text="error" class="mt-2 text-xs font-medium text-red-600"></p>
-                    <ul class="mt-2 max-h-64 divide-y divide-slate-100 overflow-y-auto">
-                        <template x-for="i in hasil" x-bind:key="i.nomor + i.nama">
-                            <li>
-                                <button type="button" class="w-full px-2 py-2 text-left hover:bg-slate-50" x-on:click="pilih(i.nomor)">
-                                    <span class="block font-mono text-xs font-semibold text-slate-800" x-text="i.nomor"></span>
-                                    <span class="block text-[11px] text-slate-500" x-text="[i.tanggal, i.nama].filter(Boolean).join(' · ')"></span>
-                                    <span class="block truncate text-[11px] text-slate-400" x-text="i.uraian"></span>
-                                </button>
-                            </li>
-                        </template>
-                    </ul>
-                    <p x-show="loaded && !loading && hasil.length === 0" class="mt-2 text-xs text-slate-500">Tidak ada nomor yang cocok.</p>
-                </div>
-
-                <x-input-error :messages="$errors->get('no_surat_tugas')" />
-            </div>
+            @include('agenda.partials.nomor-surat-tugas-field', ['agenda' => $agenda])
         </div>
     </section>
 
-    <section class="sikat-card relative z-10">
-        <div class="sikat-card-header">
+    <section class="siap-card relative z-10">
+        <div class="siap-card-header">
             <div>
-                <h2 class="sikat-section-title">Tujuan dan Administrasi</h2>
+                <h2 class="siap-section-title">Tujuan dan Administrasi</h2>
                 <p class="mt-1 text-xs text-slate-500">Pilih kecamatan untuk tujuan di Kabupaten Cirebon, atau isi tujuan lain untuk luar kabupaten.</p>
             </div>
             <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
@@ -452,10 +353,10 @@
     @endif
 
     <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <a href="{{ route($isAdmin ? 'admin.agenda.index' : 'agenda.index') }}" class="sikat-btn-secondary">Batal</a>
+        <a href="{{ route($isAdmin ? 'admin.agenda.index' : 'agenda.index') }}" class="siap-btn-secondary">Batal</a>
         <button
             type="submit"
-            class="sikat-btn-primary"
+            class="siap-btn-primary"
             :disabled="Boolean(konflikCuti) || Boolean(konflikAgenda)"
             :class="konflikCuti || konflikAgenda ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''"
         >
@@ -507,14 +408,14 @@
                 <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                     <button
                         type="button"
-                        class="sikat-btn-secondary"
+                        class="siap-btn-secondary"
                         x-on:click="batalTanggalLampau()"
                     >
                         Batal
                     </button>
                     <button
                         type="button"
-                        class="sikat-btn bg-amber-500 text-white shadow-sm shadow-amber-500/20 hover:bg-amber-600 focus-visible:ring-amber-500/20"
+                        class="siap-btn bg-amber-500 text-white shadow-sm shadow-amber-500/20 hover:bg-amber-600 focus-visible:ring-amber-500/20"
                         x-on:click="lanjutTanggalLampau()"
                     >
                         <x-icon name="check" class="h-4 w-4" />
@@ -584,7 +485,7 @@
                 <div class="mt-6 flex justify-end">
                     <button
                         type="button"
-                        class="sikat-btn w-full bg-slate-900 text-white shadow-sm hover:bg-slate-800 sm:w-auto"
+                        class="siap-btn w-full bg-slate-900 text-white shadow-sm hover:bg-slate-800 sm:w-auto"
                         x-on:click="tutupModalCuti()"
                     >
                         Paham, Pilih Tanggal Lain
@@ -676,7 +577,7 @@
                 <div class="mt-6 flex justify-end">
                     <button
                         type="button"
-                        class="sikat-btn w-full bg-slate-900 text-white shadow-sm hover:bg-slate-800 sm:w-auto"
+                        class="siap-btn w-full bg-slate-900 text-white shadow-sm hover:bg-slate-800 sm:w-auto"
                         x-on:click="tutupModalAgendaBentrok()"
                     >
                         Paham, Pilih Tanggal Lain

@@ -6,14 +6,14 @@
             eyebrow="Master Data / Tim"
         >
             <x-slot name="actions">
-                <a href="{{ route('admin.tim.create') }}" class="sikat-btn-primary">
+                <a href="{{ route('admin.tim.create') }}" class="siap-btn-primary">
                     <x-icon name="plus" class="h-4 w-4" />
                     Tambah Tim
                 </a>
             </x-slot>
         </x-page-header>
 
-        <section class="sikat-card overflow-hidden">
+        <section class="siap-card overflow-hidden">
             <div class="border-b border-slate-100 p-4 sm:p-5">
                 <form method="GET" action="{{ route('admin.tim.index') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
                     <div class="flex-1">
@@ -27,12 +27,8 @@
                     </div>
 
                     <div class="flex gap-2">
-                        <button type="submit" class="sikat-btn-primary">
-                            <x-icon name="search" class="h-4 w-4" />
-                            Cari
-                        </button>
                         @if ($search !== '')
-                            <a href="{{ route('admin.tim.index') }}" class="sikat-btn-secondary" title="Atur ulang pencarian">
+                            <a href="{{ route('admin.tim.index') }}" class="siap-btn-secondary" title="Atur ulang pencarian">
                                 <x-icon name="refresh-cw" class="h-4 w-4" />
                                 Reset
                             </a>
@@ -48,7 +44,7 @@
                     icon="layers"
                 >
                     @if ($search === '')
-                        <a href="{{ route('admin.tim.create') }}" class="sikat-btn-primary">
+                        <a href="{{ route('admin.tim.create') }}" class="siap-btn-primary">
                             <x-icon name="plus" class="h-4 w-4" />
                             Tambah Tim
                         </a>
@@ -83,16 +79,11 @@
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="whitespace-nowrap px-5 py-4">
+                                    <td class="whitespace-nowrap px-5 py-3.5">
                                         @if ($item->kepalaTim)
-                                            <div class="flex items-center gap-2.5">
-                                                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-brand-50 text-[10px] font-bold text-brand-700 ring-1 ring-brand-200/60">
-                                                    {{ $item->kepalaTim->initials() }}
-                                                </span>
-                                                <div class="min-w-0">
-                                                    <p class="text-xs font-semibold text-slate-800">{{ $item->kepalaTim->name }}</p>
-                                                    <p class="font-mono text-[10px] text-slate-400">NIP {{ $item->kepalaTim->nip }}</p>
-                                                </div>
+                                            <div class="min-w-0">
+                                                <p class="text-xs font-semibold text-slate-800">{{ $item->kepalaTim->name }}</p>
+                                                <p class="font-mono text-[10px] text-slate-400">NIP {{ $item->kepalaTim->nip }}</p>
                                             </div>
                                         @else
                                             <span class="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-slate-200 px-2.5 py-1 text-[11px] text-slate-400">
@@ -112,8 +103,8 @@
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4">
                                         <div class="flex flex-wrap gap-1.5 text-[11px]">
-                                            <span class="sikat-badge bg-slate-100 text-slate-600">{{ $item->users_count }} pegawai</span>
-                                            <span class="sikat-badge bg-slate-100 text-slate-600">{{ $item->kegiatan_count }} kegiatan</span>
+                                            <span class="siap-badge bg-slate-100 text-slate-600">{{ $item->users_count }} pegawai</span>
+                                            <span class="siap-badge bg-slate-100 text-slate-600">{{ $item->kegiatan_count }} kegiatan</span>
                                         </div>
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4">

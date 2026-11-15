@@ -20,7 +20,7 @@
 
         <div class="hidden min-w-0 lg:block">
             <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">BPS Kabupaten Cirebon</p>
-            <p class="mt-1 truncate text-sm font-semibold text-slate-700">Ruang kerja SiKAT</p>
+            <p class="mt-1 truncate text-sm font-semibold text-slate-700">Ruang kerja SIAP-BPS</p>
         </div>
 
         <div class="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">

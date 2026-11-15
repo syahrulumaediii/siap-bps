@@ -235,26 +235,6 @@ class User extends Authenticatable
     }
 
     /**
-     * SPPD pelaksanaan perjalanan dinas pegawai ini.
-     *
-     * @return HasMany<Sppd, $this>
-     */
-    public function sppd(): HasMany
-    {
-        return $this->hasMany(Sppd::class, 'user_id');
-    }
-
-    /**
-     * SPPD yang dibuat oleh pengguna ini.
-     *
-     * @return HasMany<Sppd, $this>
-     */
-    public function sppdDibuat(): HasMany
-    {
-        return $this->hasMany(Sppd::class, 'created_by');
-    }
-
-    /**
      * Pengeluaran riil yang dibuat oleh pengguna ini.
      *
      * @return HasMany<PengeluaranRiil, $this>

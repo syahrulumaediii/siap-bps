@@ -31,6 +31,11 @@ class ApprovalWorkflowTest extends TestCase
 
     public function test_alur_lengkap_pengajuan_sampai_disetujui(): void
     {
+        $flow = \App\Models\ApprovalFlow::query()->where('modul', 'agenda')->first();
+        $flow->steps()->delete();
+        $flow->steps()->create(['urutan' => 1, 'role_penyetuju' => Role::Admin, 'nama_tahap' => 'Tahap Verifikasi', 'is_required' => true]);
+        $flow->steps()->create(['urutan' => 2, 'role_penyetuju' => Role::Pimpinan, 'nama_tahap' => 'Persetujuan Pimpinan', 'is_required' => true]);
+
         $pegawai = User::factory()->create();
         $verifikator = User::factory()->verifikator()->create();
         $pimpinan = User::factory()->pimpinan()->create();
@@ -177,6 +182,11 @@ class ApprovalWorkflowTest extends TestCase
 
     public function test_endpoint_persetujuan_http(): void
     {
+        $flow = \App\Models\ApprovalFlow::query()->where('modul', 'agenda')->first();
+        $flow->steps()->delete();
+        $flow->steps()->create(['urutan' => 1, 'role_penyetuju' => Role::Admin, 'nama_tahap' => 'Tahap Verifikasi', 'is_required' => true]);
+        $flow->steps()->create(['urutan' => 2, 'role_penyetuju' => Role::Pimpinan, 'nama_tahap' => 'Persetujuan Pimpinan', 'is_required' => true]);
+
         $pegawai = User::factory()->create();
         $verifikator = User::factory()->verifikator()->create();
         $pimpinan = User::factory()->pimpinan()->create();
@@ -243,7 +253,7 @@ class ApprovalWorkflowTest extends TestCase
             'steps' => [
                 $step->id => [
                     'nama_tahap' => 'Tahap Verifikasi Awal',
-                    'role_penyetuju' => Role::Verifikator->value,
+                    'role_penyetuju' => Role::Admin->value,
                     'is_required' => '1',
                 ],
             ],

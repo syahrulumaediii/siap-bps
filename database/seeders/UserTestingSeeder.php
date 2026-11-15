@@ -20,7 +20,7 @@ class UserTestingSeeder extends Seeder
         $accounts = [
             [
                 'nip' => '000000000000000001',
-                'name' => 'Administrator SiKAT',
+                'name' => 'Administrator SIAP-BPS',
                 'email' => 'admin@bps.go.id',
                 'jabatan' => 'Administrator Sistem',
                 'golongan' => null,
@@ -44,7 +44,7 @@ class UserTestingSeeder extends Seeder
             ],
             [
                 'nip' => 'user',
-                'name' => 'Pegawai SiKAT',
+                'name' => 'Pegawai SIAP-BPS',
                 'email' => 'user@bps.go.id',
                 'jabatan' => 'Pranata Komputer Ahli Pertama',
                 'golongan' => 'III/a',

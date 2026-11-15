@@ -58,7 +58,7 @@ class PersetujuanCutiController extends Controller
             ->where('status', Cuti::STATUS_MENUNGGU)
             ->count();
 
-        return view('persetujuan-cuti.index', [
+        return view('pegawai.persetujuan-cuti.index', [
             'cuti' => $cuti,
             'search' => $search,
             'status' => $status,

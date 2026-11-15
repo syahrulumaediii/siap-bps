@@ -15,7 +15,7 @@
         <span>Sedang Diajukan</span>
     </span>
 @else
-    <span {{ $attributes->merge(['class' => 'sikat-badge ring-1 '.$statusEnum->badgeClass()]) }}>
+    <span {{ $attributes->merge(['class' => 'siap-badge ring-1 '.$statusEnum->badgeClass()]) }}>
         {{ $statusEnum->label() }}
     </span>
 @endif

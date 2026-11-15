@@ -15,14 +15,14 @@
             eyebrow="Agenda Saya"
         >
             <x-slot name="actions">
-                <a href="{{ route('agenda.create') }}" class="sikat-btn-primary">
+                <a href="{{ route('agenda.create') }}" class="siap-btn-primary">
                     <x-icon name="plus" class="h-4 w-4" />
                     <span>Tambah Agenda</span>
                 </a>
             </x-slot>
         </x-page-header>
 
-        <section class="sikat-card overflow-hidden">
+        <section class="siap-card overflow-hidden">
             {{-- Toolbar Pencarian & Penyaringan --}}
             <div class="border-b border-slate-100 bg-white p-4 sm:p-5">
                 <form method="GET" action="{{ route('agenda.index') }}" class="space-y-3.5">
@@ -43,12 +43,8 @@
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <button type="submit" class="sikat-btn-primary shrink-0">
-                                <x-icon name="filter" class="h-4 w-4" />
-                                <span>Terapkan</span>
-                            </button>
                             @if ($hasActiveFilter)
-                                <a href="{{ route('agenda.index') }}" class="sikat-btn-secondary shrink-0" title="Atur ulang filter">
+                                <a href="{{ route('agenda.index') }}" class="siap-btn-secondary shrink-0" title="Atur ulang filter">
                                     <x-icon name="refresh-cw" class="h-4 w-4 text-slate-400" />
                                     <span>Reset</span>
                                 </a>
@@ -60,12 +56,19 @@
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         <div>
                             <x-input-label for="filter-kegiatan" value="Kegiatan" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500" />
-                            <x-select-input id="filter-kegiatan" name="kegiatan" class="mt-1.5 w-full text-xs">
-                                <option value="">Semua kegiatan</option>
-                                @foreach ($daftarKegiatanFilter as $kegiatanFilter)
-                                    <option value="{{ $kegiatanFilter->id }}" @selected((int) $kegiatanId === $kegiatanFilter->id)>{{ $kegiatanFilter->nama }}</option>
-                                @endforeach
-                            </x-select-input>
+                            <x-searchable-select
+                                id="filter-kegiatan"
+                                name="kegiatan"
+                                class="mt-1.5"
+                                placeholder="Semua kegiatan"
+                                searchPlaceholder="Ketik nama kegiatan..."
+                                :nullable="true"
+                                :selected="$kegiatanId"
+                                :options="$daftarKegiatanFilter->map(fn ($kegiatanFilter) => [
+                                    'value' => $kegiatanFilter->id,
+                                    'label' => $kegiatanFilter->nama,
+                                ])->all()"
+                            />
                         </div>
 
                         <div>
@@ -120,12 +123,12 @@
                     icon="clipboard-list"
                 >
                     @if (! $hasActiveFilter)
-                        <a href="{{ route('agenda.create') }}" class="sikat-btn-primary">
+                        <a href="{{ route('agenda.create') }}" class="siap-btn-primary">
                             <x-icon name="plus" class="h-4 w-4" />
                             Tambah Agenda
                         </a>
                     @else
-                        <a href="{{ route('agenda.index') }}" class="sikat-btn-secondary">
+                        <a href="{{ route('agenda.index') }}" class="siap-btn-secondary">
                             <x-icon name="refresh-cw" class="h-4 w-4" />
                             Atur Ulang Filter
                         </a>

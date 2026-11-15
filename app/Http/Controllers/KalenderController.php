@@ -24,7 +24,7 @@ class KalenderController extends Controller
             return redirect()->route('admin.kalender.index');
         }
 
-        return view('kalender.index', [
+        return view('pegawai.kalender.index', [
             'eventsUrl' => route('api.kalender.events'),
             'agendaCreateUrl' => route('agenda.create'),
         ]);

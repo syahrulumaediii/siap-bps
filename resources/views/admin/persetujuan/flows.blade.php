@@ -10,19 +10,19 @@
 
         <div class="grid gap-5">
             @forelse ($flows as $flow)
-                <section class="sikat-card overflow-hidden">
-                    <div class="sikat-card-header">
+                <section class="siap-card overflow-hidden">
+                    <div class="siap-card-header">
                         <div>
-                            <h2 class="sikat-section-title">{{ $flow->nama }}</h2>
+                            <h2 class="siap-section-title">{{ $flow->nama }}</h2>
                             <p class="mt-1 text-xs text-slate-500">Modul {{ $flow->modul }} · {{ $flow->steps->count() }} tahap</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <span @class([
-                                'sikat-badge',
+                                'siap-badge',
                                 'bg-emerald-50 text-emerald-700' => $flow->is_active,
                                 'bg-slate-100 text-slate-500' => ! $flow->is_active,
                             ])>{{ $flow->is_active ? 'Aktif' : 'Nonaktif' }}</span>
-                            <a href="{{ route('admin.persetujuan.flows.edit', $flow) }}" class="sikat-btn-secondary !px-3 !py-1.5 text-[11px]">
+                            <a href="{{ route('admin.persetujuan.flows.edit', $flow) }}" class="siap-btn-secondary !px-3 !py-1.5 text-[11px]">
                                 <x-icon name="pencil" class="h-3.5 w-3.5" />
                                 Ubah
                             </a>

@@ -102,6 +102,6 @@ class AuthenticatedSessionController extends Controller
 
         return redirect()
             ->route('login')
-            ->with('success', 'Anda telah berhasil keluar dari SiKAT.');
+            ->with('success', 'Anda telah berhasil keluar dari SIAP-BPS.');
     }
 }

@@ -69,7 +69,7 @@
         <div x-show="mainTab === 'fitur'" x-transition.opacity class="grid gap-6 lg:grid-cols-12 items-start">
             {{-- SIDEBAR KIRI: DAFTAR FITUR DIKELOMPOKKAN PER KATEGORI --}}
             <aside class="lg:col-span-4 xl:col-span-3 space-y-4 lg:sticky lg:top-20">
-                <div class="sikat-card p-4 space-y-3">
+                <div class="siap-card p-4 space-y-3">
                     <div class="flex items-center justify-between gap-2 rounded-xl border border-brand-100 bg-brand-50/70 px-3 py-2">
                         <span class="text-[11px] font-semibold text-brand-800">Role Aktif:</span>
                         <span class="rounded-lg bg-brand-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
@@ -84,14 +84,14 @@
                                 type="search"
                                 x-model="cari"
                                 placeholder="Ketik nama fitur..."
-                                class="sikat-input w-full py-2 pl-3 pr-3 text-xs"
+                                class="siap-input w-full py-2 pl-3 pr-3 text-xs"
                             />
                         </div>
                     </div>
                 </div>
 
                 {{-- Daftar Kelompok Fitur --}}
-                <div class="sikat-card divide-y divide-slate-100 overflow-hidden">
+                <div class="siap-card divide-y divide-slate-100 overflow-hidden">
                     @foreach ($groupedPanduan as $kategori => $items)
                         <div class="p-3">
                             <p class="px-2.5 pb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
@@ -139,7 +139,7 @@
                     <section
                         x-show="activeFeature === '{{ $item['key'] }}'"
                         x-cloak
-                        class="sikat-card overflow-hidden"
+                        class="siap-card overflow-hidden"
                     >
                         {{-- Header Fitur Aktif --}}
                         <div class="border-b border-slate-100 bg-gradient-to-r from-slate-900 to-[#0b1730] p-6 text-white">
@@ -366,7 +366,7 @@
                         Tahapan Alur Kerja Utama — {{ $roleAktif }}
                     </h2>
                     <p class="mt-1 max-w-3xl text-xs leading-relaxed text-slate-300 sm:text-sm">
-                        Urutan penggunaan fitur di SiKAT BPS Kabupaten Cirebon dari awal hingga selesai khusus untuk akun <strong>{{ $roleAktif }}</strong>.
+                        Urutan penggunaan fitur di SIAP-BPS Kabupaten Cirebon dari awal hingga selesai khusus untuk akun <strong>{{ $roleAktif }}</strong>.
                     </p>
 
                     <div class="mt-6 grid gap-3.5 md:grid-cols-5">

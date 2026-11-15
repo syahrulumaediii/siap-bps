@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\Agenda;
 use App\Models\PengaturanLaporan;
-use App\Models\Sppd;
 use Illuminate\Support\Facades\File;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\PhpWord;
@@ -21,11 +21,24 @@ class PengeluaranRiilWordService
     }
 
     /**
-     * Buat dokumen Word Daftar Pengeluaran Riil untuk suatu SPPD.
+     * Buat dokumen Word Daftar Pengeluaran Riil untuk suatu Agenda atau SPPD.
      */
-    public function generateDaftarPengeluaran(Sppd $sppd): string
+    public function generateDaftarPengeluaran(Agenda $agenda): string
     {
-        $sppd->loadMissing(['agenda', 'pegawai', 'pejabatPemberiTugas', 'pengeluaranRiil.bukti', 'biaya']);
+        $agenda->loadMissing(['user', 'pengeluaranRiil.bukti', 'kecamatan']);
+        $pegawai = $agenda->user;
+        $nomorSurat = $agenda->no_surat_tugas ?: '—';
+        $tanggalSurat = $agenda->tanggal_surat_tugas
+            ? \Carbon\Carbon::parse($agenda->tanggal_surat_tugas)->translatedFormat('d F Y')
+            : ($agenda->tanggal_mulai?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y'));
+        $tujuanLokasi = $agenda->tujuanLabel();
+        $tanggalSelesai = $agenda->tanggal_selesai?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y');
+        $listPengeluaran = $agenda->pengeluaranRiil ? $agenda->pengeluaranRiil->sortBy('tanggal_pengeluaran') : collect();
+        $fileId = 'agenda_'.$agenda->id;
+
+        $namaPegawai = $pegawai?->name ?? '—';
+        $nipPegawai = $pegawai?->nip ?? '—';
+        $jabatanPegawai = $pegawai?->jabatan ?? 'Pegawai Pelaksana';
 
         $phpWord = new PhpWord();
         $phpWord->setDefaultFontName('Arial');
@@ -88,11 +101,6 @@ class PengeluaranRiilWordService
         $section->addText('Yang bertanda tangan di bawah ini:', ['size' => 10], ['spaceAfter' => 60]);
 
         // Tabel Identitas
-        $pegawai = $sppd->pegawai;
-        $namaPegawai = $pegawai?->name ?? '-';
-        $nipPegawai = $pegawai?->nip ?? '-';
-        $jabatanPegawai = $pegawai?->jabatan ?: 'Statisi Ahli Muda';
-
         $identitasTable = $section->addTable([
             'borderSize' => 0,
             'borderColor' => 'FFFFFF',
@@ -113,15 +121,6 @@ class PengeluaranRiilWordService
         }
 
         // Pernyataan Dasar Surat Tugas
-        $agenda = $sppd->agenda;
-        $nomorSurat = $agenda?->no_surat_tugas ?: ($sppd->nomor_sppd ?: '—');
-        $tanggalSurat = $agenda?->tanggal_surat_tugas 
-            ? \Carbon\Carbon::parse($agenda->tanggal_surat_tugas)->translatedFormat('d F Y')
-            : ($sppd->tanggal_berangkat?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y'));
-
-        $tujuanLokasi = $agenda?->tujuanLabel() ?: ($sppd->kota_tujuan ?: 'Kecamatan Mundu');
-        $tanggalSelesai = $sppd->tanggal_kembali?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y');
-
         $section->addText(
             "Berdasarkan surat tugas nomor : {$nomorSurat} tanggal {$tanggalSurat}, dengan ini kami menyatakan dengan sesungguhnya bahwa :",
             ['size' => 10],
@@ -151,10 +150,9 @@ class PengeluaranRiilWordService
         $table->addCell(5500)->addText('Uraian', ['size' => 9.5], ['alignment' => Jc::CENTER]);
         $table->addCell(2700)->addText('Jumlah (Rp.)', ['size' => 9.5], ['alignment' => Jc::CENTER]);
 
-        $listPengeluaran = $sppd->pengeluaranRiil ? $sppd->pengeluaranRiil->sortBy('tanggal_pengeluaran') : collect();
         $totalNominal = (float) $listPengeluaran->sum('nominal');
         if ($totalNominal <= 0) {
-            $totalNominal = (float) ($sppd->biaya_transport ?: 125000);
+            $totalNominal = (float) ($sppd?->biaya_transport ?: 125000);
         }
 
         if ($listPengeluaran->isNotEmpty()) {
@@ -226,7 +224,7 @@ class PengeluaranRiilWordService
         $tempDir = storage_path('app/temp/pengeluaran_riil');
         File::ensureDirectoryExists($tempDir);
 
-        $tempPath = $tempDir.'/pengeluaran_riil_sppd_'.$sppd->id.'_'.time().'.docx';
+        $tempPath = $tempDir.'/pengeluaran_riil_'.$fileId.'_'.time().'.docx';
         $writer = IOFactory::createWriter($phpWord, 'Word2007');
         $writer->save($tempPath);
 

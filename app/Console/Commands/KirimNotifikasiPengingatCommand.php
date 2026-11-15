@@ -14,7 +14,7 @@ class KirimNotifikasiPengingatCommand extends Command
      *
      * @var string
      */
-    protected $signature = 'sikat:kirim-pengingat';
+    protected $signature = 'siap:kirim-pengingat';
 
     /**
      * The console command description.

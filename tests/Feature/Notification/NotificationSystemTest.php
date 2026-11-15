@@ -418,7 +418,7 @@ class NotificationSystemTest extends TestCase
     }
 
     /**
-     * Test perintah artisan sikat:kirim-pengingat mengirimkan reminder H-1 agenda dan disposisi.
+     * Test perintah artisan siap:kirim-pengingat mengirimkan reminder H-1 agenda dan disposisi.
      */
     public function test_perintah_artisan_kirim_pengingat_berjalan_dengan_benar(): void
     {
@@ -450,7 +450,7 @@ class NotificationSystemTest extends TestCase
             'status' => Disposisi::STATUS_BARU,
         ]);
 
-        $this->artisan('sikat:kirim-pengingat')
+        $this->artisan('siap:kirim-pengingat')
             ->assertSuccessful();
 
         Notification::assertSentTo($this->pegawaiA, AgendaReminderNotification::class);

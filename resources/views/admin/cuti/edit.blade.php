@@ -5,7 +5,7 @@
         eyebrow="Data Cuti / Ubah"
     >
         <x-slot name="actions">
-            <a href="{{ route('admin.cuti.index') }}" class="sikat-btn-secondary">
+            <a href="{{ route('admin.cuti.index') }}" class="siap-btn-secondary">
                 <x-icon name="arrow-left" class="h-4 w-4" />
                 Kembali
             </a>

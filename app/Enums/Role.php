@@ -31,11 +31,19 @@ enum Role: string
     }
 
     /**
-     * Determine whether the role uses the approval/verification panel.
+     * Determine whether the role belongs to the pimpinan/panel area.
+     */
+    public function isPimpinanArea(): bool
+    {
+        return $this === self::Pimpinan;
+    }
+
+    /**
+     * Determine whether the role uses the approval/verification panel (alias for isPimpinanArea).
      */
     public function isPanelArea(): bool
     {
-        return $this === self::Pimpinan;
+        return $this->isPimpinanArea();
     }
 
     /**
@@ -53,7 +61,7 @@ enum Role: string
     {
         return match (true) {
             $this->isAdminArea() => 'admin.dashboard',
-            $this->isPanelArea() => 'panel.dashboard',
+            $this->isPimpinanArea() => 'pimpinan.dashboard',
             default => 'dashboard',
         };
     }
@@ -68,11 +76,12 @@ enum Role: string
         return match ($this) {
             self::Admin => PermissionRegistry::allNames(),
             self::Pimpinan => [
+                'kalender.view-all',
                 'agenda.view-all',
+                'agenda.verify',
                 'agenda.approve',
-                'sppd.view-all',
-                'sppd.approve',
-                'sppd.sign',
+                'cuti.view-all',
+                'cuti.approve',
                 'laporan.download-all',
                 'rekap.view',
                 'approval.view',
@@ -82,17 +91,25 @@ enum Role: string
                 'pengeluaran.approve',
             ],
             self::Pegawai => [
+                'kalender.view-own',
                 'agenda.view-own',
                 'agenda.create-own',
                 'agenda.update-own',
                 'agenda.delete-own',
-                'sppd.create',
-                'sppd.view-own',
-                'sppd.update-own',
-                'sppd.submit',
+                'surat-tugas.view',
+                'dokumentasi.manage-own',
+                'cuti.view-own',
+                'cuti.create-own',
+                'cuti.delete-own',
+                'cuti.approve',
+                'tim.view-own',
                 'pengeluaran.create',
                 'pengeluaran.view-own',
                 'pengeluaran.update-own',
+                'pengeluaran.delete-own',
+                'kuitansi.create',
+                'kuitansi.update-own',
+                'kuitansi.delete-own',
                 'laporan.download-own',
             ],
         };

@@ -53,15 +53,15 @@
             eyebrow="Rekap / Jenis Kepentingan"
         >
             <x-slot name="actions">
-                <a href="{{ $urlPdf }}" class="sikat-btn-secondary text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100">
+                <a href="{{ $urlPdf }}" class="siap-btn-secondary text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100">
                     <x-icon name="download" class="h-4 w-4 text-rose-600" />
                     PDF
                 </a>
-                <a href="{{ $urlExcel }}" class="sikat-btn-secondary text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100">
+                <a href="{{ $urlExcel }}" class="siap-btn-secondary text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100">
                     <x-icon name="file-text" class="h-4 w-4 text-emerald-600" />
                     Excel
                 </a>
-                <span class="sikat-badge bg-brand-50 text-brand-700 ring-1 ring-brand-100">{{ $periode['label'] }}</span>
+                <span class="siap-badge bg-brand-50 text-brand-700 ring-1 ring-brand-100">{{ $periode['label'] }}</span>
             </x-slot>
         </x-page-header>
 
@@ -78,13 +78,13 @@
 
         @include('admin.rekap.partials.ringkasan', ['items' => $kartuRingkasan])
 
-        <section class="sikat-card overflow-hidden">
-            <div class="sikat-card-header">
+        <section class="siap-card overflow-hidden">
+            <div class="siap-card-header">
                 <div>
-                    <h2 class="sikat-section-title">Distribusi Jenis Kepentingan</h2>
+                    <h2 class="siap-section-title">Distribusi Jenis Kepentingan</h2>
                     <p class="mt-1 text-xs text-slate-500">Persentase dihitung dari total agenda hasil filter. Total hari dipotong sesuai periode.</p>
                 </div>
-                <span class="sikat-badge bg-slate-100 text-slate-600">{{ $ringkasan['total_agenda'] }} agenda</span>
+                <span class="siap-badge bg-slate-100 text-slate-600">{{ $ringkasan['total_agenda'] }} agenda</span>
             </div>
 
             @if ($daftarJenisKepentingan->isEmpty())
@@ -124,9 +124,9 @@
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="whitespace-nowrap px-4 py-4"><span class="sikat-badge bg-brand-50 text-brand-700">{{ $jenis['jumlah_agenda'] }} agenda</span></td>
+                                    <td class="whitespace-nowrap px-4 py-4"><span class="siap-badge bg-brand-50 text-brand-700">{{ $jenis['jumlah_agenda'] }} agenda</span></td>
                                     <td class="whitespace-nowrap px-4 py-4 text-xs text-slate-600">{{ $jenis['jumlah_pegawai'] }}</td>
-                                    <td class="whitespace-nowrap px-4 py-4"><span class="sikat-badge bg-slate-100 text-slate-600">{{ $jenis['total_hari'] }} hari</span></td>
+                                    <td class="whitespace-nowrap px-4 py-4"><span class="siap-badge bg-slate-100 text-slate-600">{{ $jenis['total_hari'] }} hari</span></td>
                                     <td class="whitespace-nowrap px-4 py-4">
                                         <div class="flex items-center gap-2">
                                             <div class="h-1.5 w-16 overflow-hidden rounded-full bg-slate-100">

@@ -10,13 +10,13 @@
         ->filter(fn (string $key): bool => str_starts_with($key, 'dokumentasi'));
 @endphp
 
-<section class="sikat-card overflow-hidden">
-    <div class="sikat-card-header">
+<section class="siap-card overflow-hidden">
+    <div class="siap-card-header">
         <div>
-            <h2 class="sikat-section-title">Dokumentasi Agenda</h2>
+            <h2 class="siap-section-title">Dokumentasi Agenda</h2>
             <p class="mt-1 text-xs text-slate-500">Maksimal 5 file. Format JPG, JPEG, PNG, atau PDF dengan ukuran maksimal 2 MB per file.</p>
         </div>
-        <span class="sikat-badge bg-slate-100 text-slate-600">{{ $jumlahDokumentasi }}/5 file</span>
+        <span class="siap-badge bg-slate-100 text-slate-600">{{ $jumlahDokumentasi }}/5 file</span>
     </div>
 
     @if ($errorDokumentasi->isNotEmpty())
@@ -131,7 +131,7 @@
                     </div>
 
                     <div class="flex justify-end">
-                        <button type="submit" class="sikat-btn-primary">
+                        <button type="submit" class="siap-btn-primary">
                             <x-icon name="upload" class="h-4 w-4" />
                             Unggah Dokumentasi
                         </button>

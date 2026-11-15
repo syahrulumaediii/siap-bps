@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
     <defs>
-        <linearGradient id="sikat-gradient" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+        <linearGradient id="siap-gradient" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
             <stop stop-color="#3B82F6" />
             <stop offset="1" stop-color="#1D4ED8" />
         </linearGradient>
     </defs>
-    <rect width="64" height="64" rx="16" fill="url(#sikat-gradient)" />
+    <rect width="64" height="64" rx="16" fill="url(#siap-gradient)" />
     <rect x="14" y="17" width="36" height="34" rx="7" fill="none" stroke="#FFFFFF" stroke-width="3" />
     <path d="M14 27H50" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
     <path d="M23 13V20M41 13V20" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />

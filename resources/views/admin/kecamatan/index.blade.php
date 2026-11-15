@@ -6,14 +6,14 @@
             eyebrow="Master Data / Kecamatan"
         >
             <x-slot name="actions">
-                <a href="{{ route('admin.kecamatan.create') }}" class="sikat-btn-primary">
+                <a href="{{ route('admin.kecamatan.create') }}" class="siap-btn-primary">
                     <x-icon name="plus" class="h-4 w-4" />
                     Tambah Kecamatan
                 </a>
             </x-slot>
         </x-page-header>
 
-        <section class="sikat-card overflow-hidden">
+        <section class="siap-card overflow-hidden">
             <div class="border-b border-slate-100 p-4 sm:p-5">
                 <form method="GET" action="{{ route('admin.kecamatan.index') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
                     <div class="flex-1">
@@ -27,12 +27,8 @@
                     </div>
 
                     <div class="flex gap-2">
-                        <button type="submit" class="sikat-btn-primary">
-                            <x-icon name="search" class="h-4 w-4" />
-                            Cari
-                        </button>
                         @if ($search !== '')
-                            <a href="{{ route('admin.kecamatan.index') }}" class="sikat-btn-secondary" title="Atur ulang pencarian">
+                            <a href="{{ route('admin.kecamatan.index') }}" class="siap-btn-secondary" title="Atur ulang pencarian">
                                 <x-icon name="refresh-cw" class="h-4 w-4" />
                                 Reset
                             </a>
@@ -48,7 +44,7 @@
                     icon="map-pin"
                 >
                     @if ($search === '')
-                        <a href="{{ route('admin.kecamatan.create') }}" class="sikat-btn-primary">
+                        <a href="{{ route('admin.kecamatan.create') }}" class="siap-btn-primary">
                             <x-icon name="plus" class="h-4 w-4" />
                             Tambah Kecamatan
                         </a>

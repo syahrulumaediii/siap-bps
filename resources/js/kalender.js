@@ -326,8 +326,8 @@ const inisialisasiKalender = () => {
         },
         eventClassNames: (info) => {
             return (info.event.extendedProps?.type === 'cuti')
-                ? ['sikat-event-cuti']
-                : ['sikat-event-agenda'];
+                ? ['siap-event-cuti']
+                : ['siap-event-agenda'];
         },
     });
 
@@ -342,14 +342,14 @@ const inisialisasiKalender = () => {
         if (tombolReset) {
             tombolReset.addEventListener('click', () => {
                 formFilter.reset();
-                calendar.refetchEvents();
+                setTimeout(() => calendar.refetchEvents(), 0);
             });
         }
 
-        formFilter.querySelectorAll('select').forEach((el) => {
-            el.addEventListener('change', () => {
+        formFilter.addEventListener('change', (event) => {
+            if (event.target.matches('select, input[type="hidden"][name]')) {
                 calendar.refetchEvents();
-            });
+            }
         });
     }
 

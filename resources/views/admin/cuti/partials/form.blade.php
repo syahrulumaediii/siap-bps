@@ -14,10 +14,10 @@
 
     <x-form-errors />
 
-    <section class="sikat-card relative z-20">
-        <div class="sikat-card-header">
+    <section class="siap-card relative z-20">
+        <div class="siap-card-header">
             <div>
-                <h2 class="sikat-section-title">Data Cuti Pegawai</h2>
+                <h2 class="siap-section-title">Data Cuti Pegawai</h2>
                 <p class="mt-1 text-xs text-slate-500">Catat cuti pegawai dengan rentang tanggal yang tidak bertabrakan dengan agenda.</p>
             </div>
             <span class="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-600">
@@ -112,8 +112,8 @@
     </div>
 
     <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <a href="{{ route('admin.cuti.index') }}" class="sikat-btn-secondary">Batal</a>
-        <button type="submit" class="sikat-btn-primary">
+        <a href="{{ route('admin.cuti.index') }}" class="siap-btn-secondary">Batal</a>
+        <button type="submit" class="siap-btn-primary">
             <x-icon name="check" class="h-4 w-4" />
             {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Data Cuti' }}
         </button>

@@ -27,7 +27,7 @@ class TimSayaController extends Controller
             ])
             ->get();
 
-        return view('tim-saya.index', [
+        return view('pegawai.tim-saya.index', [
             'user' => $user,
             'timList' => $timList,
         ]);

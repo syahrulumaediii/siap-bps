@@ -1,11 +1,11 @@
 <x-app-layout>
     <x-page-header
         title="Pengaturan Laporan"
-        description="Atur identitas penanda tangan dan tempat penerbitan seluruh dokumen Word SiKAT."
+        description="Atur identitas penanda tangan dan tempat penerbitan seluruh dokumen Word SIAP-BPS."
         eyebrow="Operasional / Pengaturan Laporan"
     >
         {{-- <x-slot name="actions">
-            <a href="{{ route('admin.template-laporan.index') }}" class="sikat-btn-secondary">
+            <a href="{{ route('admin.template-laporan.index') }}" class="siap-btn-secondary">
                 <x-icon name="file-text" class="h-4 w-4" />
                 Template Laporan
             </a>
@@ -17,10 +17,10 @@
     </div>
 
     <div class="mt-6 grid gap-6 xl:grid-cols-[1.25fr_0.75fr]">
-        <section class="sikat-card overflow-hidden">
-            <div class="sikat-card-header">
+        <section class="siap-card overflow-hidden">
+            <div class="siap-card-header">
                 <div>
-                    <h2 class="sikat-section-title">Identitas Penanda Tangan</h2>
+                    <h2 class="siap-section-title">Identitas Penanda Tangan</h2>
                     <p class="mt-1 text-xs text-slate-500">Data ini dicetak pada bagian tanda tangan laporan.</p>
                 </div>
                 <span class="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-600">
@@ -76,7 +76,7 @@
                 </div>
 
                 <div class="flex items-center justify-end border-t border-slate-100 pt-5">
-                    <button type="submit" class="sikat-btn-primary">
+                    <button type="submit" class="siap-btn-primary">
                         <x-icon name="check" class="h-4 w-4" />
                         Simpan Pengaturan
                     </button>
@@ -85,10 +85,10 @@
         </section>
 
         <aside class="space-y-6">
-            <section class="sikat-card overflow-hidden">
-                <div class="sikat-card-header">
+            <section class="siap-card overflow-hidden">
+                <div class="siap-card-header">
                     <div>
-                        <h2 class="sikat-section-title">Berlaku untuk Semua Laporan</h2>
+                        <h2 class="siap-section-title">Berlaku untuk Semua Laporan</h2>
                         <p class="mt-1 text-xs text-slate-500">Informasi penggunaan pengaturan.</p>
                     </div>
                     <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-600">

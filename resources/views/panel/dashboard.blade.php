@@ -7,30 +7,30 @@
         />
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <section class="sikat-card p-5">
+            <section class="siap-card p-5">
                 <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Agenda hari ini</p>
                 <p class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">{{ number_format($agendaHariIni, 0, ',', '.') }}</p>
                 <p class="mt-1 text-xs text-slate-500">Agenda yang berlangsung hari ini.</p>
             </section>
-            <section class="sikat-card p-5">
+            <section class="siap-card p-5">
                 <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Pegawai cuti</p>
                 <p class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">{{ number_format($sedangCuti, 0, ',', '.') }}</p>
                 <p class="mt-1 text-xs text-slate-500">Pegawai yang sedang cuti hari ini.</p>
             </section>
-            <section class="sikat-card p-5">
+            <section class="siap-card p-5">
                 <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Menunggu tindakan</p>
                 <p class="mt-2 text-3xl font-extrabold tracking-tight text-amber-600">{{ number_format($menungguPersetujuan, 0, ',', '.') }}</p>
                 <p class="mt-1 text-xs text-slate-500">Riwayat status diajukan/diperiksa.</p>
             </section>
         </div>
 
-        <section class="sikat-card overflow-hidden">
-            <div class="sikat-card-header">
+        <section class="siap-card overflow-hidden">
+            <div class="siap-card-header">
                 <div>
-                    <h2 class="sikat-section-title">Aktivitas Persetujuan Terbaru</h2>
+                    <h2 class="siap-section-title">Aktivitas Persetujuan Terbaru</h2>
                     <p class="mt-1 text-xs text-slate-500">Delapan riwayat tindakan terakhir.</p>
                 </div>
-                <a href="{{ route('panel.persetujuan.index') }}" class="sikat-btn-secondary">
+                <a href="{{ route('panel.persetujuan.index') }}" class="siap-btn-secondary">
                     <x-icon name="clipboard-list" class="h-4 w-4" />
                     Lihat Semua
                 </a>

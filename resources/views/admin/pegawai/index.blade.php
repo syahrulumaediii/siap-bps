@@ -6,14 +6,14 @@
             eyebrow="Master Data / Pegawai"
         >
             <x-slot name="actions">
-                <a href="{{ route('admin.pegawai.create') }}" class="sikat-btn-primary">
+                <a href="{{ route('admin.pegawai.create') }}" class="siap-btn-primary">
                     <x-icon name="plus" class="h-4 w-4" />
                     Tambah Pegawai
                 </a>
             </x-slot>
         </x-page-header>
 
-        <section class="sikat-card overflow-hidden">
+        <section class="siap-card overflow-hidden">
             <div class="border-b border-slate-100 p-4 sm:p-5">
                 <form method="GET" action="{{ route('admin.pegawai.index') }}" class="flex flex-col gap-3 2xl:flex-row 2xl:items-end">
                     <div class="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
@@ -67,12 +67,8 @@
                     </div>
 
                     <div class="flex shrink-0 gap-2">
-                        <button type="submit" class="sikat-btn-primary">
-                            <x-icon name="filter" class="h-4 w-4" />
-                            Terapkan
-                        </button>
                         @if ($search !== '' || $timId > 0 || $statusKepegawaian !== '' || $role !== '' || $statusAkun !== '')
-                            <a href="{{ route('admin.pegawai.index') }}" class="sikat-btn-secondary" title="Atur ulang filter">
+                            <a href="{{ route('admin.pegawai.index') }}" class="siap-btn-secondary" title="Atur ulang filter">
                                 <x-icon name="refresh-cw" class="h-4 w-4" />
                                 Reset
                             </a>
@@ -88,12 +84,12 @@
                     icon="users"
                 >
                     @if ($search === '' && $timId === 0 && $statusKepegawaian === '' && $role === '' && $statusAkun === '')
-                        <a href="{{ route('admin.pegawai.create') }}" class="sikat-btn-primary">
+                        <a href="{{ route('admin.pegawai.create') }}" class="siap-btn-primary">
                             <x-icon name="plus" class="h-4 w-4" />
                             Tambah Pegawai
                         </a>
                     @else
-                        <a href="{{ route('admin.pegawai.index') }}" class="sikat-btn-secondary">Atur Ulang Filter</a>
+                        <a href="{{ route('admin.pegawai.index') }}" class="siap-btn-secondary">Atur Ulang Filter</a>
                     @endif
                 </x-empty-state>
             @else
@@ -119,24 +115,19 @@
                                     <td class="whitespace-nowrap px-5 py-4">
                                         <span class="font-mono text-[11px] font-semibold text-slate-600">{{ $item->nip }}</span>
                                     </td>
-                                    <td class="px-5 py-4">
-                                        <div class="flex min-w-[220px] items-center gap-3">
-                                            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-[11px] font-bold text-slate-600">
-                                                {{ $item->initials() }}
-                                            </span>
-                                            <div class="min-w-0">
-                                                <p class="truncate text-sm font-semibold text-slate-900">{{ $item->name }}</p>
-                                                <p class="mt-0.5 truncate text-[11px] text-slate-400">{{ $item->unit_kerja ?? 'Unit kerja belum diisi' }}</p>
-                                            </div>
+                                    <td class="px-5 py-3.5">
+                                        <div class="min-w-[180px]">
+                                            <p class="truncate text-sm font-semibold text-slate-900" title="{{ $item->name }}">{{ $item->name }}</p>
+                                            <p class="mt-0.5 truncate text-[11px] text-slate-400">{{ $item->unit_kerja ?? 'Unit kerja belum diisi' }}</p>
                                         </div>
                                     </td>
                                     <td class="max-w-[220px] px-5 py-4 text-xs leading-5 text-slate-600">{{ $item->jabatan ?? '—' }}</td>
                                     <td class="whitespace-nowrap px-5 py-4 text-xs font-medium text-slate-600">{{ $item->golongan ?? '—' }}</td>
                                     <td class="whitespace-nowrap px-5 py-4">
                                         @if ($item->status_kepegawaian === 'PNS')
-                                            <span class="sikat-badge bg-blue-50 text-blue-700">{{ $item->status_kepegawaian }}</span>
+                                            <span class="siap-badge bg-blue-50 text-blue-700">{{ $item->status_kepegawaian }}</span>
                                         @elseif ($item->status_kepegawaian === 'PPPK')
-                                            <span class="sikat-badge bg-violet-50 text-violet-700">{{ $item->status_kepegawaian }}</span>
+                                            <span class="siap-badge bg-violet-50 text-violet-700">{{ $item->status_kepegawaian }}</span>
                                         @else
                                             <span class="text-xs text-slate-400">—</span>
                                         @endif
@@ -153,14 +144,14 @@
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4">
                                         <span @class([
-                                            'sikat-badge',
+                                            'siap-badge',
                                             'bg-violet-50 text-violet-700' => $item->isAdmin(),
                                             'bg-slate-100 text-slate-600' => ! $item->isAdmin(),
                                         ])>{{ $item->role->label() }}</span>
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4">
                                         <span @class([
-                                            'sikat-badge',
+                                            'siap-badge',
                                             'bg-emerald-50 text-emerald-700' => $item->is_active,
                                             'bg-slate-100 text-slate-500' => ! $item->is_active,
                                         ])>

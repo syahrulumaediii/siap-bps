@@ -66,7 +66,7 @@ class AgendaReminderNotification extends Notification
         $labelWaktu = $this->waktuReminder === 'hari_ini' ? 'HARI INI (Hari-H)' : 'BESOK (H-1)';
 
         return (new MailMessage)
-            ->subject("[SiKAT BPS] Pengingat {$labelWaktu}: {$kegiatan}")
+            ->subject("[SIAP-BPS] Pengingat {$labelWaktu}: {$kegiatan}")
             ->greeting("Yth. {$notifiable->name},")
             ->line("Ini adalah pengingat otomatis untuk agenda kegiatan Anda yang berlangsung **{$labelWaktu}**.")
             ->line("**Kegiatan:** {$kegiatan}")
@@ -86,7 +86,7 @@ class AgendaReminderNotification extends Notification
         $tgl = $this->agenda->tanggal_mulai?->translatedFormat('d M Y');
         $labelWaktu = $this->waktuReminder === 'hari_ini' ? 'HARI INI (Hari-H)' : 'BESOK (H-1)';
 
-        $msg = "*SiKAT BPS Kabupaten Cirebon*\n";
+        $msg = "*SIAP-BPS Kabupaten Cirebon*\n";
         $msg .= "Yth. {$notifiable->name},\n\n";
         $msg .= "Pengingat {$labelWaktu}: Agenda kegiatan *{$kegiatan}* dilaksanakan pada {$tgl}.\n";
         $msg .= "Tujuan: {$this->agenda->tujuanLabel()}\n";

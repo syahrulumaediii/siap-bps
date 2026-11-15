@@ -13,9 +13,14 @@ return new class extends Migration
     {
         Schema::create('pengeluaran_riil', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('sppd_id')
-                ->constrained('sppd')
+            $table->foreignId('agenda_id')
+                ->nullable()
+                ->constrained('agenda')
                 ->cascadeOnDelete();
+            $table->foreignId('sppd_id')
+                ->nullable()
+                ->constrained('sppd')
+                ->nullOnDelete();
             $table->date('tanggal_pengeluaran');
             $table->string('jenis_pengeluaran');
             $table->text('uraian');
@@ -33,6 +38,7 @@ return new class extends Migration
             $table->timestamp('verified_at')->nullable();
             $table->timestamps();
 
+            $table->index(['agenda_id', 'status_verifikasi']);
             $table->index(['sppd_id', 'status_verifikasi']);
             $table->index('tanggal_pengeluaran');
         });
@@ -53,9 +59,14 @@ return new class extends Migration
 
         Schema::create('kuitansi', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('sppd_id')
-                ->constrained('sppd')
+            $table->foreignId('agenda_id')
+                ->nullable()
+                ->constrained('agenda')
                 ->cascadeOnDelete();
+            $table->foreignId('sppd_id')
+                ->nullable()
+                ->constrained('sppd')
+                ->nullOnDelete();
             $table->string('nomor_kuitansi')->nullable();
             $table->date('tanggal');
             $table->string('penerima');
@@ -68,6 +79,7 @@ return new class extends Migration
                 ->restrictOnDelete();
             $table->timestamps();
 
+            $table->index(['agenda_id', 'status']);
             $table->index(['sppd_id', 'status']);
         });
     }

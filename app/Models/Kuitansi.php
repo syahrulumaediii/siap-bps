@@ -40,7 +40,7 @@ class Kuitansi extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'sppd_id',
+        'agenda_id',
         'nomor_kuitansi',
         'tanggal',
         'penerima',
@@ -77,13 +77,13 @@ class Kuitansi extends Model
     }
 
     /**
-     * Relasi ke SPPD.
+     * Relasi ke Agenda kegiatan.
      *
-     * @return BelongsTo<Sppd, $this>
+     * @return BelongsTo<Agenda, $this>
      */
-    public function sppd(): BelongsTo
+    public function agenda(): BelongsTo
     {
-        return $this->belongsTo(Sppd::class, 'sppd_id');
+        return $this->belongsTo(Agenda::class, 'agenda_id');
     }
 
     /**

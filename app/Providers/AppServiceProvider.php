@@ -8,19 +8,18 @@ use App\Models\Agenda;
 use App\Models\Dokumentasi;
 use App\Models\Kuitansi;
 use App\Models\PengeluaranRiil;
-use App\Models\Sppd;
 use App\Models\User;
 use App\Policies\AgendaPolicy;
 use App\Policies\DokumentasiPolicy;
 use App\Policies\KuitansiPolicy;
 use App\Policies\PengeluaranRiilPolicy;
-use App\Policies\SppdPolicy;
 use App\Services\DigitalSignature\FakeDigitalSignatureProvider;
 use App\Services\DigitalSignature\InternalDigitalSignatureProvider;
 use App\Services\PermissionRegistry;
 use App\Services\WhatsApp\Drivers\FakeWhatsAppGateway;
 use App\Services\WhatsApp\Drivers\HttpWhatsAppGateway;
 use App\Services\WhatsApp\Drivers\LogWhatsAppGateway;
+use App\Services\WhatsApp\Drivers\WahaWhatsAppGateway;
 use Carbon\Carbon;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -41,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
 
             return match ($provider) {
                 'fake' => new FakeWhatsAppGateway(),
+                'waha' => new WahaWhatsAppGateway(),
                 'http', 'api' => new HttpWhatsAppGateway(),
                 default => new LogWhatsAppGateway(),
             };
@@ -65,12 +65,10 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::policy(Agenda::class, AgendaPolicy::class);
         Gate::policy(Dokumentasi::class, DokumentasiPolicy::class);
-        Gate::policy(Sppd::class, SppdPolicy::class);
         Gate::policy(PengeluaranRiil::class, PengeluaranRiilPolicy::class);
         Gate::policy(Kuitansi::class, KuitansiPolicy::class);
 
         Relation::morphMap([
-            'sppd' => Sppd::class,
             'kuitansi' => Kuitansi::class,
         ]);
 

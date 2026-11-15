@@ -143,9 +143,9 @@ class KuitansiWordService
         $sppd = $kuitansi->sppd;
         $pengaturan = PengaturanLaporan::query()->first();
 
+        $agenda = $kuitansi->agenda ?? $sppd?->agenda;
         $pejabat = $sppd?->pejabatPemberiTugas;
-        $penerima = $sppd?->pegawai;
-        $agenda = $sppd?->agenda;
+        $penerima = $agenda?->user ?? $sppd?->pegawai;
 
         $nomorSurat = $agenda?->no_surat_tugas ?: ($sppd?->nomor_surat_tugas ?: ($sppd?->nomor_sppd ?: '-'));
         $tanggalSurat = $agenda?->tanggal_surat_tugas 
@@ -185,5 +185,13 @@ class KuitansiWordService
         $processor->saveAs($tempPath);
 
         return $tempPath;
+    }
+
+    /**
+     * Alias untuk konsistensi API dokumen.
+     */
+    public function generateWord(Kuitansi $kuitansi): string
+    {
+        return $this->generateKuitansi($kuitansi);
     }
 }

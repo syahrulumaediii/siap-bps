@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Agenda;
 use App\Models\Kuitansi;
 use App\Models\PengaturanLaporan;
-use App\Models\Sppd;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
@@ -124,32 +123,11 @@ class PdfExportService
     }
 
     /**
-     * Ekspor Dokumen SPPD ke PDF.
-     */
-    public function sppd(Sppd $sppd): Response
-    {
-        $sppd->load(['agenda', 'pegawai', 'pejabatPemberiTugas', 'rincianBiaya']);
-        $pengaturan = PengaturanLaporan::first();
-
-        $pdf = Pdf::loadView('pdf.sppd', [
-            'sppd' => $sppd,
-            'pengaturan' => $pengaturan,
-            'hideKop' => true,
-            'hideFooter' => true,
-            'title' => 'SPPD - '.($sppd->nomor_sppd ?: 'Draft'),
-        ])->setPaper('a4', 'portrait');
-
-        $filename = $this->sanitizeFilename('SPPD_'.($sppd->nomor_sppd ? Str::slug($sppd->nomor_sppd) : 'Draft_'.$sppd->id));
-
-        return $pdf->download($filename);
-    }
-
-    /**
      * Ekspor Kuitansi ke PDF.
      */
     public function kuitansi(Kuitansi $kuitansi): Response
     {
-        $kuitansi->load(['sppd.agenda', 'sppd.pegawai', 'pembuat']);
+        $kuitansi->load(['agenda.user', 'pembuat']);
         $pengaturan = PengaturanLaporan::first();
 
         $pdf = Pdf::loadView('pdf.kuitansi', [
@@ -181,21 +159,23 @@ class PdfExportService
     /**
      * Ekspor Rincian Pengeluaran Riil ke PDF.
      */
-    public function pengeluaranRiil(Sppd $sppd): Response
+    public function pengeluaranRiil(Agenda $agenda): Response
     {
-        $sppd->loadMissing(['agenda', 'pegawai', 'pengeluaranRiil.bukti', 'pejabatPemberiTugas']);
+        $agenda->loadMissing(['user', 'pengeluaranRiil.bukti', 'kecamatan']);
+        $title = 'Daftar Pengeluaran Riil - '.($agenda->kegiatan?->nama ?: 'Agenda #'.$agenda->id);
+        $filename = $this->sanitizeFilename('Pengeluaran_Riil_Agenda_'.$agenda->id);
+
         $pengaturan = PengaturanLaporan::first();
 
         $pdf = Pdf::loadView('pdf.pengeluaran_riil', [
-            'sppd' => $sppd,
+            'agenda' => $agenda,
+            'sppd' => null,
             'pengaturan' => $pengaturan,
             'logoBase64' => $this->getLogoBase64(),
             'hideKop' => true,
             'hideFooter' => true,
-            'title' => 'Daftar Pengeluaran Riil - '.($sppd->nomor_sppd ?: 'SPPD #'.$sppd->id),
+            'title' => $title,
         ])->setPaper('a4', 'portrait');
-
-        $filename = $this->sanitizeFilename('Pengeluaran_Riil_'.($sppd->nomor_sppd ? Str::slug($sppd->nomor_sppd) : 'SPPD_'.$sppd->id));
 
         return $pdf->download($filename);
     }

@@ -18,7 +18,7 @@
                 'text-[21px] font-extrabold tracking-[-0.04em]',
                 'text-white' => $light,
                 'text-slate-900' => ! $light,
-            ])>SiKAT</span>
+            ])>SIAP</span>
 
             @if (! $compact)
                 <span @class([
@@ -34,7 +34,7 @@
                 'mt-0.5 block max-w-[180px] text-[10px] font-medium leading-[1.25]',
                 'text-blue-100/70' => $light,
                 'text-slate-500' => ! $light,
-            ])>Sistem Informasi Kalender Aktivitas Terpadu</span>
+            ])>Sistem Informasi Agenda Pegawai</span>
         @endif
     </span>
 </div>

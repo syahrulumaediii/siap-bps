@@ -1,37 +1,50 @@
 <x-app-layout>
     @php
-        $agenda = $sppd->agenda;
-        $pegawai = $sppd->pegawai;
+        $agenda = $agenda ?? $sppd?->agenda;
+        $pegawai = $agenda?->user ?? $sppd?->pegawai;
         $pengaturan = \App\Models\PengaturanLaporan::query()->first();
 
-        $nomorSurat = $agenda?->no_surat_tugas ?: ($sppd->nomor_surat_tugas ?: ($sppd->nomor_sppd ?: '—'));
+        $nomorSurat = $agenda?->no_surat_tugas ?: ($sppd?->nomor_surat_tugas ?: ($sppd?->nomor_sppd ?: '—'));
         $tanggalSurat = $agenda?->tanggal_surat_tugas 
             ? \Carbon\Carbon::parse($agenda->tanggal_surat_tugas)->translatedFormat('d F Y')
-            : ($sppd->tanggal_berangkat?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y'));
-        $tujuanLokasi = $agenda?->tujuanLabel() ?: ($sppd->kota_tujuan ?: 'Kecamatan Mundu');
+            : ($sppd?->tanggal_berangkat?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y'));
+        $tujuanLokasi = $agenda?->tujuanLabel() ?: ($sppd?->kota_tujuan ?: 'Kecamatan Mundu');
         $tanggalKuitansi = $kuitansi->tanggal ? $kuitansi->tanggal->translatedFormat('d F Y') : now()->translatedFormat('d F Y');
         $namaPenerima = $kuitansi->penerima ?: ($pegawai?->name ?? '-');
         $nipPenerima = $pegawai?->nip ?: '-';
-        $namaPpk = $sppd->pejabatPemberiTugas?->name ?? ($pengaturan?->nama_penandatangan ?: 'Karno, S.T, M.A');
-        $nipPpk = $sppd->pejabatPemberiTugas?->nip ?? ($pengaturan?->nip_penandatangan ?: '198106032011011007');
+        $namaPpk = $sppd?->pejabatPemberiTugas?->name ?? ($pengaturan?->nama_penandatangan ?: 'Karno, S.T, M.A');
+        $nipPpk = $sppd?->pejabatPemberiTugas?->nip ?? ($pengaturan?->nip_penandatangan ?: '198106032011011007');
+
+        $backRoute = $agenda
+            ? route('agenda.pengeluaran.index', $agenda)
+            : route('sppd.pengeluaran.index', $sppd);
+        $unduhWordRoute = $agenda
+            ? route('agenda.kuitansi.unduh-word', [$agenda, $kuitansi])
+            : route('sppd.kuitansi.unduh-word', [$sppd, $kuitansi]);
+        $unduhPdfRoute = $agenda
+            ? route('agenda.kuitansi.unduh-pdf', [$agenda, $kuitansi])
+            : route('sppd.kuitansi.unduh-pdf', [$sppd, $kuitansi]);
+        $eyebrow = $agenda
+            ? 'Agenda / Pengeluaran / Kuitansi Pratinjau'
+            : 'SPPD / Kuitansi / Pratinjau';
     @endphp
 
     <div class="mx-auto max-w-4xl space-y-6">
         <x-page-header
             title="Pratinjau Kuitansi Pembayaran"
-            description="Tampilan format kuitansi resmi pertanggungjawaban perjalanan dinas BPS Kabupaten Cirebon."
-            eyebrow="SPPD / Kuitansi / Pratinjau"
+            description="Tampilan format kuitansi resmi pertanggungjawaban kegiatan BPS Kabupaten Cirebon."
+            :eyebrow="$eyebrow"
         >
             <x-slot name="actions">
-                <a href="{{ route('sppd.pengeluaran.index', $sppd) }}" class="sikat-btn-secondary">
+                <a href="{{ $backRoute }}" class="siap-btn-secondary">
                     <x-icon name="arrow-left" class="h-4 w-4" />
                     Kembali ke Pengeluaran
                 </a>
-                <a href="{{ route('sppd.kuitansi.unduh-word', [$sppd, $kuitansi]) }}" class="sikat-btn-secondary">
+                <a href="{{ $unduhWordRoute }}" class="siap-btn-secondary">
                     <x-icon name="download" class="h-4 w-4" />
                     Unduh Word (.docx)
                 </a>
-                <a href="{{ route('sppd.kuitansi.unduh-pdf', [$sppd, $kuitansi]) }}" class="sikat-btn-primary bg-rose-600 hover:bg-rose-700">
+                <a href="{{ $unduhPdfRoute }}" class="siap-btn-primary bg-rose-600 hover:bg-rose-700">
                     <x-icon name="download" class="h-4 w-4" />
                     Unduh PDF (.pdf)
                 </a>
@@ -39,7 +52,7 @@
         </x-page-header>
 
         {{-- Lembar Kuitansi Fisik Sesuai Template BPS --}}
-        <div class="sikat-card border border-slate-300 bg-white p-10 font-serif text-slate-900 shadow-sm" style="font-family: 'Times New Roman', Times, serif;">
+        <div class="siap-card border border-slate-300 bg-white p-10 font-serif text-slate-900 shadow-sm" style="font-family: 'Times New Roman', Times, serif;">
             {{-- Header Instansi Kiri Atas --}}
             <div class="text-left font-bold text-sm leading-tight text-slate-950 uppercase tracking-wide">
                 <div>BADAN PUSAT STATISTIK</div>
@@ -49,6 +62,9 @@
             {{-- Judul Kwitansi --}}
             <div class="my-8 text-center">
                 <h2 class="text-2xl font-bold tracking-wider text-slate-950 uppercase">KWITANSI</h2>
+                @if ($kuitansi->nomor_kuitansi)
+                    <p class="mt-1 font-mono text-xs text-slate-600">Nomor: {{ $kuitansi->nomor_kuitansi }}</p>
+                @endif
             </div>
 
             {{-- Rincian Pembayaran --}}

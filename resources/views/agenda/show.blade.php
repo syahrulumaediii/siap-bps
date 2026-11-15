@@ -16,7 +16,7 @@
             eyebrow="{{ $isAdmin ? 'Manajemen Agenda / Detail' : 'Agenda Saya / Detail' }}"
         >
             <x-slot name="actions">
-                <a href="{{ route($indexRoute) }}" class="sikat-btn-secondary">
+                <a href="{{ route($indexRoute) }}" class="siap-btn-secondary">
                     <x-icon name="arrow-left" class="h-4 w-4" />
                     Kembali
                 </a>
@@ -25,7 +25,7 @@
                 <div class="relative" x-data="{ openUnduh: false }" x-on:click.outside="openUnduh = false" x-on:keydown.escape.window="openUnduh = false">
                     <button
                         type="button"
-                        class="sikat-btn-secondary inline-flex items-center gap-2"
+                        class="siap-btn-secondary inline-flex items-center gap-2"
                         x-on:click="openUnduh = !openUnduh"
                         x-bind:aria-expanded="openUnduh.toString()"
                     >
@@ -94,32 +94,72 @@
                             </span>
                             <span class="rounded bg-rose-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-rose-700">PDF</span>
                         </a>
+                        <div class="my-1.5 border-t border-slate-100"></div>
+
+                        <div class="px-2.5 py-1.5">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pengeluaran Riil & Kuitansi</p>
+                        </div>
+                        <a
+                            href="{{ route('agenda.pengeluaran.unduh-word', $agenda) }}"
+                            class="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 hover:text-blue-600"
+                        >
+                            <span class="flex items-center gap-2">
+                                <x-icon name="file-text" class="h-4 w-4 text-blue-600" />
+                                Daftar Pengeluaran Riil
+                            </span>
+                            <span class="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-blue-700">DOCX</span>
+                        </a>
+                        <a
+                            href="{{ route('agenda.pengeluaran.unduh-pdf', $agenda) }}"
+                            class="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 hover:text-rose-600"
+                        >
+                            <span class="flex items-center gap-2">
+                                <x-icon name="file-text" class="h-4 w-4 text-rose-600" />
+                                Daftar Pengeluaran Riil
+                            </span>
+                            <span class="rounded bg-rose-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-rose-700">PDF</span>
+                        </a>
+                        @if ($latestKuitansi = $agenda->latestKuitansi())
+                            <a
+                                href="{{ route('agenda.kuitansi.unduh-word', [$agenda, $latestKuitansi]) }}"
+                                class="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 hover:text-blue-600"
+                            >
+                                <span class="flex items-center gap-2">
+                                    <x-icon name="document-text" class="h-4 w-4 text-blue-600" />
+                                    Kuitansi Pembayaran
+                                </span>
+                                <span class="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-blue-700">DOCX</span>
+                            </a>
+                            <a
+                                href="{{ route('agenda.kuitansi.unduh-pdf', [$agenda, $latestKuitansi]) }}"
+                                class="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 hover:text-rose-600"
+                            >
+                                <span class="flex items-center gap-2">
+                                    <x-icon name="document-text" class="h-4 w-4 text-rose-600" />
+                                    Kuitansi Pembayaran
+                                </span>
+                                <span class="rounded bg-rose-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-rose-700">PDF</span>
+                            </a>
+                        @endif
                     </div>
                 </div>
 
-                @if ($agenda->sppd)
-                    <a href="{{ route('sppd.show', $agenda->sppd) }}" class="sikat-btn-secondary">
-                        <x-icon name="file-text" class="h-4 w-4 text-emerald-600" />
-                        Lihat SPPD
-                    </a>
-                @elseif (auth()->user()->can('create', [\App\Models\Sppd::class, $agenda]))
-                    <a href="{{ route('sppd.create', ['agenda_id' => $agenda->id]) }}" class="sikat-btn-secondary">
-                        <x-icon name="plus" class="h-4 w-4" />
-                        Buat SPPD
-                    </a>
-                @endif
-
-                <a href="{{ route($editRoute, $agenda) }}" class="sikat-btn-primary">
-                    <x-icon name="pencil" class="h-4 w-4" />
-                    Ubah Agenda
+                <a href="{{ route('agenda.pengeluaran.index', $agenda) }}" class="siap-btn-secondary">
+                    <x-icon name="currency-dollar" class="h-4 w-4 text-emerald-600" />
+                    Pengeluaran & Kuitansi
                 </a>
 
-                <x-confirm-delete
+                <a href="{{ route($editRoute, $agenda) }}" class="siap-btn-primary">
+                    <x-icon name="pencil" class="h-4 w-4" />
+                    Edit
+                </a>
+
+                {{-- <x-confirm-delete
                     :action="route($destroyRoute, $agenda)"
                     :title="'Hapus agenda '.$agenda->kegiatan->nama.'?'"
                     message="Agenda beserta seluruh dokumentasinya akan dihapus dari sistem dan penyimpanan."
                     label="Hapus"
-                />
+                /> --}}
             </x-slot>
         </x-page-header>
 
@@ -135,7 +175,7 @@
                         Agenda Kegiatan
                     </span>
                     <span @class([
-                        'sikat-badge',
+                        'siap-badge',
                         'bg-emerald-400/15 text-emerald-200 ring-1 ring-emerald-300/20' => $agenda->sudahAdaLaporan(),
                         'bg-amber-400/15 text-amber-200 ring-1 ring-amber-300/20' => ! $agenda->sudahAdaLaporan(),
                     ])>
@@ -173,10 +213,10 @@
 
         <div class="grid gap-6 xl:grid-cols-[1.35fr_0.65fr]">
             <div class="min-w-0 space-y-6">
-                <section class="sikat-card overflow-hidden">
-                    <div class="sikat-card-header">
+                <section class="siap-card overflow-hidden">
+                    <div class="siap-card-header">
                         <div>
-                            <h2 class="sikat-section-title">Pelaksanaan Kegiatan</h2>
+                            <h2 class="siap-section-title">Pelaksanaan Kegiatan</h2>
                             <p class="mt-1 text-xs text-slate-500">Detail waktu, jenis kepentingan, dan tujuan agenda.</p>
                         </div>
                         <span class="grid h-9 w-9 place-items-center rounded-xl bg-orange-50 text-orange-600">
@@ -199,7 +239,7 @@
                         </div>
                         <div>
                             <dt class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Jenis kepentingan</dt>
-                            <dd class="mt-1.5"><span class="sikat-badge bg-brand-50 text-brand-700">{{ $agenda->jenisKepentingan->nama }}</span></dd>
+                            <dd class="mt-1.5"><span class="siap-badge bg-brand-50 text-brand-700">{{ $agenda->jenisKepentingan->nama }}</span></dd>
                         </div>
                         <div class="sm:col-span-2">
                             <dt class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Tujuan</dt>
@@ -223,14 +263,14 @@
                     </dl>
                 </section>
 
-                <section class="sikat-card overflow-hidden">
-                    <div class="sikat-card-header">
+                <section class="siap-card overflow-hidden">
+                    <div class="siap-card-header">
                         <div>
-                            <h2 class="sikat-section-title">Laporan Kegiatan</h2>
+                            <h2 class="siap-section-title">Laporan Kegiatan</h2>
                             <p class="mt-1 text-xs text-slate-500">Laporan dapat diisi setelah kegiatan selesai.</p>
                         </div>
                         <span @class([
-                            'sikat-badge',
+                            'siap-badge',
                             'bg-emerald-50 text-emerald-700' => $agenda->sudahAdaLaporan(),
                             'bg-amber-50 text-amber-700' => ! $agenda->sudahAdaLaporan(),
                         ])>{{ $agenda->sudahAdaLaporan() ? 'Sudah Diisi' : 'Belum Diisi' }}</span>
@@ -275,53 +315,81 @@
             </div>
 
             <div class="min-w-0 space-y-6">
-                <section class="sikat-card overflow-hidden">
-                    <div class="sikat-card-header">
+                <section class="siap-card overflow-hidden">
+                    <div class="siap-card-header">
                         <div>
-                            <h2 class="sikat-section-title">Surat Perintah Perjalanan Dinas (SPPD)</h2>
-                            <p class="mt-1 text-xs text-slate-500">Dokumen administrasi perjalanan dinas.</p>
+                            <h2 class="siap-section-title">Pengeluaran Riil & Kuitansi</h2>
+                            <p class="mt-1 text-xs text-slate-500">Pertanggungjawaban biaya & bukti kuitansi kegiatan.</p>
                         </div>
                         <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
-                            <x-icon name="file-text" class="h-[18px] w-[18px]" />
+                            <x-icon name="currency-dollar" class="h-[18px] w-[18px]" />
                         </span>
                     </div>
 
-                    <div class="p-5 sm:p-6">
-                        @if ($agenda->sppd)
-                            <div class="space-y-4">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs text-slate-500">Status</span>
-                                    <x-status-badge :status="$agenda->sppd->status" />
-                                </div>
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs text-slate-500">Nomor SPPD</span>
-                                    <span class="font-mono text-xs font-semibold text-slate-800">{{ $agenda->sppd->nomor_sppd ?: 'Belum ditetapkan' }}</span>
-                                </div>
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs text-slate-500">Total Biaya</span>
-                                    <span class="text-sm font-bold text-emerald-700">{{ $agenda->sppd->totalBiayaFormatted() }}</span>
-                                </div>
-                                <a href="{{ route('sppd.show', $agenda->sppd) }}" class="sikat-btn-primary w-full justify-center mt-2">
-                                    <x-icon name="arrow-right" class="h-4 w-4" />
-                                    Lihat SPPD
-                                </a>
+                    <div class="p-5 sm:p-6 space-y-4">
+                        @php
+                            $totalRiil = $agenda->totalPengeluaranRiil();
+                            $countRiil = $agenda->pengeluaranRiil()->count();
+                            $latestKuitansi = $agenda->latestKuitansi();
+                        @endphp
+
+                        <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-medium text-emerald-800">Total Pengeluaran Riil</span>
+                                <span class="text-xs font-semibold text-emerald-700">{{ $countRiil }} item</span>
                             </div>
-                        @else
-                            <p class="text-xs leading-5 text-slate-500">Agenda ini belum memiliki dokumen SPPD.</p>
-                            @if (auth()->user()->can('create', [\App\Models\Sppd::class, $agenda]))
-                                <a href="{{ route('sppd.create', ['agenda_id' => $agenda->id]) }}" class="sikat-btn-primary w-full justify-center mt-4">
+                            <div class="mt-1 text-lg font-bold text-emerald-900">
+                                {{ $agenda->totalPengeluaranRiilFormatted() }}
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <span class="text-slate-500">Status Kuitansi</span>
+                                @if ($latestKuitansi)
+                                    <x-status-badge :status="$latestKuitansi->status" />
+                                @else
+                                    <span class="rounded bg-slate-100 px-2 py-0.5 font-medium text-slate-600">Belum dibuat</span>
+                                @endif
+                            </div>
+
+                            @if ($latestKuitansi)
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                    <span class="text-slate-500">Nomor Kuitansi</span>
+                                    <span class="font-mono font-semibold text-slate-800">{{ $latestKuitansi->nomor_kuitansi ?: 'Tanpa Nomor' }}</span>
+                                </div>
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                    <span class="text-slate-500">Nominal Kuitansi</span>
+                                    <span class="font-bold text-slate-800">{{ $latestKuitansi->nominalFormatted() }}</span>
+                                </div>
+                            @endif
+                        </div>
+
+                        <div class="grid gap-2 pt-2">
+                            <a href="{{ route('agenda.pengeluaran.index', $agenda) }}" class="siap-btn-primary w-full justify-center">
+                                <x-icon name="arrow-right" class="h-4 w-4" />
+                                Kelola Pengeluaran & Kuitansi
+                            </a>
+
+                            @if ($latestKuitansi)
+                                <a href="{{ route('agenda.kuitansi.show', [$agenda, $latestKuitansi]) }}" class="siap-btn-secondary w-full justify-center text-xs">
+                                    <x-icon name="eye" class="h-4 w-4" />
+                                    Lihat Lembar Kuitansi
+                                </a>
+                            @else
+                                <a href="{{ route('agenda.kuitansi.create', $agenda) }}" class="siap-btn-secondary w-full justify-center text-xs text-indigo-700 border-indigo-200 hover:bg-indigo-50">
                                     <x-icon name="plus" class="h-4 w-4" />
-                                    Buat SPPD
+                                    Buat Kuitansi Pembayaran
                                 </a>
                             @endif
-                        @endif
+                        </div>
                     </div>
                 </section>
 
-                <section class="sikat-card overflow-hidden">
-                    <div class="sikat-card-header">
+                <section class="siap-card overflow-hidden">
+                    <div class="siap-card-header">
                         <div>
-                            <h2 class="sikat-section-title">Pegawai Pelaksana</h2>
+                            <h2 class="siap-section-title">Pegawai Pelaksana</h2>
                             <p class="mt-1 text-xs text-slate-500">Pemilik agenda kegiatan.</p>
                         </div>
                         <span class="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-600">
@@ -331,9 +399,6 @@
 
                     <div class="p-5 sm:p-6">
                         <div class="flex items-center gap-3">
-                            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-sm font-bold text-white">
-                                {{ $agenda->user->initials() }}
-                            </span>
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-bold text-slate-900">{{ $agenda->user->name }}</p>
                                 <p class="mt-0.5 font-mono text-xs text-slate-500">{{ $agenda->user->nip }}</p>
@@ -357,10 +422,10 @@
                     </div>
                 </section>
 
-                <section class="sikat-card overflow-hidden">
-                    <div class="sikat-card-header">
+                <section class="siap-card overflow-hidden">
+                    <div class="siap-card-header">
                         <div>
-                            <h2 class="sikat-section-title">Informasi Agenda</h2>
+                            <h2 class="siap-section-title">Informasi Agenda</h2>
                             <p class="mt-1 text-xs text-slate-500">Jejak pencatatan data agenda.</p>
                         </div>
                         <span class="grid h-9 w-9 place-items-center rounded-xl bg-slate-100 text-slate-500">

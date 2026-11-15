@@ -37,7 +37,7 @@ class RoleAccessTest extends TestCase
         $response
             ->assertOk()
             ->assertSee('Dashboard Admin')
-            ->assertSee('Pusat kendali SiKAT');
+            ->assertSee('Pusat kendali SIAP-BPS');
     }
 
     public function test_admin_diarahkan_ke_dashboard_admin_dari_dashboard_umum(): void

@@ -7,7 +7,7 @@ use App\Enums\Role;
 class PanduanService
 {
     /**
-     * Daftar panduan lengkap seluruh modul & fitur utama SiKAT-BPS (untuk halaman Info Panduan).
+     * Daftar panduan lengkap seluruh modul & fitur utama SIAP-BPS (untuk halaman Info Panduan).
      *
      * @return array<string, array<string, mixed>>
      */
@@ -325,9 +325,9 @@ class PanduanService
                 'subtitle' => 'Tautan langsung menuju aplikasi eksternal pemantauan berkas SPJ (https://pasti-spj-batam.vercel.app/).',
                 'category' => 'Perjalanan Dinas & Keuangan',
                 'roles' => ['Administrator', 'Pegawai', 'Pimpinan'],
-                'summary' => 'Menu Tracking SPJ pada sidebar menghubungkan SiKAT secara langsung ke aplikasi eksternal PASTI SPJ (https://pasti-spj-batam.vercel.app/) untuk memantau posisi dan progres pencairan berkas SPJ.',
+                'summary' => 'Menu Tracking SPJ pada sidebar menghubungkan SIAP-BPS secara langsung ke aplikasi eksternal PASTI SPJ (https://pasti-spj-batam.vercel.app/) untuk memantau posisi dan progres pencairan berkas SPJ.',
                 'flow' => [
-                    ['step' => '1', 'title' => 'Selesaikan Dokumen SPPD', 'desc' => 'Siapkan cetakan SPPD, Laporan Kegiatan, Pengeluaran Riil, dan Kwitansi di SiKAT.'],
+                    ['step' => '1', 'title' => 'Selesaikan Dokumen SPPD', 'desc' => 'Siapkan cetakan SPPD, Laporan Kegiatan, Pengeluaran Riil, dan Kwitansi di SIAP-BPS.'],
                     ['step' => '2', 'title' => 'Klik Menu Tracking SPJ', 'desc' => 'Klik menu "Tracking SPJ" pada sidebar kiri dari role mana pun.'],
                     ['step' => '3', 'title' => 'Buka Aplikasi PASTI SPJ', 'desc' => 'Browser otomatis membuka halaman https://pasti-spj-batam.vercel.app/.'],
                     ['step' => '4', 'title' => 'Pantau Status Berkas', 'desc' => 'Lakukan pelacakan progres verifikasi dan pencairan SPJ pada aplikasi tersebut.'],
@@ -344,7 +344,7 @@ class PanduanService
                     ],
                 ],
                 'steps' => [
-                    'Pastikan dokumen pendukung perjalanan dinas (SPPD, Laporan Kegiatan, Daftar Pengeluaran Riil, dan Kwitansi) telah selesai diunduh dari SiKAT.',
+                    'Pastikan dokumen pendukung perjalanan dinas (SPPD, Laporan Kegiatan, Daftar Pengeluaran Riil, dan Kwitansi) telah selesai diunduh dari SIAP-BPS.',
                     'Klik menu "Tracking SPJ" yang terdapat pada sidebar navigasi utama.',
                     'Sistem akan langsung membuka aplikasi eksternal https://pasti-spj-batam.vercel.app/ pada tab baru.',
                 ],
@@ -497,7 +497,7 @@ class PanduanService
                 'key' => 'master',
                 'icon' => 'layers',
                 'title' => 'Master Data (Pegawai, Tim, Kegiatan, Kecamatan, Kepentingan)',
-                'subtitle' => 'CRUD data referensi utama sebagai fondasi penjadwalan dan pelaporan SiKAT.',
+                'subtitle' => 'CRUD data referensi utama sebagai fondasi penjadwalan dan pelaporan SIAP-BPS.',
                 'category' => 'Master Data & Konfigurasi',
                 'roles' => ['Administrator'],
                 'summary' => 'Mengelola data induk Pegawai, Tim Kerja, Kegiatan (beserta warna kalender), Kecamatan tujuan, dan Jenis Kepentingan yang digunakan di seluruh formulir aplikasi.',
@@ -813,7 +813,7 @@ class PanduanService
     }
 
     /**
-     * Alur besar (End-to-End Workflow) aplikasi SiKAT dari awal sampai akhir.
+     * Alur besar (End-to-End Workflow) aplikasi SIAP-BPS dari awal sampai akhir.
      *
      * @return array<int, array<string, string>>
      */
@@ -823,7 +823,7 @@ class PanduanService
     }
 
     /**
-     * Alur besar (End-to-End Workflow) aplikasi SiKAT dari awal sampai akhir.
+     * Alur besar (End-to-End Workflow) aplikasi SIAP-BPS dari awal sampai akhir.
      *
      * @return array<int, array<string, string>>
      */
@@ -1005,7 +1005,7 @@ class PanduanService
             ];
         }
 
-        if ($route === 'panel.pengeluaran.verifikasi') {
+        if ($route === 'pimpinan.pengeluaran.verifikasi' || $route === 'panel.pengeluaran.verifikasi') {
             return [
                 'key' => 'pengeluaran',
                 'title' => 'Panel Verifikasi Pengeluaran Riil',
@@ -1385,7 +1385,7 @@ class PanduanService
                     ? [
                         ['step' => '1', 'title' => 'Lengkapi Atribut Data', 'desc' => 'Isi seluruh kolom wajib pada formulir ' . $title . '.'],
                         ['step' => '2', 'title' => 'Periksa Keakuratan', 'desc' => 'Pastikan kode, nama, atau atribut pendukung sudah benar dan tidak duplikat.'],
-                        ['step' => '3', 'title' => 'Simpan Master Data', 'desc' => 'Klik tombol Simpan; data langsung aktif di seluruh modul SiKAT.'],
+                        ['step' => '3', 'title' => 'Simpan Master Data', 'desc' => 'Klik tombol Simpan; data langsung aktif di seluruh modul SIAP-BPS.'],
                     ]
                     : [
                         ['step' => '1', 'title' => 'Cari Data Referensi', 'desc' => 'Gunakan kolom pencarian untuk memeriksa data yang sudah terdaftar.'],

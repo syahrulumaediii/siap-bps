@@ -6,14 +6,14 @@
             eyebrow="Aplikasi / Notifikasi"
         >
             <x-slot name="actions">
-                <a href="{{ route('profile.edit') }}#preferensi-notifikasi" class="sikat-btn-secondary text-xs">
+                <a href="{{ route('profile.edit') }}#preferensi-notifikasi" class="siap-btn-secondary text-xs">
                     <x-icon name="sliders" class="h-4 w-4" />
                     Preferensi Notifikasi
                 </a>
                 @if (auth()->user()->unreadNotifications->isNotEmpty())
                     <form action="{{ route('notifications.read-all') }}" method="POST">
                         @csrf
-                        <button type="submit" class="sikat-btn-secondary text-xs">
+                        <button type="submit" class="siap-btn-secondary text-xs">
                             <x-icon name="check-circle" class="h-4 w-4" />
                             Tandai Semua Dibaca
                         </button>
@@ -22,7 +22,7 @@
             </x-slot>
         </x-page-header>
 
-        <section class="sikat-card overflow-hidden">
+        <section class="siap-card overflow-hidden">
             <div class="divide-y divide-slate-100">
                 @forelse ($notifications as $notification)
                     @php($isRead = $notification->read_at !== null)
@@ -78,14 +78,14 @@
                             @if (! empty($notification->data['url']))
                                 <form action="{{ route('notifications.read', $notification->id) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="sikat-btn-primary text-xs py-1 px-3">
+                                    <button type="submit" class="siap-btn-primary text-xs py-1 px-3">
                                         Buka Dokumen
                                     </button>
                                 </form>
                             @elseif (! $isRead)
                                 <form action="{{ route('notifications.read', $notification->id) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="sikat-btn-secondary text-xs py-1 px-2.5">
+                                    <button type="submit" class="siap-btn-secondary text-xs py-1 px-2.5">
                                         Tandai Dibaca
                                     </button>
                                 </form>

@@ -6,14 +6,14 @@
             eyebrow="Panel / Persetujuan"
         >
             <x-slot name="actions">
-                <a href="{{ route('panel.dashboard') }}" class="sikat-btn-secondary">
+                <a href="{{ route('panel.dashboard') }}" class="siap-btn-secondary">
                     <x-icon name="arrow-left" class="h-4 w-4" />
                     Dashboard
                 </a>
             </x-slot>
         </x-page-header>
 
-        <section class="sikat-card overflow-hidden">
+        <section class="siap-card overflow-hidden">
             <div class="border-b border-slate-100 p-4 sm:p-5">
                 <form method="GET" action="{{ route('panel.persetujuan.index') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
                     <div class="flex-1">
@@ -34,9 +34,8 @@
                             @endforeach
                         </x-select-input>
                     </div>
-                    <button type="submit" class="sikat-btn-primary">Terapkan</button>
                     @if ($modul !== '' || $status !== '')
-                        <a href="{{ route('panel.persetujuan.index') }}" class="sikat-btn-secondary">Reset</a>
+                        <a href="{{ route('panel.persetujuan.index') }}" class="siap-btn-secondary">Reset</a>
                     @endif
                 </form>
             </div>
@@ -70,7 +69,7 @@
                                     <td class="max-w-[220px] truncate px-5 py-3 text-xs text-slate-500" title="{{ $item->catatan }}">{{ $item->catatan ?: '—' }}</td>
                                     <td class="px-5 py-3 text-right">
                                         @if (in_array($item->modul, ['agenda', 'sppd'], true))
-                                            <a href="{{ route('panel.persetujuan.show', [$item->modul, $item->reference_id]) }}" class="sikat-btn-secondary !px-3 !py-1.5 text-[11px]">
+                                            <a href="{{ route('panel.persetujuan.show', [$item->modul, $item->reference_id]) }}" class="siap-btn-secondary !px-3 !py-1.5 text-[11px]">
                                                 Lihat
                                             </a>
                                         @endif

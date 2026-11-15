@@ -51,7 +51,7 @@
             </div>
         @endif
 
-        <section class="sikat-card overflow-hidden">
+        <section class="siap-card overflow-hidden">
             <div class="border-b border-slate-100 p-4 sm:p-5">
                 <form method="GET" action="{{ route('persetujuan-cuti.index') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
                     <div class="flex-1">
@@ -75,12 +75,8 @@
                     </div>
 
                     <div class="flex gap-2">
-                        <button type="submit" class="sikat-btn-primary">
-                            <x-icon name="filter" class="h-4 w-4" />
-                            Terapkan
-                        </button>
                         @if ($search !== '' || $status !== '')
-                            <a href="{{ route('persetujuan-cuti.index') }}" class="sikat-btn-secondary" title="Atur ulang filter">
+                            <a href="{{ route('persetujuan-cuti.index') }}" class="siap-btn-secondary" title="Atur ulang filter">
                                 <x-icon name="refresh-cw" class="h-4 w-4" />
                                 Reset
                             </a>
@@ -112,20 +108,15 @@
                         <tbody class="divide-y divide-slate-100">
                             @foreach ($cuti as $item)
                                 <tr class="transition hover:bg-slate-50/60 {{ $item->isMenunggu() ? 'bg-amber-50/30' : '' }}">
-                                    <td class="whitespace-nowrap px-5 py-4">
-                                        <div class="flex items-center gap-3">
-                                            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-xs font-bold text-white shadow-sm">
-                                                {{ $item->user?->initials() ?? '—' }}
-                                            </span>
-                                            <div>
-                                                <p class="text-xs font-bold text-slate-900">{{ $item->user?->name ?? 'Pegawai' }}</p>
-                                                <p class="font-mono text-[10px] text-slate-400">NIP {{ $item->user?->nip ?? '-' }}</p>
-                                                @if ($item->user?->tim)
-                                                    <span class="mt-0.5 inline-block text-[10px] font-semibold text-brand-600">
-                                                        {{ $item->user->tim->nama }}
-                                                    </span>
-                                                @endif
-                                            </div>
+                                    <td class="whitespace-nowrap px-5 py-3.5">
+                                        <div>
+                                            <p class="text-xs font-bold text-slate-900">{{ $item->user?->name ?? 'Pegawai' }}</p>
+                                            <p class="font-mono text-[10px] text-slate-400">NIP {{ $item->user?->nip ?? '-' }}</p>
+                                            @if ($item->user?->tim)
+                                                <span class="mt-0.5 inline-block text-[10px] font-semibold text-brand-600">
+                                                    {{ $item->user->tim->nama }}
+                                                </span>
+                                            @endif
                                         </div>
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4">
@@ -138,7 +129,7 @@
                                         {{ $item->tanggalLabel() }}
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4">
-                                        <span class="sikat-badge bg-brand-50 text-brand-700">{{ $item->durasiHari() }} hari</span>
+                                        <span class="siap-badge bg-brand-50 text-brand-700">{{ $item->durasiHari() }} hari</span>
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4">
                                         @if ($item->isMenunggu())
@@ -253,7 +244,7 @@
                     <div class="flex items-center justify-end gap-2 pt-2">
                         <button
                             type="button"
-                            class="sikat-btn-secondary"
+                            class="siap-btn-secondary"
                             x-on:click="modalTolakOpen = false"
                         >
                             Batal

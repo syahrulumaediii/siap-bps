@@ -50,7 +50,7 @@
                 />
                 <div class="text-xs">
                     <span class="font-bold text-slate-800">Notifikasi Internal Aplikasi</span>
-                    <p class="text-slate-500 text-[11px]">Tampilkan lencana dan daftar notifikasi pada bilah atas SiKAT.</p>
+                    <p class="text-slate-500 text-[11px]">Tampilkan lencana dan daftar notifikasi pada bilah atas SIAP-BPS.</p>
                 </div>
             </label>
 
@@ -147,7 +147,7 @@
     </div>
 
     <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-5">
-        <button type="submit" class="sikat-btn-primary">
+        <button type="submit" class="siap-btn-primary">
             <x-icon name="check" class="h-4 w-4" />
             Simpan Kontak & Preferensi
         </button>

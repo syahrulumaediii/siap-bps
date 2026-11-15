@@ -4,7 +4,7 @@
 
 <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
     @foreach ($items as $item)
-        <div class="sikat-card p-4">
+        <div class="siap-card p-4">
             <div class="flex items-start justify-between gap-2">
                 <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">{{ $item['label'] }}</p>
                 <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg ring-1 {{ $item['accent'] ?? 'bg-brand-50 text-brand-600 ring-brand-100' }}">

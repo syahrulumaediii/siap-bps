@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <title>{{ $title ?? 'Dokumen SiKAT' }}</title>
+    <title>{{ $title ?? 'Dokumen SIAP-BPS' }}</title>
     <style>
         @page {
             margin: 1.2cm 1.5cm 1.5cm 1.5cm;
@@ -140,7 +140,7 @@
 
     @unless($hideFooter ?? false)
         <div class="footer-note">
-            <span>SiKAT — Sistem Informasi Kalender Aktivitas Terpadu (BPS Kab. Cirebon)</span>
+            <span>SIAP-BPS — Sistem Informasi Agenda Pegawai (BPS Kab. Cirebon)</span>
             <span style="float: right;">Dicetak: {{ now()->translatedFormat('d F Y H:i') }} WIB</span>
         </div>
     @endunless

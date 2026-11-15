@@ -6,7 +6,7 @@
             eyebrow="Akses / Role"
         >
             <x-slot name="actions">
-                <a href="{{ route('admin.permissions.index') }}" class="sikat-btn-secondary">
+                <a href="{{ route('admin.permissions.index') }}" class="siap-btn-secondary">
                     <x-icon name="key" class="h-4 w-4" />
                     Daftar Permission
                 </a>
@@ -17,13 +17,13 @@
 
         <div class="grid gap-6">
             @foreach ($roles as $role)
-                <section class="sikat-card overflow-hidden">
-                    <div class="sikat-card-header">
+                <section class="siap-card overflow-hidden">
+                    <div class="siap-card-header">
                         <div>
-                            <h2 class="sikat-section-title">{{ $role->label }}</h2>
+                            <h2 class="siap-section-title">{{ $role->label }}</h2>
                             <p class="mt-1 text-xs text-slate-500">{{ $role->description }}</p>
                         </div>
-                        <span class="sikat-badge bg-slate-100 text-slate-600">{{ $role->permissions->count() }} permission</span>
+                        <span class="siap-badge bg-slate-100 text-slate-600">{{ $role->permissions->count() }} permission</span>
                     </div>
 
                     <form method="POST" action="{{ route('admin.roles.permissions.update', $role) }}" class="p-5 sm:p-6">
@@ -58,7 +58,7 @@
 
                         @if ($role->name !== 'admin')
                             <div class="mt-6 flex justify-end border-t border-slate-100 pt-5">
-                                <button type="submit" class="sikat-btn-primary">
+                                <button type="submit" class="siap-btn-primary">
                                     <x-icon name="check" class="h-4 w-4" />
                                     Simpan Permission
                                 </button>

@@ -178,7 +178,6 @@ class ApprovalHistoryController extends Controller
     {
         return match ($modul) {
             'agenda' => Agenda::query()->findOrFail($reference),
-            'sppd' => \App\Models\Sppd::query()->findOrFail($reference),
             default => abort(404, 'Modul persetujuan belum tersedia.'),
         };
     }

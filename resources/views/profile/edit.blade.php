@@ -3,23 +3,23 @@
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="sikat-badge bg-brand-50 text-brand-700 ring-1 ring-brand-100">Pengaturan Akun</span>
+                    <span class="siap-badge bg-brand-50 text-brand-700 ring-1 ring-brand-100">Pengaturan Akun</span>
                     <span class="text-[11px] font-medium text-slate-400">Data pribadi &amp; keamanan</span>
                 </div>
                 <h1 class="mt-3 text-2xl font-extrabold tracking-[-0.035em] text-slate-950 sm:text-3xl">Profil Saya</h1>
                 <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-                    Tinjau data kepegawaian dan perbarui kata sandi akun SiKAT Anda.
+                    Tinjau data kepegawaian dan perbarui kata sandi akun SIAP-BPS Anda.
                 </p>
             </div>
 
-            <a href="{{ route('dashboard') }}" class="sikat-btn-secondary shrink-0 self-start sm:self-auto">
+            <a href="{{ route('dashboard') }}" class="siap-btn-secondary shrink-0 self-start sm:self-auto">
                 <x-icon name="arrow-left" class="h-4 w-4" />
                 Kembali ke Dashboard
             </a>
         </div>
 
         <div class="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-            <section class="sikat-card overflow-hidden">
+            <section class="siap-card overflow-hidden">
                 <div class="relative h-24 overflow-hidden bg-[#0b1730]">
                     <div class="hero-pattern absolute inset-0 opacity-30" aria-hidden="true"></div>
                     <div class="absolute -right-8 -top-12 h-40 w-40 rounded-full bg-brand-500/30 blur-2xl" aria-hidden="true"></div>
@@ -40,8 +40,8 @@
                         <h2 class="text-lg font-extrabold tracking-[-0.02em] text-slate-950">{{ $user->name }}</h2>
                         <p class="mt-1 text-xs font-medium text-slate-500">{{ $user->jabatan ?? 'Jabatan belum diisi' }}</p>
                         <div class="mt-3 flex flex-wrap gap-2">
-                            <span class="sikat-badge bg-slate-100 text-slate-600">{{ $user->role->label() }}</span>
-                            <span class="sikat-badge bg-slate-100 text-slate-600">{{ $user->status_kepegawaian ?? 'Status belum diisi' }}</span>
+                            <span class="siap-badge bg-slate-100 text-slate-600">{{ $user->role->label() }}</span>
+                            <span class="siap-badge bg-slate-100 text-slate-600">{{ $user->status_kepegawaian ?? 'Status belum diisi' }}</span>
                         </div>
                     </div>
 
@@ -67,15 +67,15 @@
 
                 <div class="flex items-start gap-2.5 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 text-[11px] leading-5 text-slate-500 sm:px-6">
                     <x-icon name="info" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
-                    Data kepegawaian hanya dapat diubah oleh Administrator SiKAT.
+                    Data kepegawaian hanya dapat diubah oleh Administrator SIAP-BPS.
                 </div>
             </section>
 
             <div class="space-y-6">
-                <section id="preferensi-notifikasi" class="sikat-card overflow-hidden scroll-mt-24">
-                    <div class="sikat-card-header">
+                <section id="preferensi-notifikasi" class="siap-card overflow-hidden scroll-mt-24">
+                    <div class="siap-card-header">
                         <div>
-                            <h2 class="sikat-section-title">Kontak &amp; Preferensi Notifikasi</h2>
+                            <h2 class="siap-section-title">Kontak &amp; Preferensi Notifikasi</h2>
                             <p class="mt-1 text-xs text-slate-500">Atur nomor WhatsApp, email, serta preferensi saluran notifikasi aktivitas Anda.</p>
                         </div>
                         <span class="grid h-9 w-9 place-items-center rounded-xl bg-indigo-50 text-indigo-600">
@@ -86,10 +86,10 @@
                     @include('profile.partials.update-preferences-form')
                 </section>
 
-                <section id="kata-sandi" class="sikat-card overflow-hidden scroll-mt-24">
-                    <div class="sikat-card-header">
+                <section id="kata-sandi" class="siap-card overflow-hidden scroll-mt-24">
+                    <div class="siap-card-header">
                         <div>
-                            <h2 class="sikat-section-title">Ubah kata sandi</h2>
+                            <h2 class="siap-section-title">Ubah kata sandi</h2>
                             <p class="mt-1 text-xs text-slate-500">Gunakan kata sandi yang kuat dan mudah Anda ingat.</p>
                         </div>
                         <span class="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-600">
@@ -100,10 +100,10 @@
                     @include('profile.partials.update-password-form')
                 </section>
 
-                <section class="sikat-card overflow-hidden">
-                    <div class="sikat-card-header">
+                <section class="siap-card overflow-hidden">
+                    <div class="siap-card-header">
                         <div>
-                            <h2 class="sikat-section-title">Tips keamanan akun</h2>
+                            <h2 class="siap-section-title">Tips keamanan akun</h2>
                             <p class="mt-1 text-xs text-slate-500">Lindungi akses ke data kepegawaian Anda.</p>
                         </div>
                         <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-600">

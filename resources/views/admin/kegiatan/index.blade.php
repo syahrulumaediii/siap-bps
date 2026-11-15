@@ -6,14 +6,14 @@
             eyebrow="Master Data / Kegiatan"
         >
             <x-slot name="actions">
-                <a href="{{ route('admin.kegiatan.create') }}" class="sikat-btn-primary">
+                <a href="{{ route('admin.kegiatan.create') }}" class="siap-btn-primary">
                     <x-icon name="plus" class="h-4 w-4" />
                     Tambah Kegiatan
                 </a>
             </x-slot>
         </x-page-header>
 
-        <section class="sikat-card overflow-hidden">
+        <section class="siap-card overflow-hidden">
             <div class="border-b border-slate-100 p-4 sm:p-5">
                 <form method="GET" action="{{ route('admin.kegiatan.index') }}" class="flex flex-col gap-3 2xl:flex-row 2xl:items-end">
                     <div class="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -58,12 +58,8 @@
                     </div>
 
                     <div class="flex shrink-0 gap-2">
-                        <button type="submit" class="sikat-btn-primary">
-                            <x-icon name="filter" class="h-4 w-4" />
-                            Terapkan
-                        </button>
                         @if ($search !== '' || $timId > 0 || $tahun > 0 || $statusAktif !== '')
-                            <a href="{{ route('admin.kegiatan.index') }}" class="sikat-btn-secondary" title="Atur ulang filter">
+                            <a href="{{ route('admin.kegiatan.index') }}" class="siap-btn-secondary" title="Atur ulang filter">
                                 <x-icon name="refresh-cw" class="h-4 w-4" />
                                 Reset
                             </a>
@@ -79,12 +75,12 @@
                     icon="activity"
                 >
                     @if ($search === '' && $timId === 0 && $tahun === 0 && $statusAktif === '')
-                        <a href="{{ route('admin.kegiatan.create') }}" class="sikat-btn-primary">
+                        <a href="{{ route('admin.kegiatan.create') }}" class="siap-btn-primary">
                             <x-icon name="plus" class="h-4 w-4" />
                             Tambah Kegiatan
                         </a>
                     @else
-                        <a href="{{ route('admin.kegiatan.index') }}" class="sikat-btn-secondary">Atur Ulang Filter</a>
+                        <a href="{{ route('admin.kegiatan.index') }}" class="siap-btn-secondary">Atur Ulang Filter</a>
                     @endif
                 </x-empty-state>
             @else
@@ -149,7 +145,7 @@
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4">
                                         <span @class([
-                                            'sikat-badge',
+                                            'siap-badge',
                                             'bg-emerald-50 text-emerald-700' => $item->is_active,
                                             'bg-slate-100 text-slate-500' => ! $item->is_active,
                                         ])>
