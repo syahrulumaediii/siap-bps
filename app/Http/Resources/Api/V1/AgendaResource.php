@@ -56,7 +56,6 @@ class AgendaResource extends JsonResource
                 ? (int) $this->dokumentasi_count
                 : ($this->relationLoaded('dokumentasi') ? $this->dokumentasi->count() : 0),
             'dokumentasi' => DokumentasiResource::collection($this->whenLoaded('dokumentasi')),
-            'sppd_id' => $this->whenLoaded('sppd', fn () => $this->sppd?->id),
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
         ];

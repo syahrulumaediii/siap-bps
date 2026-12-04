@@ -42,6 +42,10 @@ class KalenderApiController extends Controller
             ->whereDate('tanggal_selesai', '>=', $tanggalMulai->toDateString());
 
         $queryCuti = Cuti::query()
+            ->where(function ($query): void {
+                $query->whereIn('status', [Cuti::STATUS_MENUNGGU, Cuti::STATUS_DISETUJUI])
+                    ->orWhereNull('status');
+            })
             ->with('user:id,name,nip')
             ->whereDate('tanggal_mulai', '<=', $tanggalSelesai->toDateString())
             ->whereDate('tanggal_selesai', '>=', $tanggalMulai->toDateString());
@@ -84,7 +88,9 @@ class KalenderApiController extends Controller
                 'title' => 'CT',
                 'start' => $cuti->tanggal_mulai->format('Y-m-d'),
                 'end' => $cuti->tanggal_selesai->format('Y-m-d'),
-                'color' => '#9CA3AF',
+                'color' => $cuti->isMenunggu() ? '#DC2626' : '#16A34A',
+                'status' => $cuti->status ?? Cuti::STATUS_DISETUJUI,
+                'status_label' => $cuti->statusLabel(),
                 'jenis_cuti' => $cuti->jenis_cuti,
                 'durasi_hari' => $cuti->durasiHari(),
                 'keterangan' => $cuti->keterangan,

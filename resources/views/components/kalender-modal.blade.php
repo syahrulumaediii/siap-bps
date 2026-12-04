@@ -168,11 +168,19 @@
                                             class="group relative flex cursor-pointer items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-slate-400 hover:bg-slate-50/70 hover:shadow"
                                         >
                                             <div class="flex items-start gap-3 min-w-0">
-                                                <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-slate-500 text-[10px] font-extrabold text-white shadow-sm">CT</span>
+                                                <span
+                                                    class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg text-[10px] font-extrabold text-white shadow-sm"
+                                                    :class="cuti.status === 'menunggu_persetujuan' ? 'bg-red-600' : 'bg-green-600'"
+                                                >CT</span>
                                                 <div class="min-w-0">
-                                                    <div class="flex items-center gap-2">
+                                                    <div class="flex flex-wrap items-center gap-2">
                                                         <p class="text-sm font-bold text-slate-900 group-hover:text-slate-950 truncate" x-text="cuti.jenis_cuti || 'Cuti Pegawai'"></p>
                                                         <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600" x-text="cuti.durasi_hari ? cuti.durasi_hari + ' hari' : ''"></span>
+                                                        <span
+                                                            class="rounded px-1.5 py-0.5 text-[10px] font-bold"
+                                                            :class="cuti.status === 'menunggu_persetujuan' ? 'bg-red-50 text-red-700 ring-1 ring-red-200' : 'bg-green-50 text-green-700 ring-1 ring-green-200'"
+                                                            x-text="cuti.status_label || (cuti.status === 'menunggu_persetujuan' ? 'Menunggu Persetujuan' : 'Disetujui')"
+                                                        ></span>
                                                     </div>
                                                     <p class="mt-1 text-xs text-slate-500" x-text="cuti.pegawai + (cuti.nip ? ' (' + cuti.nip + ')' : '')"></p>
                                                 </div>
@@ -354,9 +362,17 @@
                     {{-- Body Modal Detail Cuti --}}
                     <div class="flex-1 space-y-4 overflow-y-auto p-5 sm:p-6" x-if="selectedItem">
                         <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-                            <div class="flex items-center gap-2">
-                                <span class="grid h-5 min-w-5 place-items-center rounded bg-slate-500 px-1.5 text-[9px] font-extrabold text-white">CT</span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span
+                                    class="grid h-5 min-w-5 place-items-center rounded px-1.5 text-[9px] font-extrabold text-white"
+                                    :class="selectedItem?.status === 'menunggu_persetujuan' ? 'bg-red-600' : 'bg-green-600'"
+                                >CT</span>
                                 <span class="rounded bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700" x-text="selectedItem?.jenis_cuti || 'Cuti'"></span>
+                                <span
+                                    class="rounded px-2 py-0.5 text-[10px] font-bold"
+                                    :class="selectedItem?.status === 'menunggu_persetujuan' ? 'bg-red-50 text-red-700 ring-1 ring-red-200' : 'bg-green-50 text-green-700 ring-1 ring-green-200'"
+                                    x-text="selectedItem?.status_label || (selectedItem?.status === 'menunggu_persetujuan' ? 'Menunggu Persetujuan' : 'Disetujui')"
+                                ></span>
                             </div>
                             <h3 class="mt-2 text-base font-bold text-slate-950" x-text="selectedItem?.pegawai || '—'"></h3>
                             <p class="mt-0.5 font-mono text-xs text-slate-500" x-text="selectedItem?.nip ? 'NIP. ' + selectedItem.nip : ''"></p>

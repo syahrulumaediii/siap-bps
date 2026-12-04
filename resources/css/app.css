@@ -187,9 +187,8 @@
     }
 
     .kalender-shell .fc .fc-daygrid-event.siap-event-cuti {
-        background-color: #94a3b8 !important;
-        border-color: #94a3b8 !important;
         color: #ffffff !important;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
     }
 
     .kalender-shell .fc .fc-daygrid-event.siap-event-agenda {
@@ -359,6 +358,67 @@
         background: #f8fafc;
         z-index: 30;
     }
+}
+
+@keyframes siap-swal-circle {
+    0% {
+        stroke-dashoffset: 166;
+    }
+    100% {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes siap-swal-check {
+    0% {
+        stroke-dashoffset: 48;
+    }
+    100% {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes siap-swal-pop {
+    0% {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+    60% {
+        transform: scale(1.06);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.siap-swal-icon-wrap {
+    animation: siap-swal-pop 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.siap-swal-circle {
+    stroke-dasharray: 166;
+    stroke-dashoffset: 166;
+    animation: siap-swal-circle 0.55s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+.siap-swal-check {
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: siap-swal-check 0.35s cubic-bezier(0.65, 0, 0.45, 1) 0.42s forwards;
+}
+
+.siap-swal-cross-1 {
+    stroke-dasharray: 32;
+    stroke-dashoffset: 32;
+    animation: siap-swal-check 0.25s cubic-bezier(0.65, 0, 0.45, 1) 0.38s forwards;
+}
+
+.siap-swal-cross-2 {
+    stroke-dasharray: 32;
+    stroke-dashoffset: 32;
+    animation: siap-swal-check 0.25s cubic-bezier(0.65, 0, 0.45, 1) 0.55s forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

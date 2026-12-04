@@ -109,7 +109,7 @@ class AgendaApiController extends Controller
     {
         Gate::authorize('view', $agenda);
 
-        $agenda->load(['user', 'kegiatan', 'jenisKepentingan', 'kecamatan', 'dokumentasi', 'sppd']);
+        $agenda->load(['user', 'kegiatan', 'jenisKepentingan', 'kecamatan', 'dokumentasi']);
 
         return $this->successResponse(
             (new AgendaResource($agenda))->resolve(),
@@ -132,7 +132,7 @@ class AgendaApiController extends Controller
         }
 
         $agenda->update($data);
-        $agenda->load(['user', 'kegiatan', 'jenisKepentingan', 'kecamatan', 'dokumentasi', 'sppd']);
+        $agenda->load(['user', 'kegiatan', 'jenisKepentingan', 'kecamatan', 'dokumentasi']);
 
         return $this->successResponse(
             (new AgendaResource($agenda))->resolve(),

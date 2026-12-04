@@ -1,5 +1,15 @@
 <x-app-layout>
     <div class="space-y-6" x-data="{
+        modalSetujuiOpen: false,
+        namaPegawaiSetujui: '',
+        tanggalSetujui: '',
+        formActionSetujui: '',
+        bukaModalSetujui(nama, tanggal, url) {
+            this.namaPegawaiSetujui = nama;
+            this.tanggalSetujui = tanggal;
+            this.formActionSetujui = url;
+            this.modalSetujuiOpen = true;
+        },
         modalTolakOpen: false,
         cutiIdTolak: null,
         namaPegawaiTolak: '',
@@ -166,13 +176,14 @@
                                         @if ($item->isMenunggu())
                                             <div class="flex items-center justify-end gap-2">
                                                 {{-- Tombol ACC Cuti --}}
-                                                <form method="POST" action="{{ route('persetujuan-cuti.setujui', $item) }}" onsubmit="return confirm('Apakah Anda yakin ingin menyetujui (ACC) pengajuan cuti ini?')">
-                                                    @csrf
-                                                    <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-emerald-600/30 transition hover:bg-emerald-700">
-                                                        <x-icon name="check" class="h-4 w-4" />
-                                                        Setujui (ACC)
-                                                    </button>
-                                                </form>
+                                                <button
+                                                    type="button"
+                                                    class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-emerald-600/30 transition hover:bg-emerald-700"
+                                                    x-on:click="bukaModalSetujui('{{ addslashes($item->user?->name ?? 'Pegawai') }}', '{{ addslashes($item->tanggalLabel()) }}', '{{ route('persetujuan-cuti.setujui', $item) }}')"
+                                                >
+                                                    <x-icon name="check" class="h-4 w-4" />
+                                                    Setujui (ACC)
+                                                </button>
 
                                                 {{-- Tombol Tolak Cuti --}}
                                                 <button
@@ -203,6 +214,52 @@
                 </div>
             @endif
         </section>
+
+        {{-- Modal Setujui (ACC) Pengajuan Cuti --}}
+        <div
+            x-cloak
+            x-show="modalSetujuiOpen"
+            x-transition.opacity
+            x-on:keydown.escape.window="modalSetujuiOpen = false"
+            class="fixed inset-0 z-50 flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+        >
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" x-on:click="modalSetujuiOpen = false"></div>
+
+            <div class="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl ring-1 ring-slate-900/10">
+                <div class="flex items-start gap-4">
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-100 text-emerald-600">
+                        <x-icon name="check-circle" class="h-5 w-5" />
+                    </span>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Konfirmasi Persetujuan Cuti</h3>
+                        <p class="mt-1 text-xs leading-5 text-slate-500">
+                            Anda akan menyetujui (ACC) pengajuan cuti untuk <strong class="text-slate-800" x-text="namaPegawaiSetujui"></strong>
+                            pada tanggal <strong class="text-slate-800" x-text="tanggalSetujui"></strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <form method="POST" x-bind:action="formActionSetujui" class="mt-6 flex items-center justify-end gap-2">
+                    @csrf
+                    <button
+                        type="button"
+                        class="siap-btn-secondary"
+                        x-on:click="modalSetujuiOpen = false"
+                    >
+                        Batal
+                    </button>
+                    <button
+                        type="submit"
+                        class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-emerald-600/30 transition hover:bg-emerald-700"
+                    >
+                        <x-icon name="check" class="h-4 w-4" />
+                        Ya, Setujui (ACC)
+                    </button>
+                </form>
+            </div>
+        </div>
 
         {{-- Modal Tolak Pengajuan Cuti --}}
         <div

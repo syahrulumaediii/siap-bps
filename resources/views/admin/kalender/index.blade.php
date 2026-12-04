@@ -166,10 +166,17 @@
                                 </div>
                             </div>
                             <div class="flex items-start gap-3">
-                                <span class="mt-0.5 grid h-5 min-w-5 shrink-0 place-items-center rounded bg-slate-500 px-1 text-[9px] font-extrabold text-white shadow-sm">CT</span>
+                                <span class="mt-0.5 grid h-5 min-w-5 shrink-0 place-items-center rounded bg-red-600 px-1 text-[9px] font-extrabold text-white shadow-sm">CT</span>
                                 <div>
-                                    <p class="text-xs font-semibold text-slate-800">CT (Cuti)</p>
-                                    <p class="mt-0.5 text-[11px] leading-5 text-slate-500">Event cuti kerja pegawai.</p>
+                                    <p class="text-xs font-semibold text-slate-800">CT Merah (Menunggu ACC)</p>
+                                    <p class="mt-0.5 text-[11px] leading-5 text-slate-500">Pengajuan cuti belum disetujui.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 grid h-5 min-w-5 shrink-0 place-items-center rounded bg-green-600 px-1 text-[9px] font-extrabold text-white shadow-sm">CT</span>
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-800">CT Hijau (Disetujui)</p>
+                                    <p class="mt-0.5 text-[11px] leading-5 text-slate-500">Cuti pegawai sudah disetujui.</p>
                                 </div>
                             </div>
                         </div>

@@ -1,0 +1,953 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SIAP-BPS API Design",
+    "version": "1.0.0",
+    "description": "Spesifikasi REST API v1 (Laravel Sanctum Bearer Token) dan endpoint JSON internal web untuk aplikasi SIAP-BPS (Sistem Informasi Agenda Pegawai)."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8000",
+      "description": "Local Development Server"
+    }
+  ],
+  "tags": [
+    { "name": "Auth & Profile", "description": "Autentikasi Sanctum dan profil pengguna" },
+    { "name": "Dashboard & Master", "description": "Ringkasan dashboard dan data referensi dropdown" },
+    { "name": "Agenda", "description": "Manajemen agenda kegiatan pegawai" },
+    { "name": "Dokumentasi", "description": "Unggah, unduh, dan hapus dokumentasi agenda" },
+    { "name": "Cuti", "description": "Riwayat pengajuan cuti pribadi" },
+    { "name": "Kalender", "description": "Event kalender agenda (DL) dan cuti (CT)" },
+    { "name": "Notifikasi", "description": "Notifikasi internal aplikasi" },
+    { "name": "Internal Web JSON", "description": "Endpoint JSON internal web berbasis session auth" }
+  ],
+  "paths": {
+    "/api/v1/login": {
+      "post": {
+        "tags": ["Auth & Profile"],
+        "summary": "Login pegawai dan dapatkan Bearer token",
+        "description": "Rate limited dengan middleware throttle:api-login.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nip", "password"],
+                "properties": {
+                  "nip": { "type": "string", "maxLength": 30, "example": "199001012015031001" },
+                  "password": { "type": "string", "example": "password123" },
+                  "device_name": { "type": "string", "maxLength": 100, "nullable": true, "example": "siap-bps-mobile" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string", "example": "Login berhasil." },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "token": { "type": "string", "example": "1|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
+                        "token_type": { "type": "string", "example": "Bearer" },
+                        "user": { "$ref": "#/components/schemas/User" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/api/v1/logout": {
+      "post": {
+        "tags": ["Auth & Profile"],
+        "summary": "Logout dan cabut token akses saat ini",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/EmptySuccess" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "tags": ["Auth & Profile"],
+        "summary": "Ambil profil pengguna aktif",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Profil pengguna berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/User" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/profile/password": {
+      "put": {
+        "tags": ["Auth & Profile"],
+        "summary": "Perbarui password pengguna",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["current_password", "password", "password_confirmation"],
+                "properties": {
+                  "current_password": { "type": "string" },
+                  "password": { "type": "string", "minLength": 8 },
+                  "password_confirmation": { "type": "string", "minLength": 8 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/EmptySuccess" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/api/v1/profile/preferensi-notifikasi": {
+      "put": {
+        "tags": ["Auth & Profile"],
+        "summary": "Perbarui kontak dan preferensi notifikasi",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string", "format": "email", "nullable": true },
+                  "no_whatsapp": { "type": "string", "maxLength": 20, "nullable": true },
+                  "internal_enabled": { "type": "boolean" },
+                  "email_enabled": { "type": "boolean" },
+                  "whatsapp_enabled": { "type": "boolean" },
+                  "agenda_enabled": { "type": "boolean" },
+                  "cuti_enabled": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Preferensi notifikasi berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/User" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/api/v1/dashboard": {
+      "get": {
+        "tags": ["Dashboard & Master"],
+        "summary": "Ambil ringkasan dashboard pegawai",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Ringkasan dashboard berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "ringkasan": {
+                          "type": "object",
+                          "properties": {
+                            "bulan_label": { "type": "string", "example": "November 2026" },
+                            "agenda_bulan_ini": { "type": "integer" },
+                            "agenda_sudah_lapor": { "type": "integer" },
+                            "agenda_belum_lapor": { "type": "integer" },
+                            "cuti_tahun_ini": { "type": "integer" },
+                            "notifikasi_belum_dibaca": { "type": "integer" }
+                          }
+                        },
+                        "agenda_terdekat": { "type": "array", "items": { "$ref": "#/components/schemas/Agenda" } },
+                        "cuti_terdekat": { "type": "array", "items": { "$ref": "#/components/schemas/Cuti" } },
+                        "notifikasi_terbaru": { "type": "array", "items": { "$ref": "#/components/schemas/Notification" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/master/options": {
+      "get": {
+        "tags": ["Dashboard & Master"],
+        "summary": "Ambil daftar master referensi aktif (kegiatan, jenis_kepentingan, kecamatan)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Data master referensi berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "kegiatan": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": { "type": "integer" },
+                              "nama": { "type": "string" },
+                              "kode": { "type": "string", "nullable": true },
+                              "warna": { "type": "string", "nullable": true }
+                            }
+                          }
+                        },
+                        "jenis_kepentingan": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": { "type": "integer" },
+                              "nama": { "type": "string" }
+                            }
+                          }
+                        },
+                        "kecamatan": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": { "type": "integer" },
+                              "nama": { "type": "string" }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/agenda": {
+      "get": {
+        "tags": ["Agenda"],
+        "summary": "Daftar agenda (paginasi & filter)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "cari", "in": "query", "schema": { "type": "string" }, "description": "Kata kunci kegiatan, surat tugas, kecamatan, atau tujuan lain" },
+          { "name": "search", "in": "query", "schema": { "type": "string" }, "description": "Alias parameter cari" },
+          { "name": "bulan", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 12 } },
+          { "name": "tahun", "in": "query", "schema": { "type": "integer" } },
+          { "name": "kegiatan_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "status_laporan", "in": "query", "schema": { "type": "string", "enum": ["belum", "sudah"] } },
+          { "name": "user_id", "in": "query", "schema": { "type": "integer" }, "description": "Filter pegawai (khusus admin / agenda.view-all)" },
+          { "name": "mine", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 15, "minimum": 1, "maximum": 100 } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar agenda berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Agenda" } },
+                    "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "post": {
+        "tags": ["Agenda"],
+        "summary": "Tambah agenda baru",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AgendaInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Agenda berhasil ditambahkan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Agenda" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/api/v1/agenda/{agenda}": {
+      "get": {
+        "tags": ["Agenda"],
+        "summary": "Detail agenda",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "agenda", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail agenda berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Agenda" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "tags": ["Agenda"],
+        "summary": "Perbarui agenda",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "agenda", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AgendaInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Agenda berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Agenda" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "delete": {
+        "tags": ["Agenda"],
+        "summary": "Hapus agenda beserta dokumentasinya",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "agenda", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/EmptySuccess" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/v1/agenda/{agenda}/dokumentasi": {
+      "post": {
+        "tags": ["Dokumentasi"],
+        "summary": "Unggah file dokumentasi agenda (maks 5 file per agenda; JPG/PNG/PDF)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "agenda", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["dokumentasi"],
+                "properties": {
+                  "dokumentasi[]": {
+                    "type": "array",
+                    "items": { "type": "string", "format": "binary" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Dokumentasi berhasil diunggah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Dokumentasi" } }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/api/v1/dokumentasi/{dokumentasi}/unduh": {
+      "get": {
+        "tags": ["Dokumentasi"],
+        "summary": "Unduh file dokumentasi",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "dokumentasi", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Binary stream file dokumentasi" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/v1/agenda/{agenda}/dokumentasi/{dokumentasi}": {
+      "delete": {
+        "tags": ["Dokumentasi"],
+        "summary": "Hapus file dokumentasi agenda",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "agenda", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "dokumentasi", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/EmptySuccess" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/v1/cuti-saya": {
+      "get": {
+        "tags": ["Cuti"],
+        "summary": "Daftar riwayat cuti pribadi",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "tahun", "in": "query", "schema": { "type": "integer" } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 15, "minimum": 1, "maximum": 100 } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar cuti berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Cuti" } },
+                    "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/kalender/events": {
+      "get": {
+        "tags": ["Kalender"],
+        "summary": "Ambil daftar event agenda (DL) dan cuti (CT) untuk kalender",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "start", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "end", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "bulan", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 12 } },
+          { "name": "tahun", "in": "query", "schema": { "type": "integer" } },
+          { "name": "mine", "in": "query", "schema": { "type": "boolean", "default": true } },
+          { "name": "user_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data event kalender berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/KalenderEvent" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/notifikasi": {
+      "get": {
+        "tags": ["Notifikasi"],
+        "summary": "Daftar notifikasi aplikasi pengguna",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["unread", "read"] } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 15, "minimum": 1, "maximum": 100 } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar notifikasi berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Notification" } },
+                    "meta": {
+                      "allOf": [
+                        { "$ref": "#/components/schemas/PaginationMeta" },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "unread_count": { "type": "integer" }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/notifikasi/{id}/dibaca": {
+      "patch": {
+        "tags": ["Notifikasi"],
+        "summary": "Tandai satu notifikasi sudah dibaca",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notifikasi ditandai sudah dibaca",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Notification" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/v1/notifikasi/dibaca-semua": {
+      "patch": {
+        "tags": ["Notifikasi"],
+        "summary": "Tandai seluruh notifikasi belum dibaca sebagai sudah dibaca",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Seluruh notifikasi ditandai sudah dibaca",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "unread_count": { "type": "integer", "example": 0 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/kalender/events": {
+      "get": {
+        "tags": ["Internal Web JSON"],
+        "summary": "Feed event FullCalendar web (ringkasan DL & CT per tanggal)",
+        "description": "Menggunakan session auth web (routes/web.php). Mendukung filter user_id, tim_id, kegiatan_id untuk admin.",
+        "parameters": [
+          { "name": "start", "in": "query", "required": true, "schema": { "type": "string", "format": "date-time" } },
+          { "name": "end", "in": "query", "required": true, "schema": { "type": "string", "format": "date-time" } },
+          { "name": "user_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "tim_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "kegiatan_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Array JSON event FullCalendar" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/surat-tugas-sheet": {
+      "get": {
+        "tags": ["Internal Web JSON"],
+        "summary": "Cari nomor surat tugas dari integrasi Google Sheets",
+        "responses": {
+          "200": { "description": "Daftar surat tugas dari Google Sheets" }
+        }
+      }
+    },
+    "/api/arsip-surat-tugas": {
+      "get": {
+        "tags": ["Internal Web JSON"],
+        "summary": "Cari arsip nomor surat tugas terintegrasi (SI-TERBIT)",
+        "responses": {
+          "200": { "description": "Daftar arsip surat tugas" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Sanctum Token"
+      }
+    },
+    "responses": {
+      "EmptySuccess": {
+        "description": "Operasi berhasil",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": { "type": "string" },
+                "data": { "nullable": true, "example": null }
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Token tidak valid atau belum login",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Tidak memiliki izin akses",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Data tidak ditemukan",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+          }
+        }
+      },
+      "ValidationError": {
+        "description": "Validasi gagal",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Melebihi batas rate limit",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "PaginationMeta": {
+        "type": "object",
+        "properties": {
+          "current_page": { "type": "integer" },
+          "last_page": { "type": "integer" },
+          "per_page": { "type": "integer" },
+          "total": { "type": "integer" }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": { "type": "string" },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "nip": { "type": "string" },
+          "name": { "type": "string" },
+          "email": { "type": "string", "nullable": true },
+          "no_whatsapp": { "type": "string", "nullable": true },
+          "jabatan": { "type": "string" },
+          "golongan": { "type": "string", "nullable": true },
+          "status_kepegawaian": { "type": "string" },
+          "unit_kerja": { "type": "string" },
+          "role": { "type": "string", "enum": ["admin", "pimpinan", "pegawai"] },
+          "role_label": { "type": "string" },
+          "is_active": { "type": "boolean" },
+          "tim_id": { "type": "integer", "nullable": true },
+          "tim": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": { "type": "integer" },
+              "nama": { "type": "string" },
+              "kode": { "type": "string", "nullable": true }
+            }
+          },
+          "permissions": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "preferensi_notifikasi": {
+            "type": "object",
+            "properties": {
+              "internal_enabled": { "type": "boolean" },
+              "email_enabled": { "type": "boolean" },
+              "whatsapp_enabled": { "type": "boolean" },
+              "agenda_enabled": { "type": "boolean" },
+              "cuti_enabled": { "type": "boolean" }
+            }
+          }
+        }
+      },
+      "AgendaInput": {
+        "type": "object",
+        "required": ["kegiatan_id", "jenis_kepentingan_id", "tanggal_mulai", "tanggal_selesai"],
+        "properties": {
+          "user_id": { "type": "integer", "description": "Khusus Admin; non-admin otomatis menggunakan ID pengguna login" },
+          "kegiatan_id": { "type": "integer" },
+          "jenis_kepentingan_id": { "type": "integer" },
+          "kecamatan_id": { "type": "integer", "nullable": true },
+          "tujuan_lain": { "type": "string", "nullable": true },
+          "tanggal_mulai": { "type": "string", "format": "date", "example": "2026-11-28" },
+          "tanggal_selesai": { "type": "string", "format": "date", "example": "2026-11-29" },
+          "no_surat_tugas": { "type": "string", "nullable": true },
+          "keterangan": { "type": "string", "nullable": true },
+          "laporan": { "type": "string", "nullable": true }
+        }
+      },
+      "Agenda": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "user_id": { "type": "integer" },
+          "pegawai": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": { "type": "integer" },
+              "name": { "type": "string" },
+              "nip": { "type": "string" }
+            }
+          },
+          "kegiatan_id": { "type": "integer" },
+          "kegiatan": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": { "type": "integer" },
+              "nama": { "type": "string" },
+              "kode": { "type": "string", "nullable": true },
+              "warna": { "type": "string" }
+            }
+          },
+          "jenis_kepentingan_id": { "type": "integer" },
+          "kecamatan_id": { "type": "integer", "nullable": true },
+          "tujuan_lain": { "type": "string", "nullable": true },
+          "tujuan_label": { "type": "string" },
+          "tanggal_mulai": { "type": "string", "format": "date" },
+          "tanggal_selesai": { "type": "string", "format": "date" },
+          "tanggal_label": { "type": "string" },
+          "durasi_hari": { "type": "integer" },
+          "no_surat_tugas": { "type": "string", "nullable": true },
+          "keterangan": { "type": "string", "nullable": true },
+          "laporan": { "type": "string", "nullable": true },
+          "sudah_lapor": { "type": "boolean" },
+          "dokumentasi_count": { "type": "integer" },
+          "dokumentasi": { "type": "array", "items": { "$ref": "#/components/schemas/Dokumentasi" } },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Dokumentasi": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "agenda_id": { "type": "integer" },
+          "nama_file": { "type": "string" },
+          "tipe_file": { "type": "string" },
+          "ukuran": { "type": "integer" }
+        }
+      },
+      "Cuti": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "user_id": { "type": "integer" },
+          "jenis_cuti": { "type": "string" },
+          "tanggal_mulai": { "type": "string", "format": "date" },
+          "tanggal_selesai": { "type": "string", "format": "date" },
+          "tanggal_mulai_label": { "type": "string" },
+          "tanggal_selesai_label": { "type": "string" },
+          "durasi_hari": { "type": "integer" },
+          "keterangan": { "type": "string", "nullable": true },
+          "created_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "KalenderEvent": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "cuti-12" },
+          "reference_id": { "type": "integer" },
+          "type": { "type": "string", "enum": ["agenda", "cuti"] },
+          "title": { "type": "string" },
+          "start": { "type": "string", "format": "date" },
+          "end": { "type": "string", "format": "date" },
+          "color": { "type": "string", "example": "#DC2626" },
+          "status": { "type": "string", "nullable": true },
+          "status_label": { "type": "string", "nullable": true }
+        }
+      },
+      "Notification": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "type": { "type": "string" },
+          "tipe": { "type": "string" },
+          "pesan": { "type": "string" },
+          "url": { "type": "string", "nullable": true },
+          "data": { "type": "object" },
+          "is_read": { "type": "boolean" },
+          "read_at": { "type": "string", "format": "date-time", "nullable": true },
+          "created_at": { "type": "string", "format": "date-time" },
+          "created_at_human": { "type": "string" }
+        }
+      }
+    }
+  }
+}
+

@@ -52,7 +52,10 @@ class KalenderController extends Controller
             ->whereDate('tanggal_selesai', '>=', $tanggalMulai->toDateString());
 
         $queryCuti = Cuti::query()
-            ->disetujui()
+            ->where(function (Builder $query): void {
+                $query->whereIn('status', [Cuti::STATUS_MENUNGGU, Cuti::STATUS_DISETUJUI])
+                    ->orWhereNull('status');
+            })
             ->with('user:id,name,nip')
             ->whereDate('tanggal_mulai', '<=', $tanggalTerakhir)
             ->whereDate('tanggal_selesai', '>=', $tanggalMulai->toDateString());
@@ -132,6 +135,7 @@ class KalenderController extends Controller
         }
 
         foreach ($queryCuti->get() as $cuti) {
+            $menungguAcc = $cuti->isMenunggu();
             $itemData = [
                 'id' => 'cuti-'.$cuti->id,
                 'cuti_id' => $cuti->id,
@@ -139,13 +143,15 @@ class KalenderController extends Controller
                 'pegawai' => $cuti->user->name,
                 'nip' => $cuti->user->nip,
                 'jenis_cuti' => $cuti->jenis_cuti,
+                'status' => $cuti->status ?? Cuti::STATUS_DISETUJUI,
+                'status_label' => $cuti->statusLabel(),
                 'tanggal_mulai' => $cuti->tanggal_mulai->format('Y-m-d'),
                 'tanggal_selesai' => $cuti->tanggal_selesai->format('Y-m-d'),
                 'tanggal_mulai_label' => $cuti->tanggal_mulai->translatedFormat('d F Y'),
                 'tanggal_selesai_label' => $cuti->tanggal_selesai->translatedFormat('d F Y'),
                 'durasi_hari' => $cuti->durasiHari(),
                 'keterangan' => $cuti->keterangan,
-                'warna' => '#9CA3AF',
+                'warna' => $menungguAcc ? '#DC2626' : '#16A34A',
             ];
 
             if ($adalahAdmin) {
@@ -197,6 +203,10 @@ class KalenderController extends Controller
             $count = count($items);
             $nextDateStr = Carbon::parse($d)->addDay()->format('Y-m-d');
             $title = $count > 1 ? "CT (+".($count - 1).")" : "CT";
+            $adaMenungguAcc = collect($items)->contains(
+                fn (array $item): bool => ($item['status'] ?? null) === Cuti::STATUS_MENUNGGU
+            );
+            $warnaCuti = $adaMenungguAcc ? '#DC2626' : '#16A34A';
 
             $events[] = [
                 'id' => 'ct-'.$d,
@@ -204,7 +214,7 @@ class KalenderController extends Controller
                 'start' => $d,
                 'end' => $nextDateStr,
                 'allDay' => true,
-                'color' => '#94A3B8',
+                'color' => $warnaCuti,
                 'textColor' => '#FFFFFF',
                 'type' => 'cuti',
                 'extendedProps' => [

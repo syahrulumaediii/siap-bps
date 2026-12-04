@@ -1,0 +1,16 @@
+{
+  "name": "siap-bps-wa-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lightweight WhatsApp HTTP gateway for SIAP-BPS using Baileys",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.16",
+    "pino": "^9.6.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
+
