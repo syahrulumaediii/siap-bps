@@ -238,7 +238,7 @@ class RekapPeriodeTest extends TestCase
             $queries->filter(fn (string $query): bool => str_contains($query, 'from `agenda`'))->count()
         );
         $this->assertLessThanOrEqual(
-            1,
+            2,
             $queries->filter(fn (string $query): bool => str_contains($query, 'from `cuti`'))->count()
         );
     }

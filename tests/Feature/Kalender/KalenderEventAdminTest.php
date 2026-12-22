@@ -105,58 +105,66 @@ class KalenderEventAdminTest extends TestCase
     {
         $response = $this->mintaEvent();
 
-        $response->assertOk()->assertJsonCount(4);
+        $response->assertOk()->assertJsonCount(8);
 
         $events = collect($response->json());
-        $agendaA = $events->firstWhere('id', 'agenda-'.$this->agendaA->id);
-        $agendaB = $events->firstWhere('id', 'agenda-'.$this->agendaB->id);
-        $cutiA = $events->firstWhere('id', 'cuti-'.$this->cutiA->id);
-        $cutiB = $events->firstWhere('id', 'cuti-'.$this->cutiB->id);
+        $items = $events->flatMap(fn (array $event): array => $event['extendedProps']['items'] ?? []);
+        $agendaA = $items->firstWhere('id', 'agenda-'.$this->agendaA->id);
+        $agendaB = $items->firstWhere('id', 'agenda-'.$this->agendaB->id);
+        $cutiA = $items->firstWhere('id', 'cuti-'.$this->cutiA->id);
+        $cutiB = $items->firstWhere('id', 'cuti-'.$this->cutiB->id);
 
-        $this->assertSame('Pegawai Kalender A - KKA', $agendaA['title']);
-        $this->assertSame('Pegawai Kalender B - KKB', $agendaB['title']);
-        $this->assertSame(route('admin.agenda.show', $this->agendaA, false), $agendaA['url']);
-        $this->assertSame(route('admin.agenda.show', $this->agendaA, false), $agendaA['extendedProps']['detail_url']);
-        $this->assertSame('CT', $cutiA['title']);
-        $this->assertSame('CT', $cutiB['title']);
-        $this->assertSame(route('admin.cuti.edit', $this->cutiA, false), $cutiA['extendedProps']['edit_url']);
-        $this->assertSame(route('admin.cuti.edit', $this->cutiB, false), $cutiB['extendedProps']['edit_url']);
+        $this->assertNotNull($agendaA);
+        $this->assertNotNull($agendaB);
+        $this->assertNotNull($cutiA);
+        $this->assertNotNull($cutiB);
+        $this->assertSame('Pegawai Kalender A', $agendaA['pegawai']);
+        $this->assertSame('Pegawai Kalender B', $agendaB['pegawai']);
+        $this->assertSame(route('admin.agenda.show', $this->agendaA, false), $agendaA['detail_url']);
+        $this->assertSame(route('admin.cuti.edit', $this->cutiA, false), $cutiA['edit_url']);
+        $this->assertSame(route('admin.cuti.edit', $this->cutiB, false), $cutiB['edit_url']);
     }
 
     public function test_filter_user_id_admin_hanya_menampilkan_agenda_dan_cuti_pegawai_tersebut(): void
     {
         $events = collect($this->mintaEvent([
             'user_id' => $this->pegawaiA->id,
-        ])->assertOk()->assertJsonCount(2)->json());
+        ])->assertOk()->assertJsonCount(4)->json());
 
-        $this->assertNotNull($events->firstWhere('id', 'agenda-'.$this->agendaA->id));
-        $this->assertNotNull($events->firstWhere('id', 'cuti-'.$this->cutiA->id));
-        $this->assertNull($events->firstWhere('id', 'agenda-'.$this->agendaB->id));
-        $this->assertNull($events->firstWhere('id', 'cuti-'.$this->cutiB->id));
+        $items = $events->flatMap(fn (array $event): array => $event['extendedProps']['items'] ?? []);
+
+        $this->assertNotNull($items->firstWhere('id', 'agenda-'.$this->agendaA->id));
+        $this->assertNotNull($items->firstWhere('id', 'cuti-'.$this->cutiA->id));
+        $this->assertNull($items->firstWhere('id', 'agenda-'.$this->agendaB->id));
+        $this->assertNull($items->firstWhere('id', 'cuti-'.$this->cutiB->id));
     }
 
     public function test_filter_tim_hanya_memfilter_agenda_dan_tidak_menghapus_event_cuti(): void
     {
         $events = collect($this->mintaEvent([
             'tim_id' => $this->timA->id,
-        ])->assertOk()->assertJsonCount(3)->json());
+        ])->assertOk()->assertJsonCount(6)->json());
 
-        $this->assertNotNull($events->firstWhere('id', 'agenda-'.$this->agendaA->id));
-        $this->assertNull($events->firstWhere('id', 'agenda-'.$this->agendaB->id));
-        $this->assertNotNull($events->firstWhere('id', 'cuti-'.$this->cutiA->id));
-        $this->assertNotNull($events->firstWhere('id', 'cuti-'.$this->cutiB->id));
+        $items = $events->flatMap(fn (array $event): array => $event['extendedProps']['items'] ?? []);
+
+        $this->assertNotNull($items->firstWhere('id', 'agenda-'.$this->agendaA->id));
+        $this->assertNull($items->firstWhere('id', 'agenda-'.$this->agendaB->id));
+        $this->assertNotNull($items->firstWhere('id', 'cuti-'.$this->cutiA->id));
+        $this->assertNotNull($items->firstWhere('id', 'cuti-'.$this->cutiB->id));
     }
 
     public function test_filter_kegiatan_hanya_memfilter_agenda_dan_tidak_menghapus_event_cuti(): void
     {
         $events = collect($this->mintaEvent([
             'kegiatan_id' => $this->kegiatanA->id,
-        ])->assertOk()->assertJsonCount(3)->json());
+        ])->assertOk()->assertJsonCount(6)->json());
 
-        $this->assertNotNull($events->firstWhere('id', 'agenda-'.$this->agendaA->id));
-        $this->assertNull($events->firstWhere('id', 'agenda-'.$this->agendaB->id));
-        $this->assertNotNull($events->firstWhere('id', 'cuti-'.$this->cutiA->id));
-        $this->assertNotNull($events->firstWhere('id', 'cuti-'.$this->cutiB->id));
+        $items = $events->flatMap(fn (array $event): array => $event['extendedProps']['items'] ?? []);
+
+        $this->assertNotNull($items->firstWhere('id', 'agenda-'.$this->agendaA->id));
+        $this->assertNull($items->firstWhere('id', 'agenda-'.$this->agendaB->id));
+        $this->assertNotNull($items->firstWhere('id', 'cuti-'.$this->cutiA->id));
+        $this->assertNotNull($items->firstWhere('id', 'cuti-'.$this->cutiB->id));
     }
 
     public function test_kombinasi_filter_user_tim_dan_kegiatan_dapat_digunakan_bersamaan(): void
@@ -165,10 +173,12 @@ class KalenderEventAdminTest extends TestCase
             'user_id' => $this->pegawaiA->id,
             'tim_id' => $this->timA->id,
             'kegiatan_id' => $this->kegiatanA->id,
-        ])->assertOk()->assertJsonCount(2)->json());
+        ])->assertOk()->assertJsonCount(4)->json());
 
-        $this->assertNotNull($events->firstWhere('id', 'agenda-'.$this->agendaA->id));
-        $this->assertNotNull($events->firstWhere('id', 'cuti-'.$this->cutiA->id));
+        $items = $events->flatMap(fn (array $event): array => $event['extendedProps']['items'] ?? []);
+
+        $this->assertNotNull($items->firstWhere('id', 'agenda-'.$this->agendaA->id));
+        $this->assertNotNull($items->firstWhere('id', 'cuti-'.$this->cutiA->id));
     }
 
     public function test_parameter_filter_tidak_valid_ditolak_dengan_validation_json(): void
@@ -196,12 +206,13 @@ class KalenderEventAdminTest extends TestCase
             'user_id' => $this->pegawaiB->id,
         ]);
 
-        $events = collect($response->assertOk()->assertJsonCount(2)->json());
+        $events = collect($response->assertOk()->assertJsonCount(4)->json());
+        $items = $events->flatMap(fn (array $event): array => $event['extendedProps']['items'] ?? []);
 
-        $this->assertNotNull($events->firstWhere('id', 'agenda-'.$this->agendaB->id));
-        $this->assertNotNull($events->firstWhere('id', 'cuti-'.$this->cutiB->id));
-        $this->assertNull($events->firstWhere('id', 'agenda-'.$this->agendaA->id));
-        $this->assertNull($events->firstWhere('id', 'cuti-'.$this->cutiA->id));
+        $this->assertNotNull($items->firstWhere('id', 'agenda-'.$this->agendaB->id));
+        $this->assertNotNull($items->firstWhere('id', 'cuti-'.$this->cutiB->id));
+        $this->assertNull($items->firstWhere('id', 'agenda-'.$this->agendaA->id));
+        $this->assertNull($items->firstWhere('id', 'cuti-'.$this->cutiA->id));
 
         $this->mintaEvent(['kegiatan_id' => $kegiatanNonaktif->id])
             ->assertStatus(422)

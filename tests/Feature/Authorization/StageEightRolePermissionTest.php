@@ -31,7 +31,7 @@ class StageEightRolePermissionTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('Dashboard Admin');
+            ->assertSee('Pusat Kendali SIAP-BPS');
 
         $this->actingAs($admin)
             ->get(route('admin.pegawai.index'))
@@ -41,7 +41,7 @@ class StageEightRolePermissionTest extends TestCase
         $this->actingAs($pegawai)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Dashboard Pegawai');
+            ->assertSee('Ruang Kerja Pegawai');
 
         $this->actingAs($pegawai)
             ->get(route('agenda.index'))
@@ -57,75 +57,35 @@ class StageEightRolePermissionTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_role_admin_umum_dapat_mengelola_pegawai_tetapi_tidak_dapat_mengubah_role_master(): void
+    public function test_role_pimpinan_tidak_dapat_mengakses_master_data_admin(): void
     {
-        $adminUmum = User::factory()->adminUmum()->create();
-
-        // AdminUmum can access admin area
-        $this->actingAs($adminUmum)
-            ->get(route('admin.dashboard'))
-            ->assertOk();
-
-        $this->actingAs($adminUmum)
-            ->get(route('admin.pegawai.index'))
-            ->assertOk();
-
-        // AdminUmum cannot access superadmin role management
-        $this->actingAs($adminUmum)
-            ->get(route('admin.roles.index'))
-            ->assertForbidden();
-    }
-
-    public function test_role_panel_keuangan_pimpinan_dan_verifikator_tidak_dapat_mengakses_master_data_admin(): void
-    {
-        $adminKeuangan = User::factory()->adminKeuangan()->create();
         $pimpinan = User::factory()->pimpinan()->create();
-        $verifikator = User::factory()->verifikator()->create();
 
-        foreach ([$adminKeuangan, $pimpinan, $verifikator] as $panelUser) {
-            // Can access panel
-            $this->actingAs($panelUser)
-                ->get(route('panel.dashboard'))
-                ->assertOk();
+        // Can access panel
+        $this->actingAs($pimpinan)
+            ->get(route('panel.dashboard'))
+            ->assertOk();
 
-            // Cannot access admin master data
-            $this->actingAs($panelUser)
-                ->get(route('admin.dashboard'))
-                ->assertForbidden();
-
-            $this->actingAs($panelUser)
-                ->get(route('admin.pegawai.index'))
-                ->assertForbidden();
-
-            $this->actingAs($panelUser)
-                ->get(route('admin.kegiatan.index'))
-                ->assertForbidden();
-        }
-    }
-
-    public function test_operator_tim_tidak_dapat_mengakses_admin_atau_panel(): void
-    {
-        $operator = User::factory()->operatorTim()->create();
-
-        $this->actingAs($operator)
+        // Cannot access admin master data
+        $this->actingAs($pimpinan)
             ->get(route('admin.dashboard'))
             ->assertForbidden();
 
-        $this->actingAs($operator)
-            ->get(route('panel.dashboard'))
+        $this->actingAs($pimpinan)
+            ->get(route('admin.pegawai.index'))
             ->assertForbidden();
 
-        $this->actingAs($operator)
-            ->get(route('dashboard'))
-            ->assertOk();
+        $this->actingAs($pimpinan)
+            ->get(route('admin.kegiatan.index'))
+            ->assertForbidden();
     }
 
     public function test_super_admin_dapat_mengubah_permission_role_lain(): void
     {
         $admin = User::factory()->admin()->create();
-        $roleDef = RoleDefinition::query()->where('name', Role::Verifikator->value)->firstOrFail();
+        $roleDef = RoleDefinition::query()->where('name', Role::Pimpinan->value)->firstOrFail();
 
-        $newPermissions = ['sppd.view-all', 'sppd.verify'];
+        $newPermissions = ['agenda.view-all', 'agenda.approve'];
 
         $response = $this->actingAs($admin)
             ->put(route('admin.roles.permissions.update', $roleDef), [

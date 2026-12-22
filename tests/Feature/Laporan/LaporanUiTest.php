@@ -20,16 +20,16 @@ class LaporanUiTest extends LaporanTestCase
         $this->actingAs($data['pegawai'])
             ->get(route('agenda.show', $agenda))
             ->assertOk()
-            ->assertSee('Unduh Laporan Kegiatan')
-            ->assertSee('Unduh Laporan Translok')
+            ->assertSee('Laporan (.docx)')
+            ->assertSee('Translok (.docx)')
             ->assertSee(route('agenda.laporan-kegiatan', $agenda), false)
             ->assertSee(route('agenda.laporan-translok', $agenda), false);
 
         $this->actingAs($admin)
             ->get(route('admin.agenda.show', $agenda))
             ->assertOk()
-            ->assertSee('Unduh Laporan Kegiatan')
-            ->assertSee('Unduh Laporan Translok')
+            ->assertSee('Laporan (.docx)')
+            ->assertSee('Translok (.docx)')
             ->assertSee(route('admin.agenda.laporan-kegiatan', $agenda), false)
             ->assertSee(route('admin.agenda.laporan-translok', $agenda), false);
     }
@@ -42,9 +42,7 @@ class LaporanUiTest extends LaporanTestCase
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('Pengaturan Laporan')
-            ->assertSee('Template Laporan')
-            ->assertSee(route('admin.pengaturan-laporan.edit'), false)
-            ->assertSee(route('admin.template-laporan.index'), false);
+            ->assertSee(route('admin.pengaturan-laporan.edit'), false);
     }
 
     public function test_sidebar_pegawai_tidak_menampilkan_pengaturan_dan_template_laporan(): void

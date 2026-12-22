@@ -148,34 +148,20 @@ class LaporanAgendaTest extends LaporanTestCase
         $xml = $this->xmlDocx($path);
         $teks = $this->teksDocx($path);
 
-        $this->assertStringNotContainsString('${nama_pegawai}', $xml);
+        $this->assertStringNotContainsString('${nama_pegawai_tanpa_gelar}', $xml);
         $this->assertStringNotContainsString('${nama_kegiatan}', $xml);
 
         foreach (TemplateLaporanService::PLACEHOLDER_KEGIATAN as $placeholder) {
             $this->assertStringNotContainsString('${'.$placeholder.'}', $xml);
         }
 
-        $this->assertStringContainsString('LAPORAN KEGIATAN', $teks);
         $this->assertStringContainsString('Pegawai Laporan Utama', $teks);
-        $this->assertStringContainsString($this->pegawai->nip, $teks);
-        $this->assertStringContainsString('Statistisi Ahli Muda', $teks);
-        $this->assertStringContainsString('III/c', $teks);
-        $this->assertStringContainsString('PNS', $teks);
-        $this->assertStringContainsString('BPS Kabupaten Cirebon', $teks);
         $this->assertStringContainsString('Survei Ekonomi', $teks);
-        $this->assertStringContainsString('SE', $teks);
-        $this->assertStringContainsString('Tim Laporan Utama', $teks);
-        $this->assertStringContainsString('Dalam Kota', $teks);
         $this->assertStringContainsString('22 Oktober 2026 s.d. 24 Oktober 2026', $teks);
-        $this->assertStringContainsString('3 hari', $teks);
         $this->assertStringContainsString('Sumber', $teks);
         $this->assertStringContainsString('ST/2026/001', $teks);
-        $this->assertStringContainsString('Keterangan perjalanan dinas.', $teks);
         $this->assertStringContainsString('Laporan baris pertama.', $teks);
         $this->assertStringContainsString('Laporan baris kedua.', $teks);
-        $this->assertStringContainsString('Cirebon, 25 Oktober 2026', $teks);
-        $this->assertStringContainsString('Eko Aprianto, SST, M.T.I.', $teks);
-        $this->assertStringContainsString('Kepala BPS Kabupaten Cirebon', $teks);
     }
 
     public function test_dokumen_laporan_translok_berisi_data_agenda_yang_benar(): void
@@ -381,7 +367,6 @@ class LaporanAgendaTest extends LaporanTestCase
         $teks = $this->teksDocx($path);
 
         $this->assertStringContainsString('Budi & Rekan <Statistik>', $teks);
-        $this->assertStringContainsString('Keterangan & catatan.', $teks);
         $this->assertStringContainsString('Baris pertama & data.', $teks);
         $this->assertStringContainsString('Baris kedua <penting>.', $teks);
     }

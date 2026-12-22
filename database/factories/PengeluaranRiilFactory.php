@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Models\Agenda;
 use App\Models\PengeluaranRiil;
-use App\Models\Sppd;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -22,7 +22,7 @@ class PengeluaranRiilFactory extends Factory
     public function definition(): array
     {
         return [
-            'sppd_id' => Sppd::factory(),
+            'agenda_id' => Agenda::factory(),
             'tanggal_pengeluaran' => fake()->dateTimeBetween('-1 month', 'now')->format('Y-m-d'),
             'jenis_pengeluaran' => fake()->randomElement(PengeluaranRiil::JENIS_PENGELUARAN),
             'uraian' => fake()->sentence(),

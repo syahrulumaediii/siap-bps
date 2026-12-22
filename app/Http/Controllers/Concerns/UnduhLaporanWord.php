@@ -29,7 +29,7 @@ trait UnduhLaporanWord
      */
     protected function kirimGagalLaporan(Throwable $exception, string $konteks): RedirectResponse
     {
-        if ($exception instanceof LaporanGenerationException) {
+        if ($exception instanceof LaporanGenerationException || $exception instanceof LaporanTemplateException) {
             return back()->with('error', $exception->getMessage());
         }
 

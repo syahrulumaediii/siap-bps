@@ -247,7 +247,7 @@ class StageSevenEndToEndTest extends TestCase
             ->assertRedirect();
 
         $this->assertDatabaseMissing('dokumentasi', ['id' => $dokumentasi->id]);
-        Storage::disk('dokumentasi')->assertMissing($dokumentasi->path);
+        $this->assertFalse(Storage::disk('dokumentasi')->exists($dokumentasi->path));
 
         $this->delete(route('agenda.destroy', $agenda))
             ->assertRedirect(route('agenda.index'));
@@ -279,7 +279,7 @@ class StageSevenEndToEndTest extends TestCase
         $dokumentasiB = Dokumentasi::factory()->create([
             'agenda_id' => $agendaB->id,
             'nama_file' => 'milik-b.pdf',
-            'path' => 'dokumentasi/'.$agendaB->id.'/milik-b.pdf',
+            'path' => 'dokumentasi/' . $agendaB->id . '/milik-b.pdf',
             'tipe_file' => 'application/pdf',
             'ukuran' => 100,
         ]);
@@ -363,12 +363,14 @@ class StageSevenEndToEndTest extends TestCase
 
         $this->assertSame(2, Dokumentasi::query()->count());
 
-        foreach ([
-            UploadedFile::fake()->create('catatan.txt', 10, 'text/plain'),
-            UploadedFile::fake()->create('program.exe', 10, 'application/x-msdownload'),
-            UploadedFile::fake()->create('skrip.php', 10, 'text/x-php'),
-            UploadedFile::fake()->create('arsip.zip', 10, 'application/zip'),
-        ] as $file) {
+        foreach (
+            [
+                UploadedFile::fake()->create('catatan.txt', 10, 'text/plain'),
+                UploadedFile::fake()->create('program.exe', 10, 'application/x-msdownload'),
+                UploadedFile::fake()->create('skrip.php', 10, 'text/x-php'),
+                UploadedFile::fake()->create('arsip.zip', 10, 'application/zip'),
+            ] as $file
+        ) {
             $this->post(route('agenda.dokumentasi.store', $agenda), [
                 'dokumentasi' => [$file],
             ])->assertSessionHasErrors('dokumentasi.0');
@@ -389,7 +391,7 @@ class StageSevenEndToEndTest extends TestCase
             ->assertRedirect();
 
         $this->assertDatabaseMissing('dokumentasi', ['id' => $dokumentasi->id]);
-        Storage::disk('dokumentasi')->assertMissing($path);
+        $this->assertFalse(Storage::disk('dokumentasi')->exists($path));
 
         $this->delete(route('agenda.destroy', $agenda))
             ->assertRedirect(route('agenda.index'));

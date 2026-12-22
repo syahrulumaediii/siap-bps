@@ -2,21 +2,13 @@
 
 namespace Tests\Feature\Api\V1;
 
-use App\Enums\ApprovalStatus;
 use App\Enums\Role;
 use App\Models\Agenda;
-use App\Models\ApprovalFlow;
-use App\Models\ApprovalFlowStep;
 use App\Models\Cuti;
-use App\Models\Disposisi;
 use App\Models\Dokumentasi;
 use App\Models\JenisKepentingan;
 use App\Models\Kecamatan;
 use App\Models\Kegiatan;
-use App\Models\Spj;
-use App\Models\SpjDokumen;
-use App\Models\Sppd;
-use App\Models\Surat;
 use App\Models\User;
 use App\Notifications\AgendaChangedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -138,13 +130,13 @@ class SiapRestApiTest extends TestCase
 
         $token = $this->pegawaiA->createToken('test-device')->plainTextToken;
 
-        $this->withHeader('Authorization', 'Bearer '.$token)
+        $this->withHeader('Authorization', 'Bearer ' . $token)
             ->getJson('/api/v1/me')
             ->assertOk()
             ->assertJsonPath('data.nip', $this->pegawaiA->nip);
 
         // Logout mencabut token
-        $this->withHeader('Authorization', 'Bearer '.$token)
+        $this->withHeader('Authorization', 'Bearer ' . $token)
             ->postJson('/api/v1/logout')
             ->assertOk();
 
@@ -181,12 +173,12 @@ class SiapRestApiTest extends TestCase
 
         // Pegawai A tidak boleh melihat detail agenda Pegawai B (403)
         $this->withToken($tokenA)
-            ->getJson('/api/v1/agenda/'.$agendaB->id)
+            ->getJson('/api/v1/agenda/' . $agendaB->id)
             ->assertStatus(403);
 
         // Pegawai A tidak boleh mengubah agenda Pegawai B (403)
         $this->withToken($tokenA)
-            ->putJson('/api/v1/agenda/'.$agendaB->id, [
+            ->putJson('/api/v1/agenda/' . $agendaB->id, [
                 'kegiatan_id' => $this->kegiatan->id,
                 'jenis_kepentingan_id' => $this->jenisKepentingan->id,
                 'kecamatan_id' => $this->kecamatan->id,
@@ -197,7 +189,7 @@ class SiapRestApiTest extends TestCase
 
         // Pegawai A tidak boleh menghapus agenda Pegawai B (403)
         $this->withToken($tokenA)
-            ->deleteJson('/api/v1/agenda/'.$agendaB->id)
+            ->deleteJson('/api/v1/agenda/' . $agendaB->id)
             ->assertStatus(403);
     }
 
@@ -388,102 +380,5 @@ class SiapRestApiTest extends TestCase
                     'notifikasi_terbaru',
                 ],
             ]);
-    }
-
-    /**
-     * 7. Test endpoint SPPD, SPJ, Surat, Disposisi, dan Notifikasi.
-     */
-    public function test_endpoint_sppd_spj_surat_disposisi_dan_notifikasi(): void
-    {
-        $tokenA = $this->pegawaiA->createToken('mobile')->plainTextToken;
-
-        $flow = ApprovalFlow::query()->create([
-            'nama' => 'Alur SPPD Default',
-            'modul' => 'sppd',
-            'is_active' => true,
-        ]);
-        ApprovalFlowStep::query()->create([
-            'approval_flow_id' => $flow->id,
-            'urutan' => 1,
-            'nama_tahap' => 'Verifikasi',
-            'role_penyetuju' => Role::Verifikator->value,
-            'is_required' => true,
-        ]);
-
-        $agenda = Agenda::factory()->create([
-            'user_id' => $this->pegawaiA->id,
-            'kegiatan_id' => $this->kegiatan->id,
-        ]);
-
-        $sppd = Sppd::factory()->create([
-            'agenda_id' => $agenda->id,
-            'user_id' => $this->pegawaiA->id,
-            'created_by' => $this->pegawaiA->id,
-            'status' => ApprovalStatus::Draft->value,
-        ]);
-
-        // Daftar & Detail SPPD
-        $this->withToken($tokenA)->getJson('/api/v1/sppd')->assertOk()->assertJsonPath('meta.total', 1);
-        $this->withToken($tokenA)->getJson("/api/v1/sppd/{$sppd->id}")->assertOk()->assertJsonPath('data.id', $sppd->id);
-
-        // Submit SPPD
-        $this->withToken($tokenA)
-            ->postJson("/api/v1/sppd/{$sppd->id}/submit", ['catatan' => 'Mohon diperiksa.'])
-            ->assertOk()
-            ->assertJsonPath('data.status', ApprovalStatus::Diajukan->value);
-
-        // SPJ
-        $spj = Spj::factory()->create([
-            'agenda_id' => $agenda->id,
-            'sppd_id' => $sppd->id,
-            'created_by' => $this->pegawaiA->id,
-            'status' => Spj::STATUS_DRAFT,
-        ]);
-
-        $this->withToken($tokenA)->getJson('/api/v1/spj')->assertOk()->assertJsonPath('meta.total', 1);
-        $this->withToken($tokenA)->getJson("/api/v1/spj/{$spj->id}")->assertOk()->assertJsonPath('data.id', $spj->id);
-
-        // Surat & Disposisi
-        $surat = Surat::factory()->create([
-            'jenis' => Surat::JENIS_MASUK,
-            'status' => Surat::STATUS_DIDISPOSISIKAN,
-            'created_by' => $this->admin->id,
-        ]);
-
-        $disposisi = Disposisi::factory()->create([
-            'surat_id' => $surat->id,
-            'dari_user_id' => $this->admin->id,
-            'kepada_user_id' => $this->pegawaiA->id,
-            'status' => Disposisi::STATUS_BARU,
-        ]);
-
-        $this->withToken($tokenA)->getJson('/api/v1/surat')->assertOk()->assertJsonPath('meta.total', 1);
-        $this->withToken($tokenA)->getJson('/api/v1/disposisi-saya')->assertOk()->assertJsonPath('meta.total', 1);
-
-        // Update status disposisi
-        $this->withToken($tokenA)
-            ->patchJson("/api/v1/disposisi/{$disposisi->id}/status", [
-                'status' => Disposisi::STATUS_DIPROSES,
-            ])
-            ->assertOk()
-            ->assertJsonPath('data.status', Disposisi::STATUS_DIPROSES);
-
-        // Notifikasi
-        $this->pegawaiA->notify(new AgendaChangedNotification($agenda, 'dibuat'));
-        $notif = $this->pegawaiA->notifications()->first();
-
-        $this->withToken($tokenA)
-            ->getJson('/api/v1/notifikasi')
-            ->assertOk()
-            ->assertJsonPath('meta.unread_count', 2);
-
-        $this->withToken($tokenA)
-            ->patchJson("/api/v1/notifikasi/{$notif->id}/dibaca")
-            ->assertOk()
-            ->assertJsonPath('data.is_read', true);
-
-        $this->withToken($tokenA)
-            ->patchJson('/api/v1/notifikasi/dibaca-semua')
-            ->assertOk();
     }
 }

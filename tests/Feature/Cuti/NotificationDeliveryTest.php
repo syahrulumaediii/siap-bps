@@ -13,6 +13,8 @@ use Tests\TestCase;
 
 class NotificationDeliveryTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_notifikasi_cuti_masuk_ke_database_secara_langsung_tanpa_antrean(): void
     {
         $kepala = User::factory()->create([

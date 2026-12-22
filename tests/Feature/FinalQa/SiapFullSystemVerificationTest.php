@@ -6,7 +6,6 @@ use App\Enums\Role;
 use App\Models\Agenda;
 use App\Models\AuditLog;
 use App\Models\RoleDefinition;
-use App\Models\Sppd;
 use App\Models\User;
 use Database\Seeders\ApprovalFlowSeeder;
 use Database\Seeders\RolePermissionSeeder;
@@ -99,15 +98,8 @@ class SiapFullSystemVerificationTest extends TestCase
             'laporan' => 'Pelaksanaan supervisi berjalan lancar sesuai SOP.',
         ]);
 
-        $sppd = Sppd::factory()->create([
-            'agenda_id' => $agenda->id,
-            'user_id' => $pegawai->id,
-            'status' => \App\Enums\ApprovalStatus::Disetujui,
-            'created_by' => $pegawai->id,
-        ]);
-
-        $this->assertNotNull($sppd->id);
-        $this->assertSame(\App\Enums\ApprovalStatus::Disetujui, $sppd->status);
+        $this->assertNotNull($agenda->id);
+        $this->assertSame(Role::Pimpinan, $pimpinan->role);
 
         $this->assertFileExists(base_path('.env.example'));
     }

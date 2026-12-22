@@ -77,7 +77,15 @@ class TemplateLaporanTest extends LaporanTestCase
         $variabelTranslok = (new TemplateProcessor($pathTranslok))->getVariables();
 
         $this->assertEqualsCanonicalizing(
-            TemplateLaporanService::PLACEHOLDER_KEGIATAN,
+            [
+                'nomor_surat_tugas',
+                'tanggal_surat_tugas',
+                'nama_kegiatan',
+                'tujuan_lokasi',
+                'tanggal_pelaksanaan',
+                'hasil_kegiatan',
+                'nama_pegawai_tanpa_gelar',
+            ],
             $variabelKegiatan
         );
         $this->assertEqualsCanonicalizing(
@@ -85,7 +93,6 @@ class TemplateLaporanTest extends LaporanTestCase
             $variabelTranslok
         );
 
-        $this->assertStringContainsString('LAPORAN KEGIATAN', $this->teksDocx($pathKegiatan));
         $this->assertStringContainsString('LAPORAN HASIL PERJALANAN DINAS', $this->teksDocx($pathTranslok));
     }
 
@@ -230,6 +237,6 @@ class TemplateLaporanTest extends LaporanTestCase
             ->assertSessionHasErrors('template');
 
         $this->assertSame($hash, md5_file($path));
-        $this->assertStringContainsString('${nama_pegawai}', $this->teksDocx($path));
+        $this->assertStringContainsString('${nama_pegawai_tanpa_gelar}', $this->teksDocx($path));
     }
 }

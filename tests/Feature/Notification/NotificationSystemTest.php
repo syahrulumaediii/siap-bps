@@ -8,24 +8,14 @@ use App\Enums\Role;
 use App\Models\Agenda;
 use App\Models\AuditLog;
 use App\Models\Cuti;
-use App\Models\Disposisi;
 use App\Models\JenisKepentingan;
 use App\Models\Kecamatan;
 use App\Models\Kegiatan;
 use App\Models\PreferensiNotifikasi;
-use App\Models\Spj;
-use App\Models\Sppd;
-use App\Models\Surat;
 use App\Models\Tim;
 use App\Models\User;
 use App\Notifications\AgendaChangedNotification;
-use App\Notifications\AgendaReminderNotification;
 use App\Notifications\CutiStatusNotification;
-use App\Notifications\DisposisiBaruNotification;
-use App\Notifications\DisposisiBatasWaktuNotification;
-use App\Notifications\SpjStatusChangedNotification;
-use App\Notifications\SppdStatusNotification;
-use App\Services\ApprovalWorkflowService;
 use App\Services\WhatsApp\Drivers\FakeWhatsAppGateway;
 use App\Services\WhatsApp\WhatsAppNotificationService;
 use Carbon\Carbon;
@@ -143,40 +133,7 @@ class NotificationSystemTest extends TestCase
             'type' => CutiStatusNotification::class,
         ]);
     }
-
-    /**
-     * Test alur approval SPPD memicu notifikasi internal ke pegawai pelaksana.
-     */
-    public function test_perubahan_status_sppd_memicu_notifikasi_sppd(): void
-    {
-        $agenda = Agenda::factory()->create(['user_id' => $this->pegawaiA->id]);
-
-        $sppd = Sppd::create([
-            'agenda_id' => $agenda->id,
-            'user_id' => $this->pegawaiA->id,
-            'created_by' => $this->pegawaiA->id,
-            'nomor_sppd' => '010/SPPD/BPS/2026',
-            'nomor_surat_tugas' => '010/ST/BPS/2026',
-            'kota_asal' => 'Sumber',
-            'kota_tujuan' => 'Kecamatan Talun',
-            'maksud_perjalanan' => 'Pendataan lapangan',
-            'tanggal_berangkat' => Carbon::now()->toDateString(),
-            'tanggal_kembali' => Carbon::now()->toDateString(),
-            'status' => 'draft',
-        ]);
-
-        $workflow = app(ApprovalWorkflowService::class);
-        $workflow->submit('sppd', $sppd, $this->pegawaiA, 'Pengajuan SPPD');
-
-        $this->assertDatabaseHas('notifications', [
-            'notifiable_id' => $this->pegawaiA->id,
-            'type' => SppdStatusNotification::class,
-        ]);
-
-        $notif = $this->pegawaiA->notifications()->first();
-        $this->assertSame(ApprovalStatus::Diajukan->value, $notif->data['status_baru']);
-    }
-
+    
     /**
      * Test pengguna hanya dapat melihat dan membaca notifikasi miliknya sendiri.
      */
@@ -415,45 +372,5 @@ class NotificationSystemTest extends TestCase
         $this->actingAs($this->pegawaiA)
             ->patch(route('profile.update'), $payload)
             ->assertSessionHasErrors(['no_whatsapp']);
-    }
-
-    /**
-     * Test perintah artisan siap:kirim-pengingat mengirimkan reminder H-1 agenda dan disposisi.
-     */
-    public function test_perintah_artisan_kirim_pengingat_berjalan_dengan_benar(): void
-    {
-        Notification::fake();
-
-        // Agenda besok
-        $agendaBesok = Agenda::factory()->create([
-            'user_id' => $this->pegawaiA->id,
-            'tanggal_mulai' => Carbon::tomorrow()->toDateString(),
-            'tanggal_selesai' => Carbon::tomorrow()->addDay()->toDateString(),
-        ]);
-
-        // Disposisi jatuh tempo besok
-        $surat = Surat::create([
-            'jenis' => Surat::JENIS_MASUK,
-            'nomor_surat' => '009/SURAT/2026',
-            'tanggal_surat' => Carbon::now()->toDateString(),
-            'perihal' => 'Koordinasi Survei',
-            'status' => Surat::STATUS_DIDISPOSISIKAN,
-            'created_by' => $this->admin->id,
-        ]);
-
-        $disposisiBesok = Disposisi::create([
-            'surat_id' => $surat->id,
-            'dari_user_id' => $this->admin->id,
-            'kepada_user_id' => $this->pegawaiB->id,
-            'instruksi' => 'Harap diselesaikan segera',
-            'batas_waktu' => Carbon::tomorrow()->toDateTimeString(),
-            'status' => Disposisi::STATUS_BARU,
-        ]);
-
-        $this->artisan('siap:kirim-pengingat')
-            ->assertSuccessful();
-
-        Notification::assertSentTo($this->pegawaiA, AgendaReminderNotification::class);
-        Notification::assertSentTo($this->pegawaiB, DisposisiBatasWaktuNotification::class);
     }
 }

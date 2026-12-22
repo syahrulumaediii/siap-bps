@@ -80,51 +80,55 @@ class KalenderEventPegawaiTest extends TestCase
             'user_id' => $this->pegawaiLain->id,
         ]);
 
-        $response->assertOk()->assertJsonCount(2);
+        $response->assertOk()->assertJsonCount(6);
 
         $events = collect($response->json());
-        $agendaEvent = $events->firstWhere('id', 'agenda-'.$agenda->id);
-        $cutiEvent = $events->firstWhere('id', 'cuti-'.$cuti->id);
+        $items = $events->flatMap(fn (array $event): array => $event['extendedProps']['items'] ?? []);
+        $agendaBadge = $events->firstWhere('id', 'dl-2026-10-10');
+        $cutiBadge = $events->firstWhere('id', 'ct-2026-10-20');
+        $agendaEvent = $items->firstWhere('id', 'agenda-'.$agenda->id);
+        $cutiEvent = $items->firstWhere('id', 'cuti-'.$cuti->id);
 
+        $this->assertNotNull($agendaBadge);
+        $this->assertNotNull($cutiBadge);
         $this->assertNotNull($agendaEvent);
         $this->assertNotNull($cutiEvent);
-        $this->assertNull($events->firstWhere('id', 'agenda-'.$agendaLain->id));
-        $this->assertNull($events->firstWhere('id', 'cuti-'.$cutiLain->id));
+        $this->assertNull($items->firstWhere('id', 'agenda-'.$agendaLain->id));
+        $this->assertNull($items->firstWhere('id', 'cuti-'.$cutiLain->id));
 
-        $this->assertSame('SKR', $agendaEvent['title']);
-        $this->assertSame('2026-10-10', $agendaEvent['start']);
-        $this->assertSame('2026-10-13', $agendaEvent['end']);
-        $this->assertTrue($agendaEvent['allDay']);
-        $this->assertSame('#16A34A', $agendaEvent['color']);
-        $this->assertSame('#FFFFFF', $agendaEvent['textColor']);
-        $this->assertSame('agenda', $agendaEvent['type']);
-        $this->assertSame(route('agenda.show', $agenda, false), $agendaEvent['url']);
-        $this->assertSame($this->pegawai->name, $agendaEvent['extendedProps']['pegawai']);
-        $this->assertSame($this->pegawai->nip, $agendaEvent['extendedProps']['nip']);
-        $this->assertSame($this->kegiatan->nama, $agendaEvent['extendedProps']['kegiatan']);
-        $this->assertSame('SKR', $agendaEvent['extendedProps']['kode_kegiatan']);
-        $this->assertSame('Dalam Kota', $agendaEvent['extendedProps']['jenis_kepentingan']);
-        $this->assertSame('Sumber', $agendaEvent['extendedProps']['tujuan']);
-        $this->assertSame('2026-10-10', $agendaEvent['extendedProps']['tanggal_mulai']);
-        $this->assertSame('2026-10-12', $agendaEvent['extendedProps']['tanggal_selesai']);
-        $this->assertSame(route('agenda.show', $agenda, false), $agendaEvent['extendedProps']['detail_url']);
-        $this->assertArrayNotHasKey('edit_url', $agendaEvent['extendedProps']);
+        $this->assertSame('DL', $agendaBadge['title']);
+        $this->assertSame('2026-10-10', $agendaBadge['start']);
+        $this->assertSame('2026-10-11', $agendaBadge['end']);
+        $this->assertTrue($agendaBadge['allDay']);
+        $this->assertSame('#16A34A', $agendaBadge['color']);
+        $this->assertSame('#FFFFFF', $agendaBadge['textColor']);
+        $this->assertSame('agenda', $agendaBadge['type']);
+        $this->assertSame($this->pegawai->name, $agendaEvent['pegawai']);
+        $this->assertSame($this->pegawai->nip, $agendaEvent['nip']);
+        $this->assertSame($this->kegiatan->nama, $agendaEvent['kegiatan']);
+        $this->assertSame('SKR', $agendaEvent['kode_kegiatan']);
+        $this->assertSame('Dalam Kota', $agendaEvent['jenis_kepentingan']);
+        $this->assertSame('Sumber', $agendaEvent['tujuan']);
+        $this->assertSame('2026-10-10', $agendaEvent['tanggal_mulai']);
+        $this->assertSame('2026-10-12', $agendaEvent['tanggal_selesai']);
+        $this->assertSame(route('agenda.show', $agenda, false), $agendaEvent['detail_url']);
+        $this->assertArrayNotHasKey('edit_url', $agendaEvent);
 
-        $this->assertSame('CT', $cutiEvent['title']);
-        $this->assertSame('2026-10-20', $cutiEvent['start']);
-        $this->assertSame('2026-10-23', $cutiEvent['end']);
-        $this->assertTrue($cutiEvent['allDay']);
-        $this->assertSame('#9CA3AF', $cutiEvent['color']);
-        $this->assertSame('#FFFFFF', $cutiEvent['textColor']);
-        $this->assertSame('cuti', $cutiEvent['type']);
-        $this->assertSame($cuti->id, $cutiEvent['extendedProps']['cuti_id']);
-        $this->assertSame($this->pegawai->name, $cutiEvent['extendedProps']['pegawai']);
-        $this->assertSame('Cuti Tahunan', $cutiEvent['extendedProps']['jenis_cuti']);
-        $this->assertSame('2026-10-20', $cutiEvent['extendedProps']['tanggal_mulai']);
-        $this->assertSame('2026-10-22', $cutiEvent['extendedProps']['tanggal_selesai']);
-        $this->assertSame(3, $cutiEvent['extendedProps']['durasi_hari']);
-        $this->assertSame('Keperluan keluarga.', $cutiEvent['extendedProps']['keterangan']);
-        $this->assertArrayNotHasKey('edit_url', $cutiEvent['extendedProps']);
+        $this->assertSame('CT', $cutiBadge['title']);
+        $this->assertSame('2026-10-20', $cutiBadge['start']);
+        $this->assertSame('2026-10-21', $cutiBadge['end']);
+        $this->assertTrue($cutiBadge['allDay']);
+        $this->assertSame('#16A34A', $cutiBadge['color']);
+        $this->assertSame('#FFFFFF', $cutiBadge['textColor']);
+        $this->assertSame('cuti', $cutiBadge['type']);
+        $this->assertSame($cuti->id, $cutiEvent['cuti_id']);
+        $this->assertSame($this->pegawai->name, $cutiEvent['pegawai']);
+        $this->assertSame('Cuti Tahunan', $cutiEvent['jenis_cuti']);
+        $this->assertSame('2026-10-20', $cutiEvent['tanggal_mulai']);
+        $this->assertSame('2026-10-22', $cutiEvent['tanggal_selesai']);
+        $this->assertSame(3, $cutiEvent['durasi_hari']);
+        $this->assertSame('Keperluan keluarga.', $cutiEvent['keterangan']);
+        $this->assertArrayNotHasKey('edit_url', $cutiEvent);
 
         $this->assertStringNotContainsString('storage/', $response->getContent());
         $this->assertStringNotContainsString('dokumentasi/', $response->getContent());
@@ -163,15 +167,17 @@ class KalenderEventPegawaiTest extends TestCase
 
         $this->assertSame(
             '2026-10-11',
-            $events->firstWhere('id', 'agenda-'.$satuHari->id)['end']
+            $events->firstWhere('id', 'dl-2026-10-10')['end']
         );
         $this->assertSame(
             '2026-10-23',
-            $events->firstWhere('id', 'agenda-'.$rentang->id)['end']
+            $events->firstWhere('id', 'dl-2026-10-22')['end']
         );
+        $this->assertSame($satuHari->id, $events->firstWhere('id', 'dl-2026-10-10')['extendedProps']['items'][0]['agenda_id']);
+        $this->assertSame($rentang->id, $events->firstWhere('id', 'dl-2026-10-22')['extendedProps']['items'][0]['agenda_id']);
     }
 
-    public function test_agenda_tanpa_kode_memakai_nama_kegiatan_maksimal_dua_puluh_karakter(): void
+    public function test_agenda_tanpa_kode_memakai_badge_dl_pada_kalender(): void
     {
         $this->kegiatan->update([
             'kode' => null,
@@ -180,10 +186,14 @@ class KalenderEventPegawaiTest extends TestCase
         $agenda = $this->buatAgenda($this->pegawai, '2026-10-10', '2026-10-12');
 
         $events = collect($this->mintaEvent($this->pegawai)->json());
-        $judul = $events->firstWhere('id', 'agenda-'.$agenda->id)['title'];
+        $badge = $events->firstWhere('id', 'dl-2026-10-10');
 
-        $this->assertSame('Nama Kegiatan Yang S', $judul);
-        $this->assertLessThanOrEqual(20, mb_strlen($judul));
+        $this->assertSame('DL', $badge['title']);
+        $this->assertSame(
+            'Nama Kegiatan Yang Sangat Panjang Sekali',
+            $badge['extendedProps']['items'][0]['kegiatan']
+        );
+        $this->assertSame($agenda->id, $badge['extendedProps']['items'][0]['agenda_id']);
     }
 
     public function test_agenda_dan_cuti_hanya_tampil_bila_beririsan_dengan_rentang_request(): void
@@ -199,16 +209,17 @@ class KalenderEventPegawaiTest extends TestCase
 
         $response = $this->mintaEvent($this->pegawai);
         $events = collect($response->json());
+        $items = $events->flatMap(fn (array $event): array => $event['extendedProps']['items'] ?? []);
 
-        $response->assertJsonCount(4);
-        $this->assertNotNull($events->firstWhere('id', 'agenda-'.$agendaAwal->id));
-        $this->assertNotNull($events->firstWhere('id', 'agenda-'.$agendaAkhir->id));
-        $this->assertNotNull($events->firstWhere('id', 'agenda-'.$agendaHariTerakhir->id));
-        $this->assertNotNull($events->firstWhere('id', 'cuti-'.$cutiDalam->id));
-        $this->assertNull($events->firstWhere('id', 'agenda-'.$agendaDiLuar->id));
-        $this->assertNull($events->firstWhere('id', 'agenda-'.$agendaJauh->id));
-        $this->assertNull($events->firstWhere('id', 'cuti-'.$cutiDiLuar->id));
-        $this->assertNull($events->firstWhere('id', 'cuti-'.$cutiJauh->id));
+        $response->assertJsonCount(6);
+        $this->assertNotNull($items->firstWhere('id', 'agenda-'.$agendaAwal->id));
+        $this->assertNotNull($items->firstWhere('id', 'agenda-'.$agendaAkhir->id));
+        $this->assertNotNull($items->firstWhere('id', 'agenda-'.$agendaHariTerakhir->id));
+        $this->assertNotNull($items->firstWhere('id', 'cuti-'.$cutiDalam->id));
+        $this->assertNull($items->firstWhere('id', 'agenda-'.$agendaDiLuar->id));
+        $this->assertNull($items->firstWhere('id', 'agenda-'.$agendaJauh->id));
+        $this->assertNull($items->firstWhere('id', 'cuti-'.$cutiDiLuar->id));
+        $this->assertNull($items->firstWhere('id', 'cuti-'.$cutiJauh->id));
     }
 
     public function test_parameter_filter_admin_dari_pegawai_tidak_dapat_mengubah_hasil(): void
@@ -223,10 +234,11 @@ class KalenderEventPegawaiTest extends TestCase
         ]);
 
         $events = collect($response->json());
+        $items = $events->flatMap(fn (array $event): array => $event['extendedProps']['items'] ?? []);
 
-        $response->assertJsonCount(1);
-        $this->assertNotNull($events->firstWhere('id', 'agenda-'.$milikSendiri->id));
-        $this->assertNull($events->firstWhere('id', 'agenda-'.$milikLain->id));
+        $response->assertJsonCount(3);
+        $this->assertNotNull($items->firstWhere('id', 'agenda-'.$milikSendiri->id));
+        $this->assertNull($items->firstWhere('id', 'agenda-'.$milikLain->id));
     }
 
     public function test_url_detail_agenda_pegawai_mengarah_ke_agenda_miliknya_dan_akses_lain_tetap_403(): void

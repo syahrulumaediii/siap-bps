@@ -1,4 +1,4 @@
-name: Deploy SIAP-BPS
+name: Deploy to Production - SIAP-BPS
 
 on:
   workflow_dispatch:
