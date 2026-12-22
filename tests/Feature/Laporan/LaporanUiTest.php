@@ -28,8 +28,8 @@ class LaporanUiTest extends LaporanTestCase
         $this->actingAs($admin)
             ->get(route('admin.agenda.show', $agenda))
             ->assertOk()
-            ->assertSee('Laporan (.docx)')
-            ->assertSee('Translok (.docx)')
+            ->assertSee('Format Word')
+            ->assertSee('Format PDF')
             ->assertSee(route('admin.agenda.laporan-kegiatan', $agenda), false)
             ->assertSee(route('admin.agenda.laporan-translok', $agenda), false);
     }

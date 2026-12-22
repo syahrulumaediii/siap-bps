@@ -362,6 +362,7 @@ class LaporanAgendaTest extends LaporanTestCase
             'laporan' => "Baris pertama & data.\nBaris kedua <penting>.",
             'keterangan' => 'Keterangan & catatan.',
         ]);
+        $this->agenda->unsetRelation('user');
 
         $path = app(LaporanWordService::class)->generateLaporanKegiatan($this->agenda);
         $teks = $this->teksDocx($path);

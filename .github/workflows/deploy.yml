@@ -1,4 +1,4 @@
-name: Deploy to Production - SIAP-BPS
+name: Deploy to Production via SSH
 
 on:
   workflow_dispatch:

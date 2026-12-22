@@ -414,15 +414,17 @@
                             <span x-text="totalEvents > 0 ? 'Kembali ke Daftar' : 'Tutup'"></span>
                         </button>
 
-                        <template x-if="selectedItem?.edit_url">
-                            <a
-                                :href="selectedItem.edit_url"
-                                class="siap-btn-primary py-2 px-3.5 text-xs"
-                            >
-                                <x-icon name="pencil" class="h-3.5 w-3.5" />
-                                <span>Ubah Cuti</span>
-                            </a>
-                        </template>
+                        @if ($isAdmin)
+                            <template x-if="selectedItem?.edit_url">
+                                <a
+                                    :href="selectedItem.edit_url"
+                                    class="siap-btn-primary py-2 px-3.5 text-xs"
+                                >
+                                    <x-icon name="pencil" class="h-3.5 w-3.5" />
+                                    <span>Ubah Cuti</span>
+                                </a>
+                            </template>
+                        @endif
                     </div>
                 </div>
             </div>
