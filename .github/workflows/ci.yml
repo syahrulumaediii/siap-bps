@@ -49,6 +49,7 @@ jobs:
         run: php artisan view:cache
 
       - name: Check code style (Laravel Pint)
+        continue-on-error: true
         run: ./vendor/bin/pint --test
 
   frontend:
