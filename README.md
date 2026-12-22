@@ -1,7 +1,8 @@
 # SIAP-BPS — Sistem Informasi Agenda Pegawai
+
 **BPS Kabupaten Cirebon**
 
-SIAP-BPS adalah platform terintegrasi berbasis **Laravel 13 (Web & REST API Sanctum)** dan **Flutter (Mobile Native Android)** untuk mengelola penjadwalan agenda kegiatan, pencegahan bentrok jadwal & cuti, perjalanan dinas (SPPD), kuitansi & pengeluaran riil, pelacakan (*tracking*) SPJ/SPG sampai pencairan, surat-menyurat & disposisi, pelaporan Word/PDF/Excel, notifikasi multi-kanal (Internal, Email, WhatsApp), serta tanda tangan digital internal.
+SIAP-BPS adalah platform terintegrasi berbasis **Laravel 13 (Web & REST API Sanctum)** dan **Flutter (Mobile Native Android)** untuk mengelola penjadwalan agenda kegiatan, pencegahan bentrok jadwal & cuti, perjalanan dinas, kuitansi & pengeluaran riil, pelaporan Word/PDF/Excel
 
 ---
 
@@ -12,15 +13,14 @@ SIAP-BPS adalah platform terintegrasi berbasis **Laravel 13 (Web & REST API Sanc
 3. **Manajemen Agenda Kegiatan, Perjalanan Dinas & Pencegahan Bentrok Jadwal**
 4. **Manajemen Cuti Pegawai & Kalender Interaktif FullCalendar**
 5. **Dokumentasi Agenda Privat & Pelaporan Word (`.docx`) Berbasis Template**
-6. **SPPD & Perhitungan Otomatis Biaya Perjalanan Dinas**
+6. **Perhitungan Otomatis Biaya Perjalanan Dinas**
 7. **Kuitansi (Otomatis Terbilang Bahasa Indonesia) & Pengeluaran Riil Terverifikasi**
 8. **Tracking SPJ/SPG Transparan Sampai Pencairan (Timeline Riwayat Status)**
-9. **Surat-Menyurat (Surat Masuk/Keluar) & Disposisi Berjenjang**
-10. **Ekspor Dokumen & Rekap ke PDF (`barryvdh/laravel-dompdf`) dan Excel (`maatwebsite/excel`)**
-11. **Notifikasi Otomatis Multi-Kanal (Database Internal, Email SMTP, WhatsApp Gateway)**
-12. **Tanda Tangan Digital Internal (Hash Integritas SHA-256, Kode Verifikasi Unik, Siap Integrasi Provider Resmi)**
-13. **REST API (`/api/v1/`) dengan Laravel Sanctum & Aplikasi Mobile Native Flutter (`siap_bps_mobile/`)**
-14. **Audit Log Terpusat & Keamanan Storage Privat**
+9. **Ekspor Dokumen & Rekap ke PDF (`barryvdh/laravel-dompdf`) dan Excel (`maatwebsite/excel`)**
+10. **Notifikasi Otomatis Multi-Kanal (Database Internal, Email SMTP, WhatsApp Gateway)**
+11. **Tanda Tangan Digital Internal (Hash Integritas SHA-256, Kode Verifikasi Unik, Siap Integrasi Provider Resmi)**
+12. **REST API (`/api/v1/`) dengan Laravel Sanctum & Aplikasi Mobile Native Flutter (`siap_bps_mobile/`)**
+13. **Audit Log Terpusat & Keamanan Storage Privat**
 
 ---
 
@@ -36,6 +36,7 @@ php artisan serve
 ```
 
 Untuk menjalankan pengujian otomatis:
+
 ```bash
 # Backend Web & REST API
 php artisan test
@@ -54,7 +55,7 @@ flutter test
 2. Buka **phpMyAdmin**, pilih database yang baru dibuat, lalu klik tab **Import** dan unggah file `db_siap_bps.sql`.
 3. Sesuaikan konfigurasi `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `APP_URL`, dan `APP_ENV=production` pada file `.env`.
 4. Jalankan optimasi aplikasi:
-   ```bash
-   php artisan storage:link
-   php artisan optimize
-   ```
+    ```bash
+    php artisan storage:link
+    php artisan optimize
+    ```

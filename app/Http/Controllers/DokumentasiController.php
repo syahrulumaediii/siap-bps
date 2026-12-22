@@ -124,21 +124,96 @@ class DokumentasiController extends Controller
     }
 
     /**
+     * Preview a documentation file inline through the authorization layer.
+     */
+    public function preview(Dokumentasi $dokumentasi): StreamedResponse
+    {
+        Gate::authorize('view', $dokumentasi);
+
+        $resolved = $this->resolveStorageLocation($dokumentasi->path);
+        abort_unless($resolved !== null, 404, 'Dokumentasi tidak ditemukan.');
+
+        if ($resolved['disk'] !== null) {
+            return Storage::disk($resolved['disk'])->response(
+                $resolved['path'],
+                $dokumentasi->nama_file,
+                [
+                    'Content-Type' => $dokumentasi->tipe_file ?: 'application/octet-stream',
+                    'X-Content-Type-Options' => 'nosniff',
+                ]
+            );
+        }
+
+        $absolutePath = $resolved['absolute_path'];
+
+        return response()->stream(
+            function () use ($absolutePath): void {
+                readfile($absolutePath);
+            },
+            200,
+            [
+                'Content-Type' => $dokumentasi->tipe_file ?: 'application/octet-stream',
+                'Content-Disposition' => 'inline; filename="'.addslashes($dokumentasi->nama_file).'"',
+                'X-Content-Type-Options' => 'nosniff',
+            ]
+        );
+    }
+
+    /**
      * Download a documentation file through the authorization layer.
      */
     public function download(Dokumentasi $dokumentasi): StreamedResponse
     {
         Gate::authorize('view', $dokumentasi);
 
-        abort_unless(
-            Storage::disk('dokumentasi')->exists($dokumentasi->path),
-            404,
-            'Dokumentasi tidak ditemukan.'
-        );
+        $resolved = $this->resolveStorageLocation($dokumentasi->path);
+        abort_unless($resolved !== null, 404, 'Dokumentasi tidak ditemukan.');
 
-        return Storage::disk('dokumentasi')->download(
-            $dokumentasi->path,
+        if ($resolved['disk'] !== null) {
+            return Storage::disk($resolved['disk'])->download(
+                $resolved['path'],
+                $dokumentasi->nama_file
+            );
+        }
+
+        $absolutePath = $resolved['absolute_path'];
+
+        return response()->streamDownload(
+            function () use ($absolutePath): void {
+                readfile($absolutePath);
+            },
             $dokumentasi->nama_file
         );
+    }
+
+    /**
+     * Cari lokasi fisik file dokumentasi di disk 'dokumentasi', 'local', atau storage/app.
+     *
+     * @return array{disk: ?string, path: string, absolute_path: ?string}|null
+     */
+    private function resolveStorageLocation(string $rawPath): ?array
+    {
+        $path = ltrim(str_replace('\\', '/', $rawPath), '/');
+
+        foreach (['dokumentasi', 'local', 'public'] as $disk) {
+            if (Storage::disk($disk)->exists($path)) {
+                return [
+                    'disk' => $disk,
+                    'path' => $path,
+                    'absolute_path' => null,
+                ];
+            }
+        }
+
+        $legacyPath = storage_path('app/'.$path);
+        if (is_file($legacyPath)) {
+            return [
+                'disk' => null,
+                'path' => $path,
+                'absolute_path' => $legacyPath,
+            ];
+        }
+
+        return null;
     }
 }

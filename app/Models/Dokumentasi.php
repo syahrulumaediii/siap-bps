@@ -55,11 +55,11 @@ class Dokumentasi extends Model
     }
 
     /**
-     * URL publik file dokumentasi melalui storage:link.
+     * URL pratinjau file dokumentasi melalui route terotorisasi.
      */
     public function url(): string
     {
-        return asset('storage/'.$this->path);
+        return route('dokumentasi.preview', $this);
     }
 
     /**

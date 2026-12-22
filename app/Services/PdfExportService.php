@@ -70,7 +70,6 @@ class PdfExportService
             'kecamatan',
             'createdBy',
             'dokumentasi',
-            'sppd',
         ]);
 
         $dataAgenda = app(LaporanWordService::class)->getDataAgenda($agenda);

@@ -163,7 +163,9 @@ Route::middleware('auth')->group(function (): void {
         ->name('agenda.dokumentasi.store');
     Route::delete('/agenda/{agenda}/dokumentasi/{dokumentasi}', [DokumentasiController::class, 'destroy'])
         ->name('agenda.dokumentasi.destroy');
-    Route::get('/dokumentasi/{dokumentasi}/unduh', [DokumentasiController::class, 'download'])
+    Route::get('/agenda-dokumentasi/{dokumentasi}/lihat', [DokumentasiController::class, 'preview'])
+        ->name('dokumentasi.preview');
+    Route::get('/agenda-dokumentasi/{dokumentasi}/unduh', [DokumentasiController::class, 'download'])
         ->name('dokumentasi.download');
 
     // Tanda Tangan Digital Dokumen

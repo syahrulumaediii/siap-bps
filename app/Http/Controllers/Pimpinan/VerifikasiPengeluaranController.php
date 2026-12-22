@@ -24,7 +24,7 @@ class VerifikasiPengeluaranController extends Controller
         $jenis = $request->query('jenis');
 
         $query = PengeluaranRiil::query()
-            ->with(['sppd.pegawai', 'sppd.agenda.kegiatan', 'agenda.user', 'agenda.kegiatan', 'bukti', 'pembuat', 'verifikator'])
+            ->with(['agenda.user', 'agenda.kegiatan', 'bukti', 'pembuat', 'verifikator'])
             ->latest('tanggal_pengeluaran')
             ->latest('id');
 
@@ -39,10 +39,7 @@ class VerifikasiPengeluaranController extends Controller
         }
 
         if (! empty($pegawaiId)) {
-            $query->where(function ($q) use ($pegawaiId): void {
-                $q->whereHas('sppd', fn ($sq) => $sq->where('user_id', $pegawaiId))
-                    ->orWhereHas('agenda', fn ($aq) => $aq->where('user_id', $pegawaiId));
-            });
+            $query->whereHas('agenda', fn ($aq) => $aq->where('user_id', $pegawaiId));
         }
 
         if (! empty($jenis)) {
@@ -54,17 +51,11 @@ class VerifikasiPengeluaranController extends Controller
                 $q->where('uraian', 'like', "%{$search}%")
                     ->orWhere('jenis_pengeluaran', 'like', "%{$search}%")
                     ->orWhere('lokasi', 'like', "%{$search}%")
-                    ->orWhereHas('sppd', function ($sq) use ($search): void {
-                        $sq->where('nomor_surat_tugas', 'like', "%{$search}%")
-                            ->orWhere('maksud_perjalanan', 'like', "%{$search}%")
-                            ->orWhere('kota_tujuan', 'like', "%{$search}%");
-                    })
                     ->orWhereHas('agenda', function ($aq) use ($search): void {
                         $aq->where('no_surat_tugas', 'like', "%{$search}%")
                             ->orWhere('tujuan_lain', 'like', "%{$search}%")
                             ->orWhereHas('kegiatan', fn ($kq) => $kq->where('nama', 'like', "%{$search}%"));
                     })
-                    ->orWhereHas('sppd.pegawai', fn ($pq) => $pq->where('name', 'like', "%{$search}%"))
                     ->orWhereHas('agenda.user', fn ($uq) => $uq->where('name', 'like', "%{$search}%"));
             });
         }

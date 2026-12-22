@@ -39,10 +39,7 @@ class VerifikasiPengeluaranController extends Controller
         }
 
         if (! empty($pegawaiId)) {
-            $query->where(function ($q) use ($pegawaiId): void {
-                $q->whereHas('sppd', fn ($sq) => $sq->where('user_id', $pegawaiId))
-                    ->orWhereHas('agenda', fn ($aq) => $aq->where('user_id', $pegawaiId));
-            });
+            $query->whereHas('agenda', fn ($aq) => $aq->where('user_id', $pegawaiId));
         }
 
         if (! empty($jenis)) {
@@ -54,12 +51,6 @@ class VerifikasiPengeluaranController extends Controller
                 $q->where('uraian', 'like', "%{$search}%")
                     ->orWhere('jenis_pengeluaran', 'like', "%{$search}%")
                     ->orWhere('lokasi', 'like', "%{$search}%")
-                    ->orWhereHas('sppd', function ($sq) use ($search): void {
-                        $sq->where('nomor_surat_tugas', 'like', "%{$search}%")
-                            ->orWhere('maksud_perjalanan', 'like', "%{$search}%")
-                            ->orWhere('kota_tujuan', 'like', "%{$search}%")
-                            ->orWhereHas('pegawai', fn ($pq) => $pq->where('name', 'like', "%{$search}%"));
-                    })
                     ->orWhereHas('agenda', function ($aq) use ($search): void {
                         $aq->where('no_surat_tugas', 'like', "%{$search}%")
                             ->orWhereHas('kegiatan', fn ($kq) => $kq->where('nama', 'like', "%{$search}%"))
