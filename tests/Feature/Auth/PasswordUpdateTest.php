@@ -71,4 +71,51 @@ class PasswordUpdateTest extends TestCase
 
         $this->assertTrue(Hash::check('password', $user->refresh()->password));
     }
+
+    public function test_kata_sandi_baru_harus_kombinasi_huruf_angka_dan_simbol(): void
+    {
+        $user = User::factory()->create();
+
+        $invalidPasswords = [
+            '12345678',  // hanya angka
+            'abcdefgh',  // hanya huruf
+            'admin123',  // tanpa simbol
+            'admin!@#',  // tanpa angka
+            '12345!@#',  // tanpa huruf
+        ];
+
+        foreach ($invalidPasswords as $invalidPassword) {
+            $response = $this
+                ->actingAs($user)
+                ->from('/profile')
+                ->put('/password', [
+                    'current_password' => 'password',
+                    'password' => $invalidPassword,
+                    'password_confirmation' => $invalidPassword,
+                ]);
+
+            $response
+                ->assertSessionHasErrorsIn('updatePassword', 'password')
+                ->assertRedirect('/profile');
+
+            $this->assertTrue(
+                Hash::check('password', $user->refresh()->password),
+                "Kata sandi lemah '{$invalidPassword}' seharusnya ditolak."
+            );
+        }
+
+        // Kombinasi lengkap (huruf, angka, simbol, >= 8 karakter) harus diterima
+        $this->actingAs($user)
+            ->from('/profile')
+            ->put('/password', [
+                'current_password' => 'password',
+                'password' => 'Admin123!',
+                'password_confirmation' => 'Admin123!',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/profile')
+            ->assertSessionHas('success', 'Kata sandi berhasil diperbarui.');
+
+        $this->assertTrue(Hash::check('Admin123!', $user->refresh()->password));
+    }
 }

@@ -2,7 +2,16 @@
     method="POST"
     action="{{ route('password.update') }}"
     class="space-y-5 p-5 sm:p-6"
-    x-data="{ showCurrent: false, showNew: false, showConfirm: false }"
+    x-data="{
+        showCurrent: false,
+        showNew: false,
+        showConfirm: false,
+        newPassword: '',
+        get hasMinLength() { return this.newPassword.length >= 8; },
+        get hasLetter() { return /[A-Za-z]/.test(this.newPassword); },
+        get hasNumber() { return /[0-9]/.test(this.newPassword); },
+        get hasSymbol() { return /[^A-Za-z0-9\s]/.test(this.newPassword); },
+    }"
 >
     @csrf
     @method('PUT')
@@ -47,10 +56,11 @@
                     id="password"
                     name="password"
                     type="password"
+                    x-model="newPassword"
                     x-bind:type="showNew ? 'text' : 'password'"
                     class="pl-10 pr-11"
                     autocomplete="new-password"
-                    placeholder="Minimal 8 karakter"
+                    placeholder="Minimal 8 karakter (huruf, angka, simbol)"
                     required
                 />
                 <button
@@ -63,7 +73,24 @@
                     <x-icon name="eye-off" class="h-[18px] w-[18px]" x-show="showNew" x-cloak />
                 </button>
             </div>
-            <p class="mt-1.5 text-[11px] text-slate-400">Minimal 8 karakter. Gunakan kombinasi yang tidak mudah ditebak.</p>
+            <ul class="mt-2 space-y-1 text-[11px]">
+                <li class="flex items-center gap-1.5" :class="hasMinLength ? 'text-emerald-600 font-medium' : 'text-slate-400'">
+                    <x-icon name="check" class="h-3 w-3 shrink-0" />
+                    Minimal 8 karakter
+                </li>
+                <li class="flex items-center gap-1.5" :class="hasLetter ? 'text-emerald-600 font-medium' : 'text-slate-400'">
+                    <x-icon name="check" class="h-3 w-3 shrink-0" />
+                    Mengandung huruf (a–z / A–Z)
+                </li>
+                <li class="flex items-center gap-1.5" :class="hasNumber ? 'text-emerald-600 font-medium' : 'text-slate-400'">
+                    <x-icon name="check" class="h-3 w-3 shrink-0" />
+                    Mengandung angka (0–9)
+                </li>
+                <li class="flex items-center gap-1.5" :class="hasSymbol ? 'text-emerald-600 font-medium' : 'text-slate-400'">
+                    <x-icon name="check" class="h-3 w-3 shrink-0" />
+                    Mengandung karakter khusus/simbol (contoh: !@#$%^&amp;*)
+                </li>
+            </ul>
             <x-input-error :messages="$errors->updatePassword->get('password')" />
         </div>
 
