@@ -85,6 +85,10 @@
         scrollbar-color: rgb(148 163 184 / 0.25) transparent;
     }
 
+    .pb-safe {
+        padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
     .kalender-shell {
         --fc-border-color: #e2e8f0;
         --fc-page-bg-color: #ffffff;
