@@ -211,9 +211,17 @@
                     aria-label="Menu Profil"
                     :aria-expanded="openProfile"
                 >
-                    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-xs font-bold text-white shadow-sm shadow-brand-600/20">
-                        {{ $pengguna->initials() }}
-                    </span>
+                    @if ($pengguna->avatarUrl())
+                        <img
+                            src="{{ $pengguna->avatarUrl() }}"
+                            alt="Foto profil {{ $pengguna->name }}"
+                            class="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm ring-1 ring-slate-200/80"
+                        >
+                    @else
+                        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-xs font-bold text-white shadow-sm shadow-brand-600/20">
+                            {{ $pengguna->initials() }}
+                        </span>
+                    @endif
 
                     <span class="hidden min-w-0 text-left md:block">
                         <span class="block max-w-[160px] truncate text-xs font-semibold text-slate-800 group-hover:text-brand-700">{{ $pengguna->name }}</span>

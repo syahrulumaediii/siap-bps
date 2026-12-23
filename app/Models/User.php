@@ -22,6 +22,7 @@ use Laravel\Sanctum\HasApiTokens;
     'email',
     'no_whatsapp',
     'name',
+    'foto_profil',
     'jabatan',
     'golongan',
     'status_kepegawaian',
@@ -127,6 +128,21 @@ class User extends Authenticatable
             ->take(2)
             ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))
             ->implode('');
+    }
+
+    /**
+     * Get the URL of the user's profile image if set.
+     */
+    public function avatarUrl(): ?string
+    {
+        if (empty($this->foto_profil)) {
+            return null;
+        }
+
+        return route('profile.photo', [
+            'user' => $this->id,
+            'v' => substr(md5($this->foto_profil), 0, 8),
+        ]);
     }
 
     /**
