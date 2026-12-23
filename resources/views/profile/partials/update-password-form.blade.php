@@ -1,4 +1,9 @@
-<form method="POST" action="{{ route('password.update') }}" class="space-y-5 p-5 sm:p-6">
+<form
+    method="POST"
+    action="{{ route('password.update') }}"
+    class="space-y-5 p-5 sm:p-6"
+    x-data="{ showCurrent: false, showNew: false, showConfirm: false }"
+>
     @csrf
     @method('PUT')
 
@@ -12,52 +17,84 @@
                 id="current_password"
                 name="current_password"
                 type="password"
-                class="pl-10"
+                x-bind:type="showCurrent ? 'text' : 'password'"
+                class="pl-10 pr-11"
                 autocomplete="current-password"
                 placeholder="Masukkan kata sandi saat ini"
                 required
             />
+            <button
+                type="button"
+                x-on:click="showCurrent = !showCurrent"
+                class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 transition hover:text-slate-600 focus:outline-none"
+                aria-label="Tampilkan kata sandi saat ini"
+            >
+                <x-icon name="eye" class="h-[18px] w-[18px]" x-show="!showCurrent" />
+                <x-icon name="eye-off" class="h-[18px] w-[18px]" x-show="showCurrent" x-cloak />
+            </button>
         </div>
         <x-input-error :messages="$errors->updatePassword->get('current_password')" />
     </div>
 
-    <div class="border-t border-slate-100 pt-5">
-        <x-input-label for="password" value="Kata sandi baru" />
-        <div class="relative mt-2">
-            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                <x-icon name="key" class="h-[18px] w-[18px]" />
-            </span>
-            <x-text-input
-                id="password"
-                name="password"
-                type="password"
-                class="pl-10"
-                autocomplete="new-password"
-                placeholder="Minimal 8 karakter"
-                required
-            />
+    <div class="grid gap-5 border-t border-slate-100 pt-5 sm:grid-cols-2">
+        <div>
+            <x-input-label for="password" value="Kata sandi baru" />
+            <div class="relative mt-2">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                    <x-icon name="key" class="h-[18px] w-[18px]" />
+                </span>
+                <x-text-input
+                    id="password"
+                    name="password"
+                    type="password"
+                    x-bind:type="showNew ? 'text' : 'password'"
+                    class="pl-10 pr-11"
+                    autocomplete="new-password"
+                    placeholder="Minimal 8 karakter"
+                    required
+                />
+                <button
+                    type="button"
+                    x-on:click="showNew = !showNew"
+                    class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 transition hover:text-slate-600 focus:outline-none"
+                    aria-label="Tampilkan kata sandi baru"
+                >
+                    <x-icon name="eye" class="h-[18px] w-[18px]" x-show="!showNew" />
+                    <x-icon name="eye-off" class="h-[18px] w-[18px]" x-show="showNew" x-cloak />
+                </button>
+            </div>
+            <p class="mt-1.5 text-[11px] text-slate-400">Minimal 8 karakter. Gunakan kombinasi yang tidak mudah ditebak.</p>
+            <x-input-error :messages="$errors->updatePassword->get('password')" />
         </div>
-        <p class="mt-1.5 text-[11px] text-slate-400">Minimal 8 karakter. Gunakan kombinasi yang tidak mudah ditebak.</p>
-        <x-input-error :messages="$errors->updatePassword->get('password')" />
-    </div>
 
-    <div>
-        <x-input-label for="password_confirmation" value="Konfirmasi kata sandi baru" />
-        <div class="relative mt-2">
-            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                <x-icon name="shield-check" class="h-[18px] w-[18px]" />
-            </span>
-            <x-text-input
-                id="password_confirmation"
-                name="password_confirmation"
-                type="password"
-                class="pl-10"
-                autocomplete="new-password"
-                placeholder="Ulangi kata sandi baru"
-                required
-            />
+        <div>
+            <x-input-label for="password_confirmation" value="Konfirmasi kata sandi baru" />
+            <div class="relative mt-2">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                    <x-icon name="shield-check" class="h-[18px] w-[18px]" />
+                </span>
+                <x-text-input
+                    id="password_confirmation"
+                    name="password_confirmation"
+                    type="password"
+                    x-bind:type="showConfirm ? 'text' : 'password'"
+                    class="pl-10 pr-11"
+                    autocomplete="new-password"
+                    placeholder="Ulangi kata sandi baru"
+                    required
+                />
+                <button
+                    type="button"
+                    x-on:click="showConfirm = !showConfirm"
+                    class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 transition hover:text-slate-600 focus:outline-none"
+                    aria-label="Tampilkan konfirmasi kata sandi baru"
+                >
+                    <x-icon name="eye" class="h-[18px] w-[18px]" x-show="!showConfirm" />
+                    <x-icon name="eye-off" class="h-[18px] w-[18px]" x-show="showConfirm" x-cloak />
+                </button>
+            </div>
+            <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" />
         </div>
-        <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" />
     </div>
 
     <div class="flex items-center justify-end border-t border-slate-100 pt-5">

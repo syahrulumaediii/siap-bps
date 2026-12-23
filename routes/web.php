@@ -56,6 +56,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/profile/foto/{user}', [ProfileController::class, 'photo'])->name('profile.photo');
+    Route::delete('/profile/foto', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
 
     Route::get('/panduan', [\App\Http\Controllers\PanduanController::class, 'index'])
         ->name('panduan.index');
