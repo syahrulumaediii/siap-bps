@@ -2,7 +2,7 @@ name: SIAP-BPS CI/CD
 
 on:
   push:
-    branches: [main, development]
+    branches: [main, development, fitur/fe, backend/update-feature]
   pull_request:
     branches: [main, development]
   workflow_dispatch:
