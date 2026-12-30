@@ -2,14 +2,15 @@
 
 <div {{ $attributes->merge(['class' => 'flex items-center gap-3']) }}>
     <span @class([
-        'relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl shadow-lg',
-        'bg-white/10 text-white ring-1 ring-white/15 shadow-slate-950/20' => $light,
-        'bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-brand-600/25' => ! $light,
+        'relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl p-1',
+        'bg-white/95 shadow-lg shadow-slate-950/20 ring-1 ring-white/20' => $light,
+        'bg-white shadow-sm ring-1 ring-slate-200/80' => ! $light,
     ])>
-        <x-icon name="calendar-days" class="h-[22px] w-[22px]" />
-        <span class="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-emerald-400 ring-2 ring-white">
-            <x-icon name="check" class="h-2.5 w-2.5 text-emerald-950" />
-        </span>
+        <img
+            src="{{ asset('images/logo-bps.png') }}"
+            alt="Logo BPS"
+            class="h-full w-full object-contain"
+        >
     </span>
 
     <span class="min-w-0">
