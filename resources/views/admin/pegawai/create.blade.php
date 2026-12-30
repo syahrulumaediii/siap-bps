@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-page-header
         title="Tambah Pegawai"
-        description="Buat akun pegawai baru. Kata sandi awal akan otomatis menggunakan NIP dan disimpan dalam bentuk hash."
+        description="Buat akun pegawai baru. Kata sandi awal akan otomatis menggunakan &quot;password&quot; dan disimpan dalam bentuk hash."
         eyebrow="Master Data / Pegawai / Tambah"
     >
         <x-slot name="actions">

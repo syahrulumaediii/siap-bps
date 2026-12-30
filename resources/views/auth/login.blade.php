@@ -91,7 +91,7 @@
                             Selamat datang kembali
                         </h2>
                         <p class="mt-2 text-sm leading-6 text-slate-500">
-                            Masuk menggunakan NIP (atau username akun uji) dan kata sandi akun SIAP-BPS Anda.
+                            Masuk menggunakan username dan kata sandi akun SIAP-BPS Anda.
                         </p>
                     </div>
 
@@ -108,26 +108,26 @@
                             @csrf
 
                             <div>
-                                <x-input-label for="nip" value="NIP atau Username" />
+                                <x-input-label for="username" value="Username" />
                                 <div class="relative mt-2">
                                     <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                                         <x-icon name="identification" class="h-[18px] w-[18px]" />
                                     </span>
                                     <x-text-input
-                                        id="nip"
-                                        name="nip"
+                                        id="username"
+                                        name="username"
                                         type="text"
-                                        :value="old('nip')"
+                                        :value="old('username')"
                                         class="pl-10"
-                                        maxlength="18"
+                                        maxlength="50"
                                         autocomplete="username"
-                                        placeholder="Masukkan NIP atau username"
+                                        placeholder="Masukkan username"
                                         required
                                         autofocus
                                     />
                                 </div>
-                                <p class="mt-1.5 text-[11px] text-slate-400">Gunakan NIP atau username akun uji, tanpa spasi.</p>
-                                <x-input-error :messages="$errors->get('nip')" />
+                                <p class="mt-1.5 text-[11px] text-slate-400">Gunakan username BPS Anda, tanpa spasi.</p>
+                                <x-input-error :messages="$errors->get('username')" />
                             </div>
 
                             <div x-data="{ showPassword: false }">
@@ -258,7 +258,7 @@
                                         class="block w-full rounded-xl border-slate-200 py-1.5 text-xs text-slate-700 focus:border-brand-500 focus:ring-brand-500"
                                     >
                                         @foreach ($daftarPegawai as $p)
-                                            <option value="{{ $p->id }}">{{ $p->name }} ({{ $p->nip }})</option>
+                                            <option value="{{ $p->id }}">{{ $p->name }} ({{ $p->username ?: $p->nip }})</option>
                                         @endforeach
                                     </select>
                                     <button

@@ -30,18 +30,18 @@ class AuthApiController extends Controller
         $credentials = $request->validated();
 
         $user = User::query()
-            ->where('nip', $credentials['nip'])
+            ->where('username', $credentials['username'])
             ->first();
 
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             throw ValidationException::withMessages([
-                'nip' => ['NIP atau password yang Anda masukkan salah.'],
+                'username' => ['Username atau password yang Anda masukkan salah.'],
             ]);
         }
 
         if (! $user->is_active) {
             throw ValidationException::withMessages([
-                'nip' => ['Akun pegawai Anda saat ini tidak aktif. Silakan hubungi administrator.'],
+                'username' => ['Akun pegawai Anda saat ini tidak aktif. Silakan hubungi administrator.'],
             ]);
         }
 

@@ -26,6 +26,7 @@ class UserFactory extends Factory
     {
         return [
             'nip' => fake()->unique()->numerify('##################'),
+            'username' => fake()->unique()->regexify('[a-z]{5,10}[0-9]{2,4}'),
             'email' => fake()->safeEmail(),
             'no_whatsapp' => '0812' . fake()->numerify('########'),
             'name' => fake()->name(),

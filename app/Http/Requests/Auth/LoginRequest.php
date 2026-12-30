@@ -29,7 +29,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nip' => ['required', 'string', 'max:100'],
+            'username' => ['required', 'string', 'max:50'],
             'password' => ['required', 'string'],
         ];
     }
@@ -42,21 +42,21 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nip.required' => 'NIP atau username wajib diisi.',
-            'nip.string' => 'NIP atau username harus berupa teks.',
-            'nip.max' => 'NIP atau username tidak boleh lebih dari 100 karakter.',
+            'username.required' => 'Username wajib diisi.',
+            'username.string' => 'Username harus berupa teks.',
+            'username.max' => 'Username tidak boleh lebih dari 50 karakter.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.string' => 'Kata sandi harus berupa teks.',
         ];
     }
 
     /**
-     * Normalize the NIP before validation without losing leading zeroes.
+     * Normalize the username before validation.
      */
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'nip' => trim((string) $this->input('nip')),
+            'username' => trim((string) $this->input('username')),
         ]);
     }
 
@@ -69,19 +69,18 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        $login = (string) $this->input('nip');
+        $login = (string) $this->input('username');
         $password = (string) $this->input('password');
 
         $user = User::query()
-            ->where('nip', $login)
-            ->orWhere('email', $login)
+            ->where('username', $login)
             ->first();
 
         if ($user !== null && ! $user->is_active) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'nip' => __('auth.inactive'),
+                'username' => __('auth.inactive'),
             ]);
         }
 
@@ -98,7 +97,7 @@ class LoginRequest extends FormRequest
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'nip' => __('auth.failed'),
+                'username' => __('auth.failed'),
             ]);
         }
 
@@ -121,7 +120,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'nip' => __('auth.throttle', [
+            'username' => __('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
@@ -133,6 +132,6 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower((string) $this->input('nip')).'|'.$this->ip());
+        return Str::transliterate(Str::lower((string) $this->input('username')).'|'.$this->ip());
     }
 }

@@ -20,6 +20,7 @@ class UserTestingSeeder extends Seeder
         $accounts = [
             [
                 'nip' => '000000000000000001',
+                'username' => 'admin',
                 'name' => 'Administrator SIAP-BPS',
                 'email' => 'admin@bps.go.id',
                 'jabatan' => 'Administrator Sistem',
@@ -32,6 +33,7 @@ class UserTestingSeeder extends Seeder
             ],
             [
                 'nip' => 'pimpinan',
+                'username' => 'pimpinan',
                 'name' => 'Kepala BPS Kabupaten Cirebon',
                 'email' => 'pimpinan@bps.go.id',
                 'jabatan' => 'Kepala BPS Kabupaten Cirebon',
@@ -44,6 +46,7 @@ class UserTestingSeeder extends Seeder
             ],
             [
                 'nip' => 'user',
+                'username' => 'user',
                 'name' => 'Pegawai SIAP-BPS',
                 'email' => 'user@bps.go.id',
                 'jabatan' => 'Pranata Komputer Ahli Pertama',
@@ -59,6 +62,7 @@ class UserTestingSeeder extends Seeder
         foreach ($accounts as $data) {
             $user = User::withTrashed()->firstOrNew(['nip' => $data['nip']]);
             $user->fill([
+                'username' => $data['username'],
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'jabatan' => $data['jabatan'],

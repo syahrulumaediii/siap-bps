@@ -15,6 +15,11 @@ class AdminSeeder extends Seeder
     public const NIP = '000000000000000001';
 
     /**
+     * Username akun administrator awal.
+     */
+    public const USERNAME = 'admin';
+
+    /**
      * Password awal akun administrator.
      *
      * Nilai ini hanya untuk instalasi awal dan wajib diganti setelah login.
@@ -30,6 +35,7 @@ class AdminSeeder extends Seeder
         $baru = ! $admin->exists;
 
         $admin->fill([
+            'username' => self::USERNAME,
             'name' => 'Administrator SIAP-BPS',
             'jabatan' => 'Administrator Sistem',
             'golongan' => null,

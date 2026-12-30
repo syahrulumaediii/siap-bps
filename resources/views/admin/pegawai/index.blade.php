@@ -23,7 +23,7 @@
                                 <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                                     <x-icon name="search" class="h-4 w-4" />
                                 </span>
-                                <x-text-input id="cari" name="cari" type="search" :value="$search" class="pl-10" placeholder="NIP, nama, jabatan..." />
+                                <x-text-input id="cari" name="cari" type="search" :value="$search" class="pl-10" placeholder="Username, NIP, nama, jabatan..." />
                             </div>
                         </div>
 
@@ -97,7 +97,7 @@
                     <table class="min-w-[1280px] w-full text-left">
                         <thead>
                             <tr class="border-b border-slate-100 bg-slate-50/70 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
-                                <th class="px-5 py-3.5">NIP</th>
+                                <th class="px-5 py-3.5">NIP / Username</th>
                                 <th class="px-5 py-3.5">Nama</th>
                                 <th class="px-5 py-3.5">Jabatan</th>
                                 <th class="px-5 py-3.5">Golongan</th>
@@ -113,7 +113,10 @@
                                 @php($isSelf = $item->is(auth()->user()))
                                 <tr class="transition hover:bg-slate-50/60">
                                     <td class="whitespace-nowrap px-5 py-4">
-                                        <span class="font-mono text-[11px] font-semibold text-slate-600">{{ $item->nip }}</span>
+                                        <span class="block font-mono text-[11px] font-semibold text-slate-600">{{ $item->nip }}</span>
+                                        @if ($item->username)
+                                            <span class="block font-mono text-[10px] text-brand-600">{{ $item->username }}</span>
+                                        @endif
                                     </td>
                                     <td class="px-5 py-3.5">
                                         <div class="min-w-[180px]">

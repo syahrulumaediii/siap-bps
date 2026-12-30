@@ -11,27 +11,27 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_halaman_login_dapat_ditampilkan_dengan_field_nip(): void
+    public function test_halaman_login_dapat_ditampilkan_dengan_field_username(): void
     {
         $response = $this->get('/login');
 
         $response
             ->assertOk()
-            ->assertSee('NIP')
+            ->assertSee('Username')
             ->assertSee('Kata Sandi')
             ->assertDontSee('name="email"', false);
 
         $this->assertFalse(Route::has('register'));
     }
 
-    public function test_pegawai_dapat_login_menggunakan_nip_dan_password(): void
+    public function test_pegawai_dapat_login_menggunakan_username_dan_password(): void
     {
         $user = User::factory()->create([
-            'nip' => '000000000000000777',
+            'username' => 'e_aprianto',
         ]);
 
         $response = $this->post('/login', [
-            'nip' => '000000000000000777',
+            'username' => 'e_aprianto',
             'password' => 'password',
         ]);
 
@@ -44,7 +44,7 @@ class AuthenticationTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $response = $this->post('/login', [
-            'nip' => $admin->nip,
+            'username' => $admin->username,
             'password' => 'password',
         ]);
 
@@ -59,7 +59,7 @@ class AuthenticationTest extends TestCase
         $this->get('/admin/dashboard')->assertRedirect('/login');
 
         $response = $this->post('/login', [
-            'nip' => $user->nip,
+            'username' => $user->username,
             'password' => 'password',
         ]);
 
@@ -72,14 +72,14 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->inactive()->create();
 
         $response = $this->from('/login')->post('/login', [
-            'nip' => $user->nip,
+            'username' => $user->username,
             'password' => 'password',
         ]);
 
         $this->assertGuest();
         $response
             ->assertRedirect('/login')
-            ->assertSessionHasErrors(['nip' => __('auth.inactive')]);
+            ->assertSessionHasErrors(['username' => __('auth.inactive')]);
     }
 
     public function test_password_salah_tidak_dapat_authentikasi(): void
@@ -87,14 +87,14 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         $response = $this->from('/login')->post('/login', [
-            'nip' => $user->nip,
+            'username' => $user->username,
             'password' => 'password-yang-salah',
         ]);
 
         $this->assertGuest();
         $response
             ->assertRedirect('/login')
-            ->assertSessionHasErrors(['nip' => __('auth.failed')]);
+            ->assertSessionHasErrors(['username' => __('auth.failed')]);
     }
 
     public function test_login_tidak_menerima_email_sebagai_username(): void
@@ -109,7 +109,7 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
         $response
             ->assertRedirect('/login')
-            ->assertSessionHasErrors('nip');
+            ->assertSessionHasErrors('username');
 
         $this->assertNotNull($user->fresh());
     }
@@ -132,24 +132,24 @@ class AuthenticationTest extends TestCase
 
         for ($attempt = 1; $attempt <= 5; $attempt++) {
             $this->from('/login')->post('/login', [
-                'nip' => $user->nip,
+                'username' => $user->username,
                 'password' => 'kata-sandi-salah',
             ]);
         }
 
         $response = $this->from('/login')->post('/login', [
-            'nip' => $user->nip,
+            'username' => $user->username,
             'password' => 'kata-sandi-salah',
         ]);
 
         $this->assertGuest();
         $response
             ->assertRedirect('/login')
-            ->assertSessionHasErrors('nip');
+            ->assertSessionHasErrors('username');
 
         $this->assertStringContainsString(
             'Terlalu banyak percobaan masuk',
-            (string) session('errors')->first('nip')
+            (string) session('errors')->first('username')
         );
     }
 }

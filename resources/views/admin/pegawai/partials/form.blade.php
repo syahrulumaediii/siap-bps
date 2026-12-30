@@ -55,6 +55,22 @@
             </div>
 
             <div>
+                <x-input-label for="username" value="Username *" />
+                <x-text-input
+                    id="username"
+                    name="username"
+                    type="text"
+                    :value="old('username', $pegawai->username ?? '')"
+                    class="mt-2 font-mono"
+                    maxlength="50"
+                    placeholder="Contoh: e_aprianto"
+                    required
+                />
+                <p class="mt-1.5 text-[11px] text-slate-400">Digunakan untuk login. Huruf, angka, titik, underscore, atau strip.</p>
+                <x-input-error :messages="$errors->get('username')" />
+            </div>
+
+            <div>
                 <x-input-label for="name" value="Nama Lengkap *" />
                 <x-text-input id="name" name="name" type="text" :value="old('name', $pegawai->name ?? '')" class="mt-2" maxlength="150" placeholder="Nama lengkap dan gelar" required />
                 <x-input-error :messages="$errors->get('name')" />
@@ -167,7 +183,7 @@
             <div>
                 <p class="text-sm font-semibold text-brand-950">Kata sandi awal otomatis</p>
                 <p class="mt-1 text-xs leading-5 text-brand-900/70">
-                    Kata sandi akun baru menggunakan NIP pegawai dan langsung disimpan dalam bentuk hash. Sampaikan NIP sebagai kata sandi awal kepada pegawai.
+                    Kata sandi akun baru menggunakan <strong>password</strong> dan langsung disimpan dalam bentuk hash. Sampaikan kata sandi tersebut kepada pegawai.
                 </p>
             </div>
         </div>
