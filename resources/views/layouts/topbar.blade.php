@@ -24,55 +24,6 @@
         </div>
 
         <div class="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
-            @php
-                $adaKepalaTim = \App\Models\Tim::query()->whereNotNull('kepala_tim_id')->exists();
-                $isCurrentKepalaTim = $pengguna->isKepalaTim();
-            @endphp
-            <div class="hidden items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 md:flex" title="Shortcut Ganti Akun Cepat">
-                <form method="POST" action="{{ route('login.quick') }}">
-                    @csrf
-                    <input type="hidden" name="role" value="admin">
-                    <button
-                        type="submit"
-                        class="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition {{ $pengguna->isAdmin() ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white hover:text-slate-900' }}"
-                    >
-                        Admin
-                    </button>
-                </form>
-                <form method="POST" action="{{ route('login.quick') }}">
-                    @csrf
-                    <input type="hidden" name="role" value="pegawai">
-                    <button
-                        type="submit"
-                        class="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition {{ ($pengguna->isPegawai() && ! $isCurrentKepalaTim) ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white hover:text-slate-900' }}"
-                    >
-                        Pegawai
-                    </button>
-                </form>
-                @if ($adaKepalaTim)
-                    <form method="POST" action="{{ route('login.quick') }}">
-                        @csrf
-                        <input type="hidden" name="role" value="kepala_tim">
-                        <button
-                            type="submit"
-                            class="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition {{ $isCurrentKepalaTim ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white hover:text-slate-900' }}"
-                        >
-                            Kepala Tim
-                        </button>
-                    </form>
-                @endif
-                <form method="POST" action="{{ route('login.quick') }}">
-                    @csrf
-                    <input type="hidden" name="role" value="pimpinan">
-                    <button
-                        type="submit"
-                        class="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition {{ $pengguna->isPimpinan() ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white hover:text-slate-900' }}"
-                    >
-                        Pimpinan
-                    </button>
-                </form>
-            </div>
-
             <div class="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 shadow-sm xl:flex">
                 <x-icon name="calendar" class="h-4 w-4 text-brand-600" />
                 <span>{{ now()->translatedFormat('l, d F Y') }}</span>

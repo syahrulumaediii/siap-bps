@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('nip', 18)->unique();
+            $table->string('username', 50)->nullable()->unique();
             $table->string('email', 255)->nullable()->unique();
             $table->string('no_whatsapp', 20)->nullable()->unique();
             $table->string('name', 150);
