@@ -50,12 +50,13 @@ class StageSevenEndToEndTest extends TestCase
         $kecamatan = $this->buatKecamatan('Sumber', '010');
 
         $this->post('/login', [
-            'nip' => $admin->nip,
+            'username' => $admin->username,
             'password' => 'password',
         ])->assertRedirect(route('admin.dashboard', absolute: false));
 
         $this->post(route('admin.pegawai.store'), [
             'nip' => '199001012015011001',
+            'username' => 'pegawai.alur',
             'name' => 'Pegawai Alur Admin',
             'jabatan' => 'Statistisi Ahli Muda',
             'golongan' => 'III/c',
@@ -174,7 +175,7 @@ class StageSevenEndToEndTest extends TestCase
         $kecamatan = $this->buatKecamatan('Waled', '020');
 
         $this->post('/login', [
-            'nip' => $pegawai->nip,
+            'username' => $pegawai->username,
             'password' => 'password',
         ])->assertRedirect(route('dashboard', absolute: false));
 

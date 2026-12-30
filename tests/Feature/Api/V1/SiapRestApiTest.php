@@ -43,6 +43,7 @@ class SiapRestApiTest extends TestCase
 
         $this->pegawaiA = User::factory()->create([
             'nip' => '199002022015021002',
+            'username' => 'pegawai.satu',
             'name' => 'Pegawai Satu',
             'role' => Role::Pegawai,
             'is_active' => true,
@@ -81,17 +82,17 @@ class SiapRestApiTest extends TestCase
     {
         // Login Gagal (password salah)
         $failResponse = $this->postJson('/api/v1/login', [
-            'nip' => '199002022015021002',
+            'username' => 'pegawai.satu',
             'password' => 'wrong_password',
         ]);
 
         $failResponse->assertStatus(422)
             ->assertJsonPath('message', 'Validasi data gagal.')
-            ->assertJsonStructure(['message', 'errors' => ['nip']]);
+            ->assertJsonStructure(['message', 'errors' => ['username']]);
 
         // Login Berhasil
         $okResponse = $this->postJson('/api/v1/login', [
-            'nip' => '199002022015021002',
+            'username' => 'pegawai.satu',
             'password' => 'password123',
             'device_name' => 'Pixel-8-Pro',
         ]);
@@ -106,6 +107,7 @@ class SiapRestApiTest extends TestCase
                     'user' => [
                         'id',
                         'nip',
+                        'username',
                         'name',
                         'role',
                         'permissions',

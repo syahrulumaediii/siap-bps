@@ -35,15 +35,15 @@ class MasterDataSeederTest extends TestCase
         ]);
     }
 
-    public function test_password_seluruh_pegawai_hasil_seeder_berupa_hash_nip(): void
+    public function test_password_seluruh_pegawai_hasil_seeder_menggunakan_password_default(): void
     {
         $this->seed();
 
         User::query()
             ->where('role', Role::Pegawai->value)
             ->each(function (User $pegawai): void {
-                $this->assertNotSame($pegawai->nip, $pegawai->password);
-                $this->assertTrue(Hash::check($pegawai->nip, $pegawai->password));
+                $this->assertNotSame('password', $pegawai->password);
+                $this->assertTrue(Hash::check('password', $pegawai->password));
             });
     }
 

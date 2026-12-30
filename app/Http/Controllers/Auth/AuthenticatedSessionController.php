@@ -32,7 +32,7 @@ class AuthenticatedSessionController extends Controller
             ->aktif()
             ->where('role', Role::Pegawai->value)
             ->orderBy('name')
-            ->get(['id', 'name', 'nip', 'jabatan']);
+            ->get(['id', 'name', 'username', 'nip', 'jabatan']);
 
         return view('auth.login', [
             'shortcutUsers' => $shortcutUsers,
@@ -63,7 +63,7 @@ class AuthenticatedSessionController extends Controller
         if (! $user) {
             return redirect()
                 ->route('login')
-                ->withErrors(['nip' => 'Akun untuk peran tersebut belum tersedia di database.']);
+                ->withErrors(['username' => 'Akun untuk peran tersebut belum tersedia di database.']);
         }
 
         Auth::guard('web')->login($user);

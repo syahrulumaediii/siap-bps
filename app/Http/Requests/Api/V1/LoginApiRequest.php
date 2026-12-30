@@ -18,7 +18,7 @@ class LoginApiRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nip' => ['required', 'string', 'max:30'],
+            'username' => ['required', 'string', 'max:50'],
             'password' => ['required', 'string'],
             'device_name' => ['nullable', 'string', 'max:100'],
         ];
@@ -30,7 +30,7 @@ class LoginApiRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nip.required' => 'NIP wajib diisi.',
+            'username.required' => 'Username wajib diisi.',
             'password.required' => 'Password wajib diisi.',
         ];
     }

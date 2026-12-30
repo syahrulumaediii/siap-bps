@@ -14,6 +14,11 @@ class PegawaiSeeder extends Seeder
     use ReadsCsv;
 
     /**
+     * Password default akun pegawai.
+     */
+    public const DEFAULT_PASSWORD = 'password';
+
+    /**
      * Seed employee accounts from CSV.
      */
     public function run(): void
@@ -33,11 +38,13 @@ class PegawaiSeeder extends Seeder
 
             $pegawai = User::withTrashed()->firstOrNew(['nip' => $nip]);
             $baru = ! $pegawai->exists;
+            $username = $this->csvValue($row, 'username');
             $golongan = $this->csvValue($row, 'golongan');
             $statusKepegawaian = $this->csvValue($row, 'status_kepegawaian');
             $unitKerja = $this->csvValue($row, 'unit_kerja');
 
             $pegawai->fill([
+                'username' => $username !== '' ? $username : $pegawai->username,
                 'name' => $this->csvValue($row, 'nama'),
                 'jabatan' => $this->csvValue($row, 'jabatan') ?: null,
                 'golongan' => $golongan !== '' ? $golongan : null,
@@ -49,7 +56,7 @@ class PegawaiSeeder extends Seeder
                 $pegawai->role = Role::Pegawai;
                 $pegawai->is_active = true;
                 $pegawai->tim_id = null;
-                $pegawai->password = Hash::make($nip);
+                $pegawai->password = Hash::make(self::DEFAULT_PASSWORD);
             }
 
             $pegawai->save();

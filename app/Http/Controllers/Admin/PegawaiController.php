@@ -33,6 +33,7 @@ class PegawaiController extends Controller
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($subQuery) use ($search): void {
                     $subQuery->where('nip', 'like', "%{$search}%")
+                        ->orWhere('username', 'like', "%{$search}%")
                         ->orWhere('name', 'like', "%{$search}%")
                         ->orWhere('jabatan', 'like', "%{$search}%")
                         ->orWhere('unit_kerja', 'like', "%{$search}%");
@@ -68,19 +69,19 @@ class PegawaiController extends Controller
     }
 
     /**
-     * Store a new employee with NIP as the initial password.
+     * Store a new employee with "password" as the initial password.
      */
     public function store(StorePegawaiRequest $request): RedirectResponse
     {
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active');
-        $data['password'] = Hash::make((string) $data['nip']);
+        $data['password'] = Hash::make('password');
 
         User::query()->create($data);
 
         return redirect()
             ->route('admin.pegawai.index')
-            ->with('success', 'Pegawai berhasil ditambahkan. Kata sandi awal menggunakan NIP.');
+            ->with('success', 'Pegawai berhasil ditambahkan. Kata sandi awal menggunakan "password".');
     }
 
     /**
@@ -141,17 +142,17 @@ class PegawaiController extends Controller
     }
 
     /**
-     * Reset an employee password back to their NIP.
+     * Reset an employee password back to "password".
      */
     public function resetPassword(User $pegawai): RedirectResponse
     {
         $pegawai->update([
-            'password' => Hash::make((string) $pegawai->nip),
+            'password' => Hash::make('password'),
         ]);
 
         return redirect()
             ->route('admin.pegawai.index')
-            ->with('success', 'Kata sandi pegawai berhasil direset ke NIP.');
+            ->with('success', 'Kata sandi pegawai berhasil direset ke "password".');
     }
 
     /**

@@ -20,6 +20,7 @@ class PegawaiCrudTest extends TestCase
     {
         return array_merge([
             'nip' => '199001012015011001',
+            'username' => 'rina.nurhaliza',
             'name' => 'Rina Nurhaliza',
             'jabatan' => 'Statistisi Ahli Pertama',
             'golongan' => 'III/b',
@@ -31,7 +32,7 @@ class PegawaiCrudTest extends TestCase
         ], $overrides);
     }
 
-    public function test_admin_dapat_menambah_pegawai_dengan_password_awal_nip_dan_pegawai_dapat_login(): void
+    public function test_admin_dapat_menambah_pegawai_dengan_password_awal_default_dan_pegawai_dapat_login(): void
     {
         $admin = User::factory()->admin()->create();
 
@@ -40,20 +41,20 @@ class PegawaiCrudTest extends TestCase
 
         $response
             ->assertRedirect(route('admin.pegawai.index'))
-            ->assertSessionHas('success', 'Pegawai berhasil ditambahkan. Kata sandi awal menggunakan NIP.');
+            ->assertSessionHas('success', 'Pegawai berhasil ditambahkan. Kata sandi awal menggunakan "password".');
 
         $pegawai = User::query()->where('nip', '199001012015011001')->firstOrFail();
 
         $this->assertSame(Role::Pegawai, $pegawai->role);
         $this->assertTrue($pegawai->is_active);
-        $this->assertNotSame('199001012015011001', $pegawai->password);
-        $this->assertTrue(Hash::check('199001012015011001', $pegawai->password));
+        $this->assertNotSame('password', $pegawai->password);
+        $this->assertTrue(Hash::check('password', $pegawai->password));
 
         $this->post('/logout');
 
         $loginResponse = $this->post('/login', [
-            'nip' => '199001012015011001',
-            'password' => '199001012015011001',
+            'username' => 'rina.nurhaliza',
+            'password' => 'password',
         ]);
 
         $this->assertAuthenticatedAs($pegawai);
@@ -109,7 +110,7 @@ class PegawaiCrudTest extends TestCase
         ]);
     }
 
-    public function test_admin_dapat_reset_password_pegawai_menjadi_nip(): void
+    public function test_admin_dapat_reset_password_pegawai_menjadi_default(): void
     {
         $admin = User::factory()->admin()->create();
         $pegawai = User::factory()->create([
@@ -122,9 +123,9 @@ class PegawaiCrudTest extends TestCase
 
         $response
             ->assertRedirect(route('admin.pegawai.index'))
-            ->assertSessionHas('success', 'Kata sandi pegawai berhasil direset ke NIP.');
+            ->assertSessionHas('success', 'Kata sandi pegawai berhasil direset ke "password".');
 
-        $this->assertTrue(Hash::check('199001012015011001', $pegawai->refresh()->password));
+        $this->assertTrue(Hash::check('password', $pegawai->refresh()->password));
     }
 
     public function test_admin_tidak_dapat_menonaktifkan_dirinya_sendiri(): void

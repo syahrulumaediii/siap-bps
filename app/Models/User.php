@@ -19,6 +19,7 @@ use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable([
     'nip',
+    'username',
     'email',
     'no_whatsapp',
     'name',
